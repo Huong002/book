@@ -1,34 +1,35 @@
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="concurrency-with-async"></a>
+<a id="applying-concurrency-with-async"></a>
 
-## Applying Concurrency with Async
+## Áp dụng Concurrency với Async
 
-In this section, we’ll apply async to some of the same concurrency challenges
-we tackled with threads in Chapter 16. Because we already talked about a lot of
-the key ideas there, in this section we’ll focus on what’s different between
-threads and futures.
+Trong mục này, chúng ta sẽ áp dụng async cho một số bài toán concurrency tương
+tự như những gì ta đã xử lý bằng thread ở Chương 16. Vì đã bàn về nhiều ý tưởng
+cốt lõi ở đó rồi, nên trong mục này chúng ta sẽ tập trung vào sự khác biệt giữa
+thread và future.
 
-In many cases, the APIs for working with concurrency using async are very
-similar to those for using threads. In other cases, they end up being quite
-different. Even when the APIs _look_ similar between threads and async, they
-often have different behavior—and they nearly always have different performance
-characteristics.
+Trong nhiều trường hợp, các API làm việc với concurrency bằng async trông rất
+giống với các API dùng thread. Ở những trường hợp khác, chúng lại khá khác
+biệt. Ngay cả khi các API _có vẻ_ giống nhau giữa thread và async, chúng thường
+có hành vi khác nhau — và gần như luôn có đặc tính hiệu năng khác nhau.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="counting"></a>
+<a id="creating-a-new-task-with-spawn_task"></a>
 
-### Creating a New Task with `spawn_task`
+### Tạo một Task mới với `spawn_task`
 
-The first operation we tackled in the [“Creating a New Thread with
-`spawn`”][thread-spawn]<!-- ignore --> section in Chapter 16 was counting up on
-two separate threads. Let’s do the same using async. The `trpl` crate supplies
-a `spawn_task` function that looks very similar to the `thread::spawn` API, and
-a `sleep` function that is an async version of the `thread::sleep` API. We can
-use these together to implement the counting example, as shown in Listing 17-6.
+Thao tác đầu tiên chúng ta thực hiện trong mục [“Tạo một Thread mới với
+`spawn`”][thread-spawn]<!-- ignore --> ở Chương 16 là đếm tăng dần trên hai
+thread tách biệt. Hãy làm điều tương tự bằng async. Crate `trpl` cung cấp hàm
+`spawn_task` trông rất giống API `thread::spawn`, và hàm `sleep` là phiên bản
+async của API `thread::sleep`. Chúng ta có thể kết hợp hai hàm này để triển
+khai ví dụ đếm số, như minh hoạ trong Listing 17-6.
 
-<Listing number="17-6" caption="Creating a new task to print one thing while the main task prints something else" file-name="src/main.rs">
+<Listing number="17-6" caption="Tạo một task mới để in một nội dung trong khi task chính in nội dung khác" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-06/src/main.rs:all}}
@@ -36,21 +37,22 @@ use these together to implement the counting example, as shown in Listing 17-6.
 
 </Listing>
 
-As our starting point, we set up our `main` function with `trpl::block_on` so
-that our top-level function can be async.
+Làm điểm xuất phát, chúng ta thiết lập hàm `main` với `trpl::block_on` để hàm
+cấp cao nhất có thể chạy bất đồng bộ.
 
-> Note: From this point forward in the chapter, every example will include this
-> exact same wrapping code with `trpl::block_on` in `main`, so we’ll often skip it
-> just as we do with `main`. Remember to include it in your code!
+> Note: Từ đây trở đi trong chương, mọi ví dụ đều sẽ có phần code bao bọc y hệt
+> như thế này với `trpl::block_on` trong `main`, nên chúng ta sẽ thường lược
+> bỏ nó giống như cách ta lược bỏ `main`. Hãy nhớ thêm nó vào code của bạn nhé!
 
-Then we write two loops within that block, each containing a `trpl::sleep`
-call, which waits for half a second (500 milliseconds) before sending the next
-message. We put one loop in the body of a `trpl::spawn_task` and the other in a
-top-level `for` loop. We also add an `await` after the `sleep` calls.
+Sau đó, chúng ta viết hai vòng lặp bên trong block đó, mỗi vòng lặp chứa một
+lời gọi `trpl::sleep` chờ nửa giây (500 mili-giây) trước khi gửi thông điệp
+tiếp theo. Ta đặt một vòng lặp trong thân của `trpl::spawn_task` và vòng lặp
+còn lại trong một vòng lặp `for` ở cấp cao nhất. Ta cũng thêm `await` sau các
+lời gọi `sleep`.
 
-This code behaves similarly to the thread-based implementation—including the
-fact that you may see the messages appear in a different order in your own
-terminal when you run it:
+Đoạn code này hoạt động tương tự với bản triển khai dùng thread — bao gồm cả
+việc bạn có thể thấy các thông điệp xuất hiện theo thứ tự khác trên terminal
+của riêng bạn khi chạy nó:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -68,16 +70,15 @@ hi number 4 from the second task!
 hi number 5 from the first task!
 ```
 
-This version stops as soon as the `for` loop in the body of the main async
-block finishes, because the task spawned by `spawn_task` is shut down when the
-`main` function ends. If you want it to run all the way to the task’s
-completion, you will need to use a join handle to wait for the first task to
-complete. With threads, we used the `join` method to “block” until the thread
-was done running. In Listing 17-7, we can use `await` to do the same thing,
-because the task handle itself is a future. Its `Output` type is a `Result`, so
-we also unwrap it after awaiting it.
+Phiên bản này dừng ngay khi vòng lặp `for` trong thân của async block chính kết
+thúc, bởi vì task được tạo bởi `spawn_task` sẽ bị tắt khi hàm `main` kết thúc.
+Nếu muốn nó chạy tới khi task hoàn thành hẳn, bạn sẽ cần dùng một join handle
+để chờ task đầu tiên chạy xong. Với thread, chúng ta từng dùng method `join` để
+“chặn” cho tới khi thread chạy xong. Trong Listing 17-7, ta có thể dùng `await`
+để làm điều tương tự, vì bản thân task handle cũng là một future. Kiểu `Output`
+của nó là một `Result`, nên ta cũng gọi `unwrap` sau khi await nó.
 
-<Listing number="17-7" caption="Using `await` with a join handle to run a task to completion" file-name="src/main.rs">
+<Listing number="17-7" caption="Dùng `await` với một join handle để chạy task tới khi hoàn tất" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-07/src/main.rs:handle}}
@@ -85,7 +86,7 @@ we also unwrap it after awaiting it.
 
 </Listing>
 
-This updated version runs until _both_ loops finish:
+Phiên bản cập nhật này chạy cho đến khi _cả hai_ vòng lặp đều hoàn tất:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -107,27 +108,27 @@ hi number 8 from the first task!
 hi number 9 from the first task!
 ```
 
-So far, it looks like async and threads give us similar outcomes, just with
-different syntax: using `await` instead of calling `join` on the join handle,
-and awaiting the `sleep` calls.
+Cho đến đây, có vẻ async và thread mang lại kết quả tương tự nhau, chỉ khác về
+cú pháp: dùng `await` thay vì gọi `join` trên join handle, và await các lời gọi
+`sleep`.
 
-The bigger difference is that we didn’t need to spawn another operating system
-thread to do this. In fact, we don’t even need to spawn a task here. Because
-async blocks compile to anonymous futures, we can put each loop in an async
-block and have the runtime run them both to completion using the `trpl::join`
-function.
+Điểm khác biệt lớn hơn nằm ở chỗ chúng ta không cần tạo thêm một thread của hệ
+điều hành để làm việc này. Thực ra, ở đây ta thậm chí còn chẳng cần spawn một
+task nào cả. Vì các async block được biên dịch thành các future ẩn danh, ta có
+thể đặt mỗi vòng lặp vào một async block và để runtime chạy cả hai đến khi hoàn
+tất bằng hàm `trpl::join`.
 
-In the [“Waiting for All Threads to Finish”][join-handles]<!-- ignore -->
-section in Chapter 16, we showed how to use the `join` method on the
-`JoinHandle` type returned when you call `std::thread::spawn`. The `trpl::join`
-function is similar, but for futures. When you give it two futures, it produces
-a single new future whose output is a tuple containing the output of each
-future you passed in once they _both_ complete. Thus, in Listing 17-8, we use
-`trpl::join` to wait for both `fut1` and `fut2` to finish. We do _not_ await
-`fut1` and `fut2` but instead the new future produced by `trpl::join`. We
-ignore the output, because it’s just a tuple containing two unit values.
+Trong mục [“Chờ tất cả các Thread hoàn thành”][join-handles]<!-- ignore --> ở
+Chương 16, chúng ta đã chỉ ra cách dùng method `join` trên kiểu `JoinHandle`
+trả về khi bạn gọi `std::thread::spawn`. Hàm `trpl::join` cũng tương tự, nhưng
+dành cho future. Khi bạn truyền cho nó hai future, nó tạo ra một future mới duy
+nhất có đầu ra là một tuple chứa đầu ra của từng future bạn đã truyền vào sau
+khi _cả hai_ đều hoàn tất. Do đó, trong Listing 17-8, ta dùng `trpl::join` để
+chờ cả `fut1` và `fut2` hoàn tất. Ta _không_ await riêng `fut1` và `fut2`, mà
+await future mới do `trpl::join` tạo ra. Ta bỏ qua đầu ra vì nó chỉ là một
+tuple chứa hai giá trị unit `()`.
 
-<Listing number="17-8" caption="Using `trpl::join` to await two anonymous futures" file-name="src/main.rs">
+<Listing number="17-8" caption="Dùng `trpl::join` để await hai future ẩn danh" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-08/src/main.rs:join}}
@@ -135,7 +136,7 @@ ignore the output, because it’s just a tuple containing two unit values.
 
 </Listing>
 
-When we run this, we see both futures run to completion:
+Khi chạy đoạn code này, chúng ta thấy cả hai future chạy cho đến khi hoàn tất:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -157,45 +158,49 @@ hi number 8 from the first task!
 hi number 9 from the first task!
 ```
 
-Now, you’ll see the exact same order every time, which is very different from
-what we saw with threads and with `trpl::spawn_task` in Listing 17-7. That is
-because the `trpl::join` function is _fair_, meaning it checks each future
-equally often, alternating between them, and never lets one race ahead if the
-other is ready. With threads, the operating system decides which thread to
-check and how long to let it run. With async Rust, the runtime decides which
-task to check. (In practice, the details get complicated because an async
-runtime might use operating system threads under the hood as part of how it
-manages concurrency, so guaranteeing fairness can be more work for a
-runtime—but it’s still possible!) Runtimes don’t have to guarantee fairness for
-any given operation, and they often offer different APIs to let you choose
-whether or not you want fairness.
+Lúc này, bạn sẽ thấy thứ tự đầu ra giống hệt nhau trong mọi lần chạy, rất khác
+với những gì ta thấy khi dùng thread và dùng `trpl::spawn_task` ở Listing 17-7.
+Đó là vì hàm `trpl::join` có tính _công bằng_ (_fair_), nghĩa là nó kiểm tra
+mỗi future với tần suất ngang nhau, luân phiên giữa chúng, và không bao giờ để
+một future chạy vượt lên trước nếu future kia đang sẵn sàng. Với thread, hệ
+điều hành quyết định thread nào được kiểm tra và được phép chạy trong bao lâu.
+Với async Rust, runtime quyết định task nào được kiểm tra. (Trong thực tế, mọi
+thứ trở nên phức tạp hơn vì một async runtime có thể dùng các thread của hệ
+điều hành bên dưới như một phần của cách quản lý concurrency, nên việc đảm bảo
+tính công bằng có thể tốn nhiều công sức hơn cho runtime — nhưng vẫn làm được!)
+Các runtime không bắt buộc phải đảm bảo tính công bằng cho mọi thao tác, và
+chúng thường cung cấp những API khác nhau để bạn chọn xem mình có muốn tính công
+bằng hay không.
 
-Try some of these variations on awaiting the futures and see what they do:
+Hãy thử một vài biến thể trong cách await các future và xem chúng hoạt động ra
+sao:
 
-- Remove the async block from around either or both of the loops.
-- Await each async block immediately after defining it.
-- Wrap only the first loop in an async block, and await the resulting future
-  after the body of second loop.
+- Bỏ async block bao quanh một trong hai hoặc cả hai vòng lặp.
+- Await từng async block ngay sau khi định nghĩa nó.
+- Chỉ bọc vòng lặp đầu tiên trong một async block, và await future thu được
+  sau phần thân của vòng lặp thứ hai.
 
-For an extra challenge, see if you can figure out what the output will be in
-each case _before_ running the code!
+Nếu muốn thử thách thêm, hãy thử đoán trước kết quả đầu ra trong từng trường
+hợp _trước khi_ chạy code!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="message-passing"></a>
 <a id="counting-up-on-two-tasks-using-message-passing"></a>
+<a id="sending-data-between-two-tasks-using-message-passing"></a>
 
-### Sending Data Between Two Tasks Using Message Passing
+### Gửi dữ liệu giữa hai Task bằng Truyền thông điệp
 
-Sharing data between futures will also be familiar: we’ll use message passing
-again, but this time with async versions of the types and functions. We’ll take
-a slightly different path than we did in the [“Transfer Data Between Threads
-with Message Passing”][message-passing-threads]<!-- ignore --> section in
-Chapter 16 to illustrate some of the key differences between thread-based and
-futures-based concurrency. In Listing 17-9, we’ll begin with just a single
-async block—_not_ spawning a separate task as we spawned a separate thread.
+Việc chia sẻ dữ liệu giữa các future cũng sẽ rất quen thuộc: chúng ta sẽ lại
+dùng truyền thông điệp (*message passing*), nhưng lần này với các phiên bản
+async của những kiểu dữ liệu và hàm tương ứng. Chúng ta sẽ đi một hướng hơi
+khác so với mục [“Truyền dữ liệu giữa các Thread bằng Truyền thông
+điệp”][message-passing-threads]<!-- ignore --> ở Chương 16 để minh hoạ rõ một
+số điểm khác biệt chính giữa concurrency dựa trên thread và concurrency dựa trên
+future. Trong Listing 17-9, ta sẽ bắt đầu chỉ với một async block duy nhất —
+_không_ tạo một task riêng như cách ta đã tạo một thread riêng.
 
-<Listing number="17-9" caption="Creating an async channel and assigning the two halves to `tx` and `rx`" file-name="src/main.rs">
+<Listing number="17-9" caption="Tạo một async channel và gán hai đầu của nó cho `tx` và `rx`" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-09/src/main.rs:channel}}
@@ -203,40 +208,40 @@ async block—_not_ spawning a separate task as we spawned a separate thread.
 
 </Listing>
 
-Here, we use `trpl::channel`, an async version of the multiple-producer,
-single-consumer channel API we used with threads back in Chapter 16. The async
-version of the API is only a little different from the thread-based version: it
-uses a mutable rather than an immutable receiver `rx`, and its `recv` method
-produces a future we need to await rather than producing the value directly.
-Now we can send messages from the sender to the receiver. Notice that we don’t
-have to spawn a separate thread or even a task; we merely need to await the
-`rx.recv` call.
+Ở đây, chúng ta dùng `trpl::channel`, một phiên bản async của API channel nhiều
+bên gửi - một bên nhận (*multiple-producer, single-consumer*) mà ta đã dùng với
+thread ở Chương 16. Phiên bản async của API này chỉ hơi khác một chút so với
+phiên bản dùng thread: nó dùng receiver `rx` dạng mutable thay vì immutable, và
+method `recv` của nó tạo ra một future mà chúng ta cần await thay vì trả về giá
+trị trực tiếp. Bây giờ ta có thể gửi thông điệp từ bên gửi (*sender*) sang bên
+nhận (*receiver*). Lưu ý rằng ta không cần spawn một thread riêng hay thậm chí
+một task riêng; ta chỉ cần await lời gọi `rx.recv`.
 
-The synchronous `Receiver::recv` method in `std::mpsc::channel` blocks until it
-receives a message. The `trpl::Receiver::recv` method does not, because it is
-async. Instead of blocking, it hands control back to the runtime until either a
-message is received or the send side of the channel closes. By contrast, we
-don’t await the `send` call, because it doesn’t block. It doesn’t need to,
-because the channel we’re sending it into is unbounded.
+Method đồng bộ `Receiver::recv` trong `std::mpsc::channel` sẽ chặn cho đến khi
+nhận được thông điệp. Method `trpl::Receiver::recv` thì không, bởi vì nó là
+async. Thay vì chặn, nó trả quyền điều khiển về cho runtime cho đến khi nhận
+được một thông điệp hoặc phía gửi của channel đóng lại. Ngược lại, ta không
+await lời gọi `send`, vì nó không chặn. Nó không cần chặn, bởi channel mà ta
+đang gửi dữ liệu vào là loại không giới hạn dung lượng (*unbounded*).
 
-> Note: Because all of this async code runs in an async block in a
-> `trpl::block_on` call, everything within it can avoid blocking. However, the
-> code _outside_ it will block on the `block_on` function returning. That’s the
-> whole point of the `trpl::block_on` function: it lets you _choose_ where to
-> block on some set of async code, and thus where to transition between sync
-> and async code.
+> Note: Vì toàn bộ đoạn code async này chạy trong một async block bên trong lời
+> gọi `trpl::block_on`, mọi thứ bên trong nó đều có thể tránh bị chặn. Tuy
+> nhiên, phần code _bên ngoài_ nó sẽ bị chặn chờ hàm `block_on` trả về. Đó chính
+> là mục đích của hàm `trpl::block_on`: nó cho phép bạn _chọn_ nơi để chờ
+> blocking đối với một tập code async, và qua đó chọn nơi chuyển tiếp giữa code
+> đồng bộ và bất đồng bộ.
 
-Notice two things about this example. First, the message will arrive right
-away. Second, although we use a future here, there’s no concurrency yet.
-Everything in the listing happens in sequence, just as it would if there were
-no futures involved.
+Hãy chú ý hai điều ở ví dụ này. Thứ nhất, thông điệp sẽ đến ngay lập tức. Thứ
+hai, dù chúng ta dùng future ở đây, vẫn chưa có concurrency nào cả. Mọi thứ
+trong listing này diễn ra tuần tự, giống hệt như khi không có future nào tham
+gia.
 
-Let’s address the first part by sending a series of messages and sleeping in
-between them, as shown in Listing 17-10.
+Hãy xử lý ý đầu tiên bằng cách gửi một chuỗi các thông điệp và tạm nghỉ giữa
+mỗi lần gửi, như minh hoạ trong Listing 17-10.
 
 <!-- We cannot test this one because it never stops! -->
 
-<Listing number="17-10" caption="Sending and receiving multiple messages over the async channel and sleeping with an `await` between each message" file-name="src/main.rs">
+<Listing number="17-10" caption="Gửi và nhận nhiều thông điệp qua async channel và sleep với `await` giữa mỗi thông điệp" file-name="src/main.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-10/src/main.rs:many-messages}}
@@ -244,65 +249,68 @@ between them, as shown in Listing 17-10.
 
 </Listing>
 
-In addition to sending the messages, we need to receive them. In this case,
-because we know how many messages are coming in, we could do that manually by
-calling `rx.recv().await` four times. In the real world, though, we’ll generally
-be waiting on some _unknown_ number of messages, so we need to keep waiting
-until we determine that there are no more messages.
+Ngoài việc gửi các thông điệp, chúng ta cần nhận chúng. Trong trường hợp này,
+vì biết trước có bao nhiêu thông điệp sẽ tới, ta có thể làm thủ công bằng cách
+gọi `rx.recv().await` bốn lần. Tuy nhiên, trong thực tế, ta thường sẽ chờ một
+số lượng thông điệp _chưa biết trước_, nên ta cần tiếp tục chờ cho tới khi xác
+định được rằng không còn thông điệp nào nữa.
 
-In Listing 16-10, we used a `for` loop to process all the items received from a
-synchronous channel. Rust doesn’t yet have a way to use a `for` loop with an
-_asynchronously produced_ series of items, however, so we need to use a loop we
-haven’t seen before: the `while let` conditional loop. This is the loop version
-of the `if let` construct we saw back in the [“Concise Control Flow with `if
-let` and `let...else`”][if-let]<!-- ignore --> section in Chapter 6. The loop
-will continue executing as long as the pattern it specifies continues to match
-the value.
+Trong Listing 16-10, ta đã dùng vòng lặp `for` để xử lý tất cả các mục nhận
+được từ một channel đồng bộ. Tuy nhiên, Rust hiện chưa có cách dùng vòng lặp
+`for` với một chuỗi phần tử được tạo ra _một cách bất đồng bộ_, vì vậy ta cần
+dùng một kiểu vòng lặp mà ta chưa gặp trước đây: vòng lặp có điều kiện `while
+let`. Đây là phiên bản vòng lặp của cấu trúc `if let` mà chúng ta đã thấy trong
+mục [“Luồng điều khiển gọn hơn với `if let` và `let...else`”][if-let]<!-- ignore -->
+ở Chương 6. Vòng lặp sẽ tiếp tục chạy miễn là pattern mà nó chỉ định
+vẫn tiếp tục khớp với giá trị.
 
-The `rx.recv` call produces a future, which we await. The runtime will pause
-the future until it is ready. Once a message arrives, the future will resolve
-to `Some(message)` as many times as a message arrives. When the channel closes,
-regardless of whether _any_ messages have arrived, the future will instead
-resolve to `None` to indicate that there are no more values and thus we should
-stop polling—that is, stop awaiting.
+Lời gọi `rx.recv` tạo ra một future, và ta await nó. Runtime sẽ tạm dừng
+future đó cho tới khi nó sẵn sàng. Mỗi khi có thông điệp tới, future sẽ phân
+giải thành `Some(message)`, lặp lại bấy nhiêu lần ứng với số thông điệp tới. Khi
+channel đóng lại, bất kể có thông điệp nào đã tới hay chưa, future thay vào đó
+sẽ phân giải thành `None` để báo hiệu không còn giá trị nào nữa và vì thế ta
+nên ngừng polling — tức là ngừng await.
 
-The `while let` loop pulls all of this together. If the result of calling
-`rx.recv().await` is `Some(message)`, we get access to the message and we can
-use it in the loop body, just as we could with `if let`. If the result is
-`None`, the loop ends. Every time the loop completes, it hits the await point
-again, so the runtime pauses it again until another message arrives.
+Vòng lặp `while let` kết nối tất cả các mảnh này lại. Nếu kết quả của lời gọi
+`rx.recv().await` là `Some(message)`, ta truy cập được thông điệp và có thể sử
+dụng nó trong thân vòng lặp, giống hệt như với `if let`. Nếu kết quả là `None`,
+vòng lặp kết thúc. Mỗi lần vòng lặp hoàn thành một lượt, nó lại chạm tới điểm
+await một lần nữa, nên runtime lại tạm dừng nó cho đến khi có một thông điệp
+khác tới.
 
-The code now successfully sends and receives all of the messages.
-Unfortunately, there are still a couple of problems. For one thing, the
-messages do not arrive at half-second intervals. They arrive all at once, 2
-seconds (2,000 milliseconds) after we start the program. For another, this
-program also never exits! Instead, it waits forever for new messages. You will
-need to shut it down using <kbd>ctrl</kbd>-<kbd>C</kbd>.
+Đoạn code giờ đây đã gửi và nhận thành công tất cả các thông điệp. Đáng tiếc là
+vẫn còn vài vấn đề. Thứ nhất, các thông điệp không tới theo chu kỳ nửa giây một
+lần. Chúng tới dồn dập cùng lúc, sau 2 giây (2.000 mili-giây) kể từ khi ta khởi
+chạy chương trình. Thứ hai, chương trình này cũng không bao giờ thoát! Thay vào
+đó, nó chờ mãi mãi các thông điệp mới. Bạn sẽ phải tắt nó bằng tổ hợp phím
+<kbd>ctrl</kbd>-<kbd>C</kbd>.
 
-#### Code Within One Async Block Executes Linearly
+<a id="code-within-one-async-block-executes-linearly"></a>
 
-Let’s start by examining why the messages come in all at once after the full
-delay, rather than coming in with delays between each one. Within a given async
-block, the order in which `await` keywords appear in the code is also the order
-in which they’re executed when the program runs.
+#### Code bên trong một Async Block thực thi tuyến tính
 
-There’s only one async block in Listing 17-10, so everything in it runs
-linearly. There’s still no concurrency. All the `tx.send` calls happen,
-interspersed with all of the `trpl::sleep` calls and their associated await
-points. Only then does the `while let` loop get to go through any of the
-`await` points on the `recv` calls.
+Trước tiên, hãy xem xét lý do các thông điệp tới cùng một lúc sau toàn bộ
+khoảng trễ, thay vì tới có khoảng nghỉ giữa mỗi thông điệp. Bên trong một async
+block bất kỳ, thứ tự mà các từ khoá `await` xuất hiện trong code cũng chính là
+thứ tự mà chúng được thực thi khi chương trình chạy.
 
-To get the behavior we want, where the sleep delay happens between each
-message, we need to put the `tx` and `rx` operations in their own async blocks,
-as shown in Listing 17-11. Then the runtime can execute each of them separately
-using `trpl::join`, just as in Listing 17-8. Once again, we await the result of
-calling `trpl::join`, not the individual futures. If we awaited the individual
-futures in sequence, we would just end up back in a sequential flow—exactly
-what we’re trying _not_ to do.
+Chỉ có duy nhất một async block trong Listing 17-10, nên mọi thứ trong đó chạy
+tuyến tính. Vẫn chưa có concurrency nào cả. Tất cả các lời gọi `tx.send` diễn
+ra xen kẽ với tất cả các lời gọi `trpl::sleep` và các điểm await đi kèm của
+chúng. Chỉ sau đó vòng lặp `while let` mới bắt đầu đi qua các điểm `await` của
+những lời gọi `recv`.
+
+Để có được hành vi như mong muốn, nơi độ trễ sleep diễn ra giữa mỗi thông
+điệp, ta cần đặt các thao tác `tx` và `rx` vào các async block riêng của chúng,
+như trong Listing 17-11. Khi đó runtime có thể thực thi từng block tách biệt
+bằng `trpl::join`, giống như ở Listing 17-8. Một lần nữa, ta await kết quả của
+lời gọi `trpl::join`, chứ không await từng future riêng lẻ. Nếu ta await từng
+future riêng lẻ theo trình tự, ta sẽ lại quay về luồng chạy tuần tự — chính xác
+là điều ta đang cố _tránh_.
 
 <!-- We cannot test this one because it never stops! -->
 
-<Listing number="17-11" caption="Separating `send` and `recv` into their own `async` blocks and awaiting the futures for those blocks" file-name="src/main.rs">
+<Listing number="17-11" caption="Tách `send` và `recv` vào các block `async` riêng và await future của các block đó" file-name="src/main.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-11/src/main.rs:futures}}
@@ -310,44 +318,45 @@ what we’re trying _not_ to do.
 
 </Listing>
 
-With the updated code in Listing 17-11, the messages get printed at
-500-millisecond intervals, rather than all in a rush after 2 seconds.
+Với đoạn code đã cập nhật trong Listing 17-11, các thông điệp được in ra theo
+từng khoảng cách 500 mili-giây, thay vì đổ ra ào ạt sau 2 giây.
 
-#### Moving Ownership Into an Async Block
+<a id="moving-ownership-into-an-async-block"></a>
 
-The program still never exits, though, because of the way the `while let` loop
-interacts with `trpl::join`:
+#### Di chuyển Ownership vào một Async Block
 
-- The future returned from `trpl::join` completes only once _both_ futures
-  passed to it have completed.
-- The `tx_fut` future completes once it finishes sleeping after sending the last
-  message in `vals`.
-- The `rx_fut` future won’t complete until the `while let` loop ends.
-- The `while let` loop won’t end until awaiting `rx.recv` produces `None`.
-- Awaiting `rx.recv` will return `None` only once the other end of the channel
-  is closed.
-- The channel will close only if we call `rx.close` or when the sender side,
-  `tx`, is dropped.
-- We don’t call `rx.close` anywhere, and `tx` won’t be dropped until the
-  outermost async block passed to `trpl::block_on` ends.
-- The block can’t end because it is blocked on `trpl::join` completing, which
-  takes us back to the top of this list.
+Tuy nhiên, chương trình vẫn không bao giờ thoát, do cách vòng lặp `while let`
+tương tác với `trpl::join`:
 
-Right now, the async block where we send the messages only _borrows_ `tx`
-because sending a message doesn’t require ownership, but if we could _move_
-`tx` into that async block, it would be dropped once that block ends. In the
-[“Capturing References or Moving Ownership”][capture-or-move]<!-- ignore -->
-section in Chapter 13, you learned how to use the `move` keyword with closures,
-and, as discussed in the [“Using `move` Closures with
-Threads”][move-threads]<!-- ignore --> section in Chapter 16, we often need to
-move data into closures when working with threads. The same basic dynamics
-apply to async blocks, so the `move` keyword works with async blocks just as it
-does with closures.
+- Future trả về từ `trpl::join` chỉ hoàn tất khi _cả hai_ future được truyền
+  vào nó đều đã hoàn tất.
+- Future `tx_fut` hoàn tất ngay khi nó ngủ xong sau khi gửi thông điệp cuối cùng
+  trong `vals`.
+- Future `rx_fut` sẽ không hoàn tất cho đến khi vòng lặp `while let` kết thúc.
+- Vòng lặp `while let` sẽ không kết thúc cho đến khi việc await `rx.recv` trả
+  về `None`.
+- Việc await `rx.recv` sẽ chỉ trả về `None` một khi đầu bên kia của channel đã
+  đóng.
+- Channel sẽ chỉ đóng nếu ta gọi `rx.close` hoặc khi phía gửi, `tx`, bị drop.
+- Ta không gọi `rx.close` ở đâu cả, và `tx` sẽ không bị drop cho đến khi async
+  block ngoài cùng truyền vào `trpl::block_on` kết thúc.
+- Block đó không thể kết thúc vì nó đang bị chặn chờ `trpl::join` hoàn tất,
+  điều này đưa ta quay ngược lại đầu danh sách này.
 
-In Listing 17-12, we change the block used to send messages from `async` to
+Hiện tại, async block nơi ta gửi các thông điệp chỉ _mượn_ `tx` vì việc gửi
+thông điệp không đòi hỏi ownership, nhưng nếu ta có thể _di chuyển_ (*move*)
+`tx` vào trong async block đó, nó sẽ bị drop ngay khi block đó kết thúc. Trong
+mục [“Capture Reference hoặc Chuyển Ownership”][capture-or-move]<!-- ignore -->
+ở Chương 13, bạn đã học cách dùng từ khoá `move` với closure, và như đã thảo
+luận trong mục [“Dùng `move` Closure với Thread”][move-threads]<!-- ignore --> ở
+Chương 16, ta thường cần chuyển dữ liệu vào closure khi làm việc với thread.
+Những quy luật cơ bản tương tự cũng áp dụng cho async block, vì thế từ khoá
+`move` hoạt động với async block giống hệt như với closure.
+
+Trong Listing 17-12, chúng ta đổi block dùng để gửi thông điệp từ `async` sang
 `async move`.
 
-<Listing number="17-12" caption="A revision of the code from Listing 17-11 that correctly shuts down when complete" file-name="src/main.rs">
+<Listing number="17-12" caption="Bản sửa đổi từ Listing 17-11 giúp chương trình tắt đúng cách khi hoàn tất" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-12/src/main.rs:with-move}}
@@ -355,17 +364,19 @@ In Listing 17-12, we change the block used to send messages from `async` to
 
 </Listing>
 
-When we run _this_ version of the code, it shuts down gracefully after the last
-message is sent and received. Next, let’s see what would need to change to send
-data from more than one future.
+Khi chạy phiên bản code _này_, chương trình kết thúc gọn gàng sau khi thông điệp
+cuối cùng được gửi và nhận. Tiếp theo, hãy xem cần thay đổi gì để gửi dữ liệu
+từ nhiều hơn một future.
 
-#### Joining a Number of Futures with the `join!` Macro
+<a id="joining-a-number-of-futures-with-the-join-macro"></a>
 
-This async channel is also a multiple-producer channel, so we can call `clone`
-on `tx` if we want to send messages from multiple futures, as shown in Listing
-17-13.
+#### Kết hợp nhiều Future bằng Macro `join!`
 
-<Listing number="17-13" caption="Using multiple producers with async blocks" file-name="src/main.rs">
+Async channel này cũng là một channel nhiều bên gửi (*multiple-producer*), nên
+chúng ta có thể gọi `clone` trên `tx` nếu muốn gửi thông điệp từ nhiều future,
+như trong Listing 17-13.
+
+<Listing number="17-13" caption="Dùng nhiều bên gửi (multiple producers) với các async block" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-13/src/main.rs:here}}
@@ -373,25 +384,26 @@ on `tx` if we want to send messages from multiple futures, as shown in Listing
 
 </Listing>
 
-First, we clone `tx`, creating `tx1` outside the first async block. We move
-`tx1` into that block just as we did before with `tx`. Then, later, we move the
-original `tx` into a _new_ async block, where we send more messages on a
-slightly slower delay. We happen to put this new async block after the async
-block for receiving messages, but it could go before it just as well. The key is
-the order in which the futures are awaited, not in which they’re created.
+Đầu tiên, ta clone `tx` để tạo `tx1` bên ngoài async block thứ nhất. Ta di
+chuyển `tx1` vào block đó giống như đã làm với `tx` trước đây. Sau đó, ở phía
+dưới, ta di chuyển `tx` gốc vào một async block _mới_, nơi ta gửi thêm các
+thông điệp với khoảng trễ chậm hơn một chút. Chúng ta tình cờ đặt async block
+mới này sau async block dùng để nhận thông điệp, nhưng đặt trước cũng hoàn toàn
+như nhau. Điểm mấu chốt là thứ tự mà các future được await, chứ không phải thứ
+tự chúng được tạo ra.
 
-Both of the async blocks for sending messages need to be `async move` blocks so
-that both `tx` and `tx1` get dropped when those blocks finish. Otherwise, we’ll
-end up back in the same infinite loop we started out in.
+Cả hai async block dùng để gửi thông điệp đều phải là block `async move` để cả
+`tx` và `tx1` đều bị drop khi các block đó kết thúc. Nếu không, ta sẽ lại rơi
+vào đúng vòng lặp vô tận như lúc đầu.
 
-Finally, we switch from `trpl::join` to `trpl::join!` to handle the additional
-future: the `join!` macro awaits an arbitrary number of futures where we know
-the number of futures at compile time. We’ll discuss awaiting a collection of
-an unknown number of futures later in this chapter.
+Cuối cùng, ta chuyển từ `trpl::join` sang `trpl::join!` để xử lý future bổ
+sung: macro `join!` await một số lượng future tuỳ ý miễn là ta biết số lượng
+future tại thời điểm biên dịch. Chúng ta sẽ thảo luận cách await một tập hợp gồm
+số lượng future chưa biết trước ở phần sau của chương này.
 
-Now we see all the messages from both sending futures, and because the sending
-futures use slightly different delays after sending, the messages are also
-received at those different intervals:
+Bây giờ ta thấy tất cả các thông điệp từ cả hai future gửi, và vì hai future gửi
+dùng khoảng trễ hơi khác nhau sau mỗi lần gửi, các thông điệp cũng được nhận
+theo các khoảng thời gian khác nhau tương ứng:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -408,10 +420,10 @@ received 'for'
 received 'you'
 ```
 
-We’ve explored how to use message passing to send data between futures, how
-code within an async block runs sequentially, how to move ownership into an
-async block, and how to join multiple futures. Next, let’s discuss how and why
-to tell the runtime it can switch to another task.
+Chúng ta đã khám phá cách dùng truyền thông điệp để gửi dữ liệu giữa các
+future, cách code bên trong một async block chạy tuần tự, cách chuyển ownership
+vào một async block và cách kết hợp nhiều future. Tiếp theo, hãy bàn về cách và
+lý do báo cho runtime biết rằng nó có thể chuyển sang một task khác.
 
 [thread-spawn]: ch16-01-threads.html#creating-a-new-thread-with-spawn
 [join-handles]: ch16-01-threads.html#waiting-for-all-threads-to-finish

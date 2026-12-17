@@ -1,17 +1,22 @@
-## Storing Lists of Values with Vectors
+<a id="storing-lists-of-values-with-vectors"></a>
 
-The first collection type we’ll look at is `Vec<T>`, also known as a vector.
-Vectors allow you to store more than one value in a single data structure that
-puts all the values next to each other in memory. Vectors can only store values
-of the same type. They are useful when you have a list of items, such as the
-lines of text in a file or the prices of items in a shopping cart.
+## Lưu trữ danh sách giá trị với Vector
 
-### Creating a New Vector
+Kiểu collection đầu tiên chúng ta sẽ xem xét là `Vec<T>`, còn được gọi là
+vector. Vector cho phép bạn lưu trữ nhiều giá trị trong một cấu trúc dữ liệu
+duy nhất, xếp tất cả các giá trị đó liền kề nhau trong bộ nhớ. Vector chỉ có
+thể lưu trữ các giá trị có cùng một kiểu dữ liệu. Chúng rất hữu ích khi bạn có
+một danh sách các phần tử, chẳng hạn như các dòng văn bản trong một file hoặc
+giá của các món hàng trong giỏ hàng.
 
-To create a new, empty vector, we call the `Vec::new` function, as shown in
+<a id="creating-a-new-vector"></a>
+
+### Tạo một Vector mới
+
+Để tạo một vector mới và rỗng, chúng ta gọi hàm `Vec::new`, như minh hoạ trong
 Listing 8-1.
 
-<Listing number="8-1" caption="Creating a new, empty vector to hold values of type `i32`">
+<Listing number="8-1" caption="Tạo một vector rỗng mới để chứa các giá trị kiểu `i32`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-01/src/main.rs:here}}
@@ -19,24 +24,25 @@ Listing 8-1.
 
 </Listing>
 
-Note that we added a type annotation here. Because we aren’t inserting any
-values into this vector, Rust doesn’t know what kind of elements we intend to
-store. This is an important point. Vectors are implemented using generics;
-we’ll cover how to use generics with your own types in Chapter 10. For now,
-know that the `Vec<T>` type provided by the standard library can hold any type.
-When we create a vector to hold a specific type, we can specify the type within
-angle brackets. In Listing 8-1, we’ve told Rust that the `Vec<T>` in `v` will
-hold elements of the `i32` type.
+Lưu ý rằng chúng ta đã thêm một chú thích kiểu (*type annotation*) ở đây. Vì
+chưa chèn giá trị nào vào vector này, Rust không biết chúng ta dự định lưu trữ
+loại phần tử nào. Đây là một điểm quan trọng. Vector được cài đặt bằng
+generic; chúng ta sẽ tìm hiểu cách dùng generic với các kiểu do bạn tự định
+nghĩa ở Chương 10. Hiện tại, bạn chỉ cần biết rằng kiểu `Vec<T>` do thư viện
+chuẩn cung cấp có thể chứa bất kỳ kiểu dữ liệu nào. Khi tạo một vector để chứa
+một kiểu cụ thể, ta có thể chỉ định kiểu đó bên trong cặp dấu ngoặc nhọn. Trong
+Listing 8-1, ta đã báo cho Rust biết `Vec<T>` trong biến `v` sẽ chứa các phần
+tử kiểu `i32`.
 
-More often, you’ll create a `Vec<T>` with initial values, and Rust will infer
-the type of value you want to store, so you rarely need to do this type
-annotation. Rust conveniently provides the `vec!` macro, which will create a
-new vector that holds the values you give it. Listing 8-2 creates a new
-`Vec<i32>` that holds the values `1`, `2`, and `3`. The integer type is `i32`
-because that’s the default integer type, as we discussed in the [“Data
-Types”][data-types]<!-- ignore --> section of Chapter 3.
+Thông thường hơn, bạn sẽ tạo một `Vec<T>` với các giá trị ban đầu, và Rust sẽ
+tự suy luận kiểu giá trị bạn muốn lưu, nên bạn hiếm khi cần ghi chú thích kiểu
+như vậy. Rust cung cấp sẵn macro `vec!` rất tiện lợi để tạo ra một vector mới
+chứa các giá trị bạn truyền vào. Listing 8-2 tạo một `Vec<i32>` mới chứa các
+giá trị `1`, `2` và `3`. Kiểu số nguyên là `i32` vì đó là kiểu số nguyên mặc
+định, như chúng ta đã thảo luận trong phần [“Kiểu dữ liệu”][data-types]<!-- ignore -->
+ở Chương 3.
 
-<Listing number="8-2" caption="Creating a new vector containing values">
+<Listing number="8-2" caption="Tạo một vector mới chứa các giá trị">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-02/src/main.rs:here}}
@@ -44,16 +50,18 @@ Types”][data-types]<!-- ignore --> section of Chapter 3.
 
 </Listing>
 
-Because we’ve given initial `i32` values, Rust can infer that the type of `v`
-is `Vec<i32>`, and the type annotation isn’t necessary. Next, we’ll look at how
-to modify a vector.
+Vì chúng ta đã truyền vào các giá trị `i32` ban đầu, Rust có thể suy luận kiểu
+của `v` là `Vec<i32>`, và chú thích kiểu trở nên không cần thiết. Tiếp theo,
+chúng ta sẽ xem cách thay đổi nội dung của một vector.
 
-### Updating a Vector
+<a id="updating-a-vector"></a>
 
-To create a vector and then add elements to it, we can use the `push` method,
-as shown in Listing 8-3.
+### Cập nhật một Vector
 
-<Listing number="8-3" caption="Using the `push` method to add values to a vector">
+Để tạo một vector rồi thêm các phần tử vào đó, chúng ta có thể dùng method
+`push`, như minh hoạ trong Listing 8-3.
+
+<Listing number="8-3" caption="Dùng method `push` để thêm các giá trị vào một vector">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-03/src/main.rs:here}}
@@ -61,21 +69,24 @@ as shown in Listing 8-3.
 
 </Listing>
 
-As with any variable, if we want to be able to change its value, we need to
-make it mutable using the `mut` keyword, as discussed in Chapter 3. The numbers
-we place inside are all of type `i32`, and Rust infers this from the data, so
-we don’t need the `Vec<i32>` annotation.
+Cũng như mọi biến khác, nếu muốn có thể thay đổi giá trị của nó, chúng ta cần
+làm cho biến trở nên mutable bằng từ khoá `mut`, như đã thảo luận ở Chương 3. Các
+con số chúng ta đưa vào đều có kiểu `i32`, và Rust tự suy luận được điều này từ
+dữ liệu, nên chúng ta không cần chú thích `Vec<i32>`.
 
-### Reading Elements of Vectors
+<a id="reading-elements-of-vectors"></a>
 
-There are two ways to reference a value stored in a vector: via indexing or by
-using the `get` method. In the following examples, we’ve annotated the types of
-the values that are returned from these functions for extra clarity.
+### Đọc các phần tử của Vector
 
-Listing 8-4 shows both methods of accessing a value in a vector, with indexing
-syntax and the `get` method.
+Có hai cách để trỏ tới một giá trị được lưu trong vector: thông qua chỉ mục
+(*indexing*) hoặc bằng cách dùng method `get`. Trong các ví dụ dưới đây, chúng
+ta đã chú thích sẵn kiểu của các giá trị trả về từ các hàm này để bạn dễ quan
+sát hơn.
 
-<Listing number="8-4" caption="Using indexing syntax and using the `get` method to access an item in a vector">
+Listing 8-4 minh hoạ cả hai cách truy cập một giá trị trong vector, bằng cú
+pháp chỉ mục và bằng method `get`.
+
+<Listing number="8-4" caption="Dùng cú pháp chỉ mục và dùng method `get` để truy cập một phần tử trong vector">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-04/src/main.rs:here}}
@@ -83,19 +94,19 @@ syntax and the `get` method.
 
 </Listing>
 
-Note a few details here. We use the index value of `2` to get the third element
-because vectors are indexed by number, starting at zero. Using `&` and `[]`
-gives us a reference to the element at the index value. When we use the `get`
-method with the index passed as an argument, we get an `Option<&T>` that we can
-use with `match`.
+Hãy để ý một vài chi tiết ở đây. Chúng ta dùng giá trị chỉ mục `2` để lấy phần
+tử thứ ba vì vector được đánh chỉ mục bằng số, bắt đầu từ 0. Dùng `&` và `[]`
+sẽ cho chúng ta một reference tới phần tử tại giá trị chỉ mục đó. Khi dùng
+method `get` với chỉ mục được truyền vào làm đối số, ta nhận được một
+`Option<&T>` để có thể xử lý bằng `match`.
 
-Rust provides these two ways to reference an element so that you can choose how
-the program behaves when you try to use an index value outside the range of
-existing elements. As an example, let’s see what happens when we have a vector
-of five elements and then we try to access an element at index 100 with each
-technique, as shown in Listing 8-5.
+Rust cung cấp hai cách tham chiếu tới phần tử này để bạn có thể lựa chọn hành
+vi của chương trình khi thử dùng một chỉ mục nằm ngoài phạm vi các phần tử hiện
+có. Chẳng hạn, hãy xem điều gì xảy ra khi ta có một vector gồm năm phần tử rồi
+thử truy cập phần tử ở chỉ mục 100 bằng từng kỹ thuật, như minh hoạ trong
+Listing 8-5.
 
-<Listing number="8-5" caption="Attempting to access the element at index 100 in a vector containing five elements">
+<Listing number="8-5" caption="Thử truy cập phần tử ở chỉ mục 100 trong một vector chứa năm phần tử">
 
 ```rust,should_panic,panics
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-05/src/main.rs:here}}
@@ -103,32 +114,32 @@ technique, as shown in Listing 8-5.
 
 </Listing>
 
-When we run this code, the first `[]` method will cause the program to panic
-because it references a nonexistent element. This method is best used when you
-want your program to crash if there’s an attempt to access an element past the
-end of the vector.
+Khi chạy đoạn code này, cách dùng `[]` đầu tiên sẽ khiến chương trình bị panic
+vì nó trỏ tới một phần tử không tồn tại. Cách này phù hợp nhất khi bạn muốn
+chương trình dừng đột ngột (*crash*) nếu có nỗ lực truy cập phần tử vượt quá
+điểm cuối của vector.
 
-When the `get` method is passed an index that is outside the vector, it returns
-`None` without panicking. You would use this method if accessing an element
-beyond the range of the vector may happen occasionally under normal
-circumstances. Your code will then have logic to handle having either
-`Some(&element)` or `None`, as discussed in Chapter 6. For example, the index
-could be coming from a person entering a number. If they accidentally enter a
-number that’s too large and the program gets a `None` value, you could tell the
-user how many items are in the current vector and give them another chance to
-enter a valid value. That would be more user-friendly than crashing the program
-due to a typo!
+Khi truyền cho method `get` một chỉ mục nằm ngoài vector, nó trả về `None` mà
+không gây panic. Bạn nên dùng method này nếu việc truy cập phần tử vượt ngoài
+phạm vi vector đôi khi có thể xảy ra trong điều kiện vận hành bình thường. Khi
+đó, code của bạn sẽ có logic xử lý cả hai trường hợp nhận được `Some(&element)`
+hoặc `None`, như đã thảo luận ở Chương 6. Ví dụ, chỉ mục có thể đến từ việc
+người dùng nhập vào một con số. Nếu họ vô tình nhập một số quá lớn và chương
+trình nhận được giá trị `None`, bạn có thể thông báo cho người dùng biết vector
+hiện có bao nhiêu phần tử và cho họ cơ hội nhập lại một giá trị hợp lệ. Như vậy
+sẽ thân thiện với người dùng hơn nhiều so với việc làm sập chương trình chỉ vì
+một lỗi gõ nhầm!
 
-When the program has a valid reference, the borrow checker enforces the
-ownership and borrowing rules (covered in Chapter 4) to ensure that this
-reference and any other references to the contents of the vector remain valid.
-Recall the rule that states you can’t have mutable and immutable references in
-the same scope. That rule applies in Listing 8-6, where we hold an immutable
-reference to the first element in a vector and try to add an element to the
-end. This program won’t work if we also try to refer to that element later in
-the function.
+Khi chương trình đang giữ một reference hợp lệ, borrow checker sẽ thực thi các
+quy tắc ownership và borrowing (đã trình bày ở Chương 4) để đảm bảo reference
+này cùng mọi reference khác trỏ tới nội dung của vector luôn còn hiệu lực. Hãy
+nhớ lại quy tắc quy định bạn không thể có cả mutable reference lẫn immutable
+reference trong cùng một scope. Quy tắc đó áp dụng trong Listing 8-6, nơi chúng
+ta giữ một immutable reference tới phần tử đầu tiên của vector rồi thử thêm một
+phần tử vào cuối vector. Chương trình này sẽ không chạy được nếu chúng ta còn
+cố tham chiếu tới phần tử kia ở phía sau trong hàm.
 
-<Listing number="8-6" caption="Attempting to add an element to a vector while holding a reference to an item">
+<Listing number="8-6" caption="Thử thêm một phần tử vào vector trong khi đang giữ một reference tới một phần tử khác">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-06/src/main.rs:here}}
@@ -136,33 +147,35 @@ the function.
 
 </Listing>
 
-Compiling this code will result in this error:
+Biên dịch đoạn code này sẽ sinh ra lỗi sau:
 
 ```console
 {{#include ../listings/ch08-common-collections/listing-08-06/output.txt}}
 ```
 
-The code in Listing 8-6 might look like it should work: Why should a reference
-to the first element care about changes at the end of the vector? This error is
-due to the way vectors work: Because vectors put the values next to each other
-in memory, adding a new element onto the end of the vector might require
-allocating new memory and copying the old elements to the new space, if there
-isn’t enough room to put all the elements next to each other where the vector
-is currently stored. In that case, the reference to the first element would be
-pointing to deallocated memory. The borrowing rules prevent programs from
-ending up in that situation.
+Đoạn code ở Listing 8-6 thoạt nhìn có vẻ như phải chạy được: Tại sao một
+reference trỏ tới phần tử đầu tiên lại phải bận tâm đến các thay đổi ở cuối
+vector? Lỗi này bắt nguồn từ cách vector hoạt động: Vì vector đặt các giá trị
+liền kề nhau trong bộ nhớ, việc thêm một phần tử mới vào cuối vector có thể đòi
+hỏi phải cấp phát vùng nhớ mới và sao chép các phần tử cũ sang vùng nhớ mới đó,
+nếu tại vị trí vector đang lưu không còn đủ chỗ để đặt tất cả các phần tử liền
+kề nhau. Trong trường hợp đó, reference tới phần tử đầu tiên sẽ trỏ vào vùng
+nhớ đã bị giải phóng. Các quy tắc borrowing ngăn không cho chương trình rơi vào
+tình huống như vậy.
 
-> Note: For more on the implementation details of the `Vec<T>` type, see [“The
+> Note: Để biết thêm chi tiết về cách triển khai kiểu `Vec<T>`, hãy xem [“The
 > Rustonomicon”][nomicon].
 
-### Iterating Over the Values in a Vector
+<a id="iterating-over-the-values-in-a-vector"></a>
 
-To access each element in a vector in turn, we would iterate through all of the
-elements rather than use indices to access one at a time. Listing 8-7 shows how
-to use a `for` loop to get immutable references to each element in a vector of
-`i32` values and print them.
+### Duyệt qua các giá trị trong một Vector
 
-<Listing number="8-7" caption="Printing each element in a vector by iterating over the elements using a `for` loop">
+Để lần lượt truy cập từng phần tử trong một vector, chúng ta sẽ duyệt qua toàn
+bộ các phần tử thay vì dùng chỉ mục để truy cập từng cái một. Listing 8-7 cho
+thấy cách dùng vòng lặp `for` để lấy immutable reference tới từng phần tử trong
+một vector chứa các giá trị `i32` và in chúng ra.
+
+<Listing number="8-7" caption="In ra từng phần tử trong vector bằng cách duyệt qua các phần tử với vòng lặp `for`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-07/src/main.rs:here}}
@@ -170,11 +183,11 @@ to use a `for` loop to get immutable references to each element in a vector of
 
 </Listing>
 
-We can also iterate over mutable references to each element in a mutable vector
-in order to make changes to all the elements. The `for` loop in Listing 8-8
-will add `50` to each element.
+Chúng ta cũng có thể duyệt qua các mutable reference tới từng phần tử trong một
+mutable vector để thay đổi toàn bộ các phần tử. Vòng lặp `for` trong Listing 8-8
+sẽ cộng thêm `50` vào mỗi phần tử.
 
-<Listing number="8-8" caption="Iterating over mutable references to elements in a vector">
+<Listing number="8-8" caption="Duyệt qua các mutable reference tới các phần tử trong một vector">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-08/src/main.rs:here}}
@@ -182,34 +195,37 @@ will add `50` to each element.
 
 </Listing>
 
-To change the value that the mutable reference refers to, we have to use the
-`*` dereference operator to get to the value in `i` before we can use the `+=`
-operator. We’ll talk more about the dereference operator in the [“Following the
-Reference to the Value”][deref]<!-- ignore --> section of Chapter 15.
+Để thay đổi giá trị mà mutable reference đang trỏ tới, chúng ta phải dùng toán
+tử dereference `*` để lấy ra giá trị bên trong `i` trước khi có thể dùng toán tử
+`+=`. Chúng ta sẽ nói kỹ hơn về toán tử dereference trong phần [“Đi theo
+Reference tới Giá trị”][deref]<!-- ignore --> ở Chương 15.
 
-Iterating over a vector, whether immutably or mutably, is safe because of the
-borrow checker’s rules. If we attempted to insert or remove items in the `for`
-loop bodies in Listing 8-7 and Listing 8-8, we would get a compiler error
-similar to the one we got with the code in Listing 8-6. The reference to the
-vector that the `for` loop holds prevents simultaneous modification of the
-whole vector.
+Việc duyệt qua một vector, dù là immutable hay mutable, đều an toàn nhờ các quy
+tắc của borrow checker. Nếu chúng ta thử chèn hoặc xoá phần tử bên trong thân
+vòng lặp `for` ở Listing 8-7 và Listing 8-8, ta sẽ gặp một lỗi từ compiler tương
+tự như lỗi đã thấy ở Listing 8-6. Reference tới vector mà vòng lặp `for` đang
+giữ sẽ ngăn việc chỉnh sửa đồng thời toàn bộ vector.
 
-### Using an Enum to Store Multiple Types
+<a id="using-an-enum-to-store-multiple-types"></a>
 
-Vectors can only store values that are of the same type. This can be
-inconvenient; there are definitely use cases for needing to store a list of
-items of different types. Fortunately, the variants of an enum are defined
-under the same enum type, so when we need one type to represent elements of
-different types, we can define and use an enum!
+### Dùng Enum để lưu trữ nhiều kiểu dữ liệu
 
-For example, say we want to get values from a row in a spreadsheet in which
-some of the columns in the row contain integers, some floating-point numbers,
-and some strings. We can define an enum whose variants will hold the different
-value types, and all the enum variants will be considered the same type: that
-of the enum. Then, we can create a vector to hold that enum and so, ultimately,
-hold different types. We’ve demonstrated this in Listing 8-9.
+Vector chỉ có thể lưu trữ các giá trị có cùng kiểu dữ liệu. Điều này đôi khi khá
+bất tiện; chắc chắn có những trường hợp bạn cần lưu một danh sách các phần tử
+thuộc các kiểu khác nhau. May mắn thay, các variant của một enum đều được định
+nghĩa dưới cùng một kiểu enum đó, nên khi cần một kiểu duy nhất để biểu diễn các
+phần tử thuộc nhiều kiểu khác nhau, chúng ta có thể định nghĩa và sử dụng một
+enum!
 
-<Listing number="8-9" caption="Defining an enum to store values of different types in one vector">
+Ví dụ, giả sử chúng ta muốn lấy các giá trị từ một hàng trong bảng tính, trong
+đó một số cột chứa số nguyên, một số chứa số thực dấu phẩy động và một số chứa
+chuỗi. Chúng ta có thể định nghĩa một enum có các variant nắm giữ từng kiểu giá
+trị khác nhau đó, và mọi variant của enum đều được xem là cùng một kiểu: chính
+là kiểu của enum đó. Sau đó, ta có thể tạo một vector chứa enum ấy và nhờ vậy,
+cuối cùng có thể lưu được nhiều kiểu dữ liệu khác nhau. Chúng ta minh hoạ kỹ
+thuật này trong Listing 8-9.
+
+<Listing number="8-9" caption="Định nghĩa một enum để lưu trữ các giá trị thuộc nhiều kiểu khác nhau trong cùng một vector">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-09/src/main.rs:here}}
@@ -217,29 +233,32 @@ hold different types. We’ve demonstrated this in Listing 8-9.
 
 </Listing>
 
-Rust needs to know what types will be in the vector at compile time so that it
-knows exactly how much memory on the heap will be needed to store each element.
-We must also be explicit about what types are allowed in this vector. If Rust
-allowed a vector to hold any type, there would be a chance that one or more of
-the types would cause errors with the operations performed on the elements of
-the vector. Using an enum plus a `match` expression means that Rust will ensure
-at compile time that every possible case is handled, as discussed in Chapter 6.
+Rust cần biết những kiểu nào sẽ nằm trong vector tại thời điểm biên dịch để
+tính chính xác lượng bộ nhớ trên heap cần thiết cho việc lưu trữ mỗi phần tử.
+Chúng ta cũng phải chỉ rõ những kiểu nào được phép có trong vector này. Nếu Rust
+cho phép một vector chứa bất kỳ kiểu nào, sẽ có nguy cơ một hoặc nhiều kiểu gây
+ra lỗi với các thao tác thực hiện trên phần tử của vector. Việc kết hợp enum với
+biểu thức `match` đảm bảo Rust sẽ kiểm tra ngay tại thời điểm biên dịch rằng
+mọi trường hợp có thể xảy ra đều đã được xử lý, như đã bàn ở Chương 6.
 
-If you don’t know the exhaustive set of types a program will get at runtime to
-store in a vector, the enum technique won’t work. Instead, you can use a trait
-object, which we’ll cover in Chapter 18.
+Nếu bạn không biết trước tập hợp đầy đủ các kiểu dữ liệu mà chương trình sẽ
+nhận được lúc runtime để lưu vào vector, kỹ thuật dùng enum sẽ không áp dụng
+được. Thay vào đó, bạn có thể dùng trait object, khái niệm mà chúng ta sẽ tìm
+hiểu ở Chương 18.
 
-Now that we’ve discussed some of the most common ways to use vectors, be sure
-to review [the API documentation][vec-api]<!-- ignore --> for all of the many
-useful methods defined on `Vec<T>` by the standard library. For example, in
-addition to `push`, a `pop` method removes and returns the last element.
+Giờ chúng ta đã điểm qua một số cách phổ biến nhất để sử dụng vector; bạn nhớ
+xem thêm [tài liệu API][vec-api]<!-- ignore --> để biết tất cả rất nhiều method
+hữu ích khác được định nghĩa trên `Vec<T>` bởi thư viện chuẩn. Chẳng hạn, ngoài
+`push`, còn có method `pop` giúp xoá và trả về phần tử cuối cùng.
 
-### Dropping a Vector Drops Its Elements
+<a id="dropping-a-vector-drops-its-elements"></a>
 
-Like any other `struct`, a vector is freed when it goes out of scope, as
-annotated in Listing 8-10.
+### Giải phóng một Vector cũng giải phóng các phần tử của nó
 
-<Listing number="8-10" caption="Showing where the vector and its elements are dropped">
+Giống như bất kỳ `struct` nào khác, một vector sẽ được giải phóng khi nó ra
+khỏi scope, như được chú thích trong Listing 8-10.
+
+<Listing number="8-10" caption="Minh hoạ vị trí vector và các phần tử của nó bị drop">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-10/src/main.rs:here}}
@@ -247,12 +266,12 @@ annotated in Listing 8-10.
 
 </Listing>
 
-When the vector gets dropped, all of its contents are also dropped, meaning the
-integers it holds will be cleaned up. The borrow checker ensures that any
-references to contents of a vector are only used while the vector itself is
-valid.
+Khi vector bị drop, toàn bộ nội dung bên trong nó cũng bị drop, nghĩa là các số
+nguyên mà nó nắm giữ sẽ được dọn dẹp. Borrow checker đảm bảo rằng mọi reference
+tới nội dung của vector chỉ được sử dụng trong khi bản thân vector đó vẫn còn
+hợp lệ.
 
-Let’s move on to the next collection type: `String`!
+Hãy chuyển sang kiểu collection tiếp theo: `String`!
 
 [data-types]: ch03-02-data-types.html#data-types
 [nomicon]: ../nomicon/vec/vec.html

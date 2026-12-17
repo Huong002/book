@@ -2,64 +2,65 @@
 
 <a id="writing-error-messages-to-standard-error-instead-of-standard-output"></a>
 
-## Redirecting Errors to Standard Error
+## Chuyển hướng thông báo lỗi sang standard error
 
-At the moment, we’re writing all of our output to the terminal using the
-`println!` macro. In most terminals, there are two kinds of output: _standard
-output_ (`stdout`) for general information and _standard error_ (`stderr`) for
-error messages. This distinction enables users to choose to direct the
-successful output of a program to a file but still print error messages to the
-screen.
+Hiện tại, chúng ta đang ghi toàn bộ đầu ra ra terminal bằng macro `println!`.
+Trên hầu hết các terminal, có hai loại đầu ra: _standard output_ (`stdout`) cho
+thông tin thông thường và _standard error_ (`stderr`) cho thông báo lỗi. Sự
+phân tách này cho phép người dùng lựa chọn chuyển hướng đầu ra thành công của
+chương trình vào một file nhưng vẫn in thông báo lỗi lên màn hình.
 
-The `println!` macro is only capable of printing to standard output, so we have
-to use something else to print to standard error.
+Macro `println!` chỉ có khả năng in ra standard output, nên chúng ta phải dùng
+thứ khác để in ra standard error.
 
-### Checking Where Errors Are Written
+<a id="checking-where-errors-are-written"></a>
 
-First, let’s observe how the content printed by `minigrep` is currently being
-written to standard output, including any error messages we want to write to
-standard error instead. We’ll do that by redirecting the standard output stream
-to a file while intentionally causing an error. We won’t redirect the standard
-error stream, so any content sent to standard error will continue to display on
-the screen.
+### Kiểm tra nơi lỗi được ghi ra
 
-Command line programs are expected to send error messages to the standard error
-stream so that we can still see error messages on the screen even if we
-redirect the standard output stream to a file. Our program is not currently
-well behaved: We’re about to see that it saves the error message output to a
-file instead!
+Trước hết, hãy quan sát nội dung do `minigrep` in ra hiện đang được ghi vào
+standard output như thế nào, bao gồm cả những thông báo lỗi mà ta muốn ghi ra
+standard error thay thế. Chúng ta sẽ làm điều đó bằng cách chuyển hướng luồng
+standard output vào một file trong khi cố tình gây ra lỗi. Ta sẽ không chuyển
+hướng luồng standard error, vì vậy mọi nội dung gửi tới standard error vẫn sẽ
+tiếp tục hiển thị trên màn hình.
 
-To demonstrate this behavior, we’ll run the program with `>` and the file path,
-_output.txt_, that we want to redirect the standard output stream to. We won’t
-pass any arguments, which should cause an error:
+Các chương trình dòng lệnh được kỳ vọng phải gửi thông báo lỗi ra luồng
+standard error để ta vẫn thấy thông báo lỗi trên màn hình ngay cả khi đã chuyển
+hướng luồng standard output vào file. Chương trình của chúng ta hiện chưa cư xử
+đúng chuẩn đó: ta sắp thấy nó lưu cả thông báo lỗi vào file!
+
+Để minh hoạ hành vi này, chúng ta sẽ chạy chương trình với `>` và đường dẫn
+file _output.txt_ mà ta muốn chuyển hướng luồng standard output tới. Ta sẽ
+không truyền đối số nào để cố tình gây ra lỗi:
 
 ```console
 $ cargo run > output.txt
 ```
 
-The `>` syntax tells the shell to write the contents of standard output to
-_output.txt_ instead of the screen. We didn’t see the error message we were
-expecting printed to the screen, so that means it must have ended up in the
-file. This is what _output.txt_ contains:
+Cú pháp `>` bảo shell ghi nội dung của standard output vào _output.txt_ thay vì
+ra màn hình. Chúng ta không thấy thông báo lỗi như mong đợi hiển thị trên màn
+hình, nghĩa là nó hẳn đã đi vào file. Đây là nội dung bên trong _output.txt_:
 
 ```text
 Problem parsing arguments: not enough arguments
 ```
 
-Yup, our error message is being printed to standard output. It’s much more
-useful for error messages like this to be printed to standard error so that
-only data from a successful run ends up in the file. We’ll change that.
+Đúng vậy, thông báo lỗi của chúng ta đang bị in ra standard output. Việc in
+những thông báo lỗi như thế này ra standard error sẽ hữu ích hơn nhiều để chỉ
+dữ liệu từ một lần chạy thành công mới được ghi vào file. Chúng ta sẽ sửa điều
+đó.
 
-### Printing Errors to Standard Error
+<a id="printing-errors-to-standard-error"></a>
 
-We’ll use the code in Listing 12-24 to change how error messages are printed.
-Because of the refactoring we did earlier in this chapter, all the code that
-prints error messages is in one function, `main`. The standard library provides
-the `eprintln!` macro that prints to the standard error stream, so let’s change
-the two places we were calling `println!` to print errors to use `eprintln!`
-instead.
+### In thông báo lỗi ra standard error
 
-<Listing number="12-24" file-name="src/main.rs" caption="Writing error messages to standard error instead of standard output using `eprintln!`">
+Chúng ta sẽ dùng đoạn code trong Listing 12-24 để thay đổi cách in thông báo
+lỗi. Nhờ phần tái cấu trúc đã làm từ đầu chương, toàn bộ đoạn code in thông báo
+lỗi đều nằm trong một hàm duy nhất là `main`. Thư viện chuẩn cung cấp macro
+`eprintln!` để in ra luồng standard error, vì vậy hãy đổi cả hai chỗ ta từng
+gọi `println!` để in lỗi sang dùng `eprintln!` thay thế.
+
+<Listing number="12-24" file-name="src/main.rs" caption="Ghi thông báo lỗi ra standard error thay vì standard output bằng `eprintln!`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-24/src/main.rs:here}}
@@ -67,26 +68,26 @@ instead.
 
 </Listing>
 
-Let’s now run the program again in the same way, without any arguments and
-redirecting standard output with `>`:
+Bây giờ hãy chạy lại chương trình theo cách tương tự, không truyền đối số và
+chuyển hướng standard output bằng `>`:
 
 ```console
 $ cargo run > output.txt
 Problem parsing arguments: not enough arguments
 ```
 
-Now we see the error onscreen and _output.txt_ contains nothing, which is the
-behavior we expect of command line programs.
+Lúc này chúng ta đã thấy thông báo lỗi trên màn hình và _output.txt_ không
+chứa gì cả — đúng với hành vi ta mong đợi ở các chương trình dòng lệnh.
 
-Let’s run the program again with arguments that don’t cause an error but still
-redirect standard output to a file, like so:
+Hãy chạy lại chương trình với các đối số hợp lệ không gây lỗi nhưng vẫn chuyển
+hướng standard output vào file, như sau:
 
 ```console
 $ cargo run -- to poem.txt > output.txt
 ```
 
-We won’t see any output to the terminal, and _output.txt_ will contain our
-results:
+Chúng ta sẽ không thấy bất kỳ đầu ra nào trên terminal, và _output.txt_ sẽ chứa
+kết quả tìm kiếm của chúng ta:
 
 <span class="filename">Filename: output.txt</span>
 
@@ -95,18 +96,19 @@ Are you nobody, too?
 How dreary to be somebody!
 ```
 
-This demonstrates that we’re now using standard output for successful output
-and standard error for error output as appropriate.
+Điều này chứng minh chúng ta đã sử dụng standard output cho kết quả thành công
+và standard error cho thông báo lỗi một cách chuẩn xác.
 
-## Summary
+<a id="summary"></a>
 
-This chapter recapped some of the major concepts you’ve learned so far and
-covered how to perform common I/O operations in Rust. By using command line
-arguments, files, environment variables, and the `eprintln!` macro for printing
-errors, you’re now prepared to write command line applications. Combined with
-the concepts in previous chapters, your code will be well organized, store data
-effectively in the appropriate data structures, handle errors nicely, and be
-well tested.
+## Tổng kết
 
-Next, we’ll explore some Rust features that were influenced by functional
-languages: closures and iterators.
+Chương này đã ôn lại một số khái niệm quan trọng bạn đã học từ đầu sách và
+hướng dẫn cách thực hiện các thao tác I/O phổ biến trong Rust. Nhờ sử dụng đối
+số dòng lệnh, file, biến môi trường và macro `eprintln!` để in lỗi, giờ bạn đã
+sẵn sàng viết các ứng dụng dòng lệnh. Kết hợp với các khái niệm ở những chương
+trước, code của bạn sẽ được tổ chức tốt, lưu trữ dữ liệu hiệu quả trong các cấu
+trúc dữ liệu phù hợp, xử lý lỗi chỉn chu và được kiểm thử đầy đủ.
+
+Tiếp theo, chúng ta sẽ khám phá một số tính năng của Rust chịu ảnh hưởng từ các
+ngôn ngữ lập trình hàm: closure và iterator.

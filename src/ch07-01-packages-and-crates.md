@@ -1,45 +1,49 @@
-## Packages and Crates
+<a id="packages-and-crates"></a>
 
-The first parts of the module system we’ll cover are packages and crates.
+## Package và Crate
 
-A _crate_ is the smallest amount of code that the Rust compiler considers at a
-time. Even if you run `rustc` rather than `cargo` and pass a single source code
-file (as we did all the way back in [“Rust Program Basics”][basics]<!-- ignore
---> in Chapter 1), the compiler considers that file to be a crate. Crates can
-contain modules, and the modules may be defined in other files that get
-compiled with the crate, as we’ll see in the coming sections.
+Phần đầu tiên của hệ thống module mà chúng ta sẽ tìm hiểu là package và crate.
 
-A crate can come in one of two forms: a binary crate or a library crate.
-_Binary crates_ are programs you can compile to an executable that you can run,
-such as a command line program or a server. Each must have a function called
-`main` that defines what happens when the executable runs. All the crates we’ve
-created so far have been binary crates.
+Một _crate_ là đơn vị mã nguồn nhỏ nhất mà compiler Rust xem xét trong một lần
+biên dịch. Ngay cả khi bạn chạy `rustc` thay vì `cargo` và truyền vào một file mã
+nguồn duy nhất (như chúng ta đã làm ở phần [“Kiến thức cơ bản về chương trình
+Rust”][basics]<!-- ignore
+--> trong Chương 1), compiler vẫn coi file đó là một
+crate. Các crate có thể chứa nhiều module, và các module đó có thể được định
+nghĩa ở các file khác rồi được biên dịch cùng với crate, như chúng ta sẽ thấy
+trong các phần tiếp theo.
 
-_Library crates_ don’t have a `main` function, and they don’t compile to an
-executable. Instead, they define functionality intended to be shared with
-multiple projects. For example, the `rand` crate we used in [Chapter
-2][rand]<!-- ignore --> provides functionality that generates random numbers.
-Most of the time when Rustaceans say “crate,” they mean library crate, and they
-use “crate” interchangeably with the general programming concept of a “library.”
+Một crate có thể tồn tại dưới một trong hai dạng: binary crate hoặc library
+crate. _Binary crate_ là các chương trình bạn có thể biên dịch thành file thực
+thi để chạy được, chẳng hạn như chương trình dòng lệnh hoặc một server. Mỗi
+binary crate bắt buộc phải có một hàm tên là `main` để định nghĩa việc gì sẽ xảy
+ra khi file thực thi chạy. Tất cả các crate chúng ta đã tạo từ đầu sách đến giờ
+đều là binary crate.
 
-The _crate root_ is a source file that the Rust compiler starts from and makes
-up the root module of your crate (we’ll explain modules in depth in [“Control
-Scope and Privacy with Modules”][modules]<!-- ignore -->).
+_Library crate_ không có hàm `main` và cũng không biên dịch thành file thực thi.
+Thay vào đó, chúng định nghĩa các chức năng nhằm chia sẻ cho nhiều dự án khác
+nhau. Ví dụ, crate `rand` mà chúng ta đã dùng ở [Chương 2][rand]<!-- ignore -->
+cung cấp chức năng sinh số ngẫu nhiên. Phần lớn thời gian khi cộng đồng Rust
+nói “crate”, họ đang nói đến library crate, và họ dùng từ “crate” tương đương
+với khái niệm “thư viện” (*library*) nói chung trong lập trình.
 
-A _package_ is a bundle of one or more crates that provides a set of
-functionality. A package contains a _Cargo.toml_ file that describes how to
-build those crates. Cargo is actually a package that contains the binary crate
-for the command line tool you’ve been using to build your code. The Cargo
-package also contains a library crate that the binary crate depends on. Other
-projects can depend on the Cargo library crate to use the same logic the Cargo
-command line tool uses.
+_Crate root_ là file mã nguồn mà compiler Rust bắt đầu đọc từ đó và tạo thành
+module gốc cho crate của bạn (chúng ta sẽ giải thích kỹ về module trong phần
+[“Kiểm soát Scope và Privacy với Module”][modules]<!-- ignore -->).
 
-A package can contain as many binary crates as you like, but at most only one
-library crate. A package must contain at least one crate, whether that’s a
-library or binary crate.
+Một _package_ là một gói gồm một hoặc nhiều crate cung cấp một tập hợp các
+chức năng. Một package chứa một file _Cargo.toml_ mô tả cách build các crate
+đó. Thực tế, bản thân Cargo là một package chứa binary crate cho công cụ dòng
+lệnh mà bạn vẫn dùng để build code. Package Cargo cũng chứa một library crate mà
+binary crate phụ thuộc vào. Các dự án khác có thể khai báo phụ thuộc vào library
+crate của Cargo để sử dụng chính logic mà công cụ dòng lệnh Cargo dùng.
 
-Let’s walk through what happens when we create a package. First, we enter the
-command `cargo new my-project`:
+Một package có thể chứa bao nhiêu binary crate tuỳ ý, nhưng chỉ có thể chứa tối
+đa một library crate. Một package bắt buộc phải chứa ít nhất một crate, bất kể
+đó là library crate hay binary crate.
+
+Hãy cùng xem điều gì xảy ra khi chúng ta tạo một package. Trước tiên, ta nhập
+lệnh `cargo new my-project`:
 
 ```console
 $ cargo new my-project
@@ -51,21 +55,22 @@ $ ls my-project/src
 main.rs
 ```
 
-After we run `cargo new my-project`, we use `ls` to see what Cargo creates. In
-the _my-project_ directory, there’s a _Cargo.toml_ file, giving us a package.
-There’s also a _src_ directory that contains _main.rs_. Open _Cargo.toml_ in
-your text editor and note that there’s no mention of _src/main.rs_. Cargo
-follows a convention that _src/main.rs_ is the crate root of a binary crate
-with the same name as the package. Likewise, Cargo knows that if the package
-directory contains _src/lib.rs_, the package contains a library crate with the
-same name as the package, and _src/lib.rs_ is its crate root. Cargo passes the
-crate root files to `rustc` to build the library or binary.
+Sau khi chạy `cargo new my-project`, chúng ta dùng `ls` để xem Cargo đã tạo ra
+những gì. Trong thư mục _my-project_, có một file _Cargo.toml_, mang lại cho ta
+một package. Ngoài ra còn có thư mục _src_ chứa file _main.rs_. Hãy mở
+_Cargo.toml_ trong trình soạn thảo của bạn và để ý rằng trong đó không hề nhắc
+gì đến _src/main.rs_. Cargo tuân theo một quy ước: _src/main.rs_ là crate root
+của một binary crate có cùng tên với package. Tương tự, Cargo hiểu rằng nếu thư
+mục của package chứa _src/lib.rs_, thì package đó có chứa một library crate
+cùng tên với package, và _src/lib.rs_ chính là crate root của nó. Cargo sẽ
+truyền các file crate root này cho `rustc` để build thành thư viện hoặc file
+thực thi.
 
-Here, we have a package that only contains _src/main.rs_, meaning it only
-contains a binary crate named `my-project`. If a package contains _src/main.rs_
-and _src/lib.rs_, it has two crates: a binary and a library, both with the same
-name as the package. A package can have multiple binary crates by placing files
-in the _src/bin_ directory: Each file will be a separate binary crate.
+Ở đây, chúng ta có một package chỉ chứa _src/main.rs_, nghĩa là nó chỉ chứa một
+binary crate tên là `my-project`. Nếu một package chứa cả _src/main.rs_ lẫn
+_src/lib.rs_, nó có hai crate: một binary và một library, cả hai đều mang cùng
+tên với package. Một package có thể có nhiều binary crate bằng cách đặt các file
+vào trong thư mục _src/bin_: mỗi file sẽ trở thành một binary crate riêng biệt.
 
 [basics]: ch01-02-hello-world.html#rust-program-basics
 [modules]: ch07-02-defining-modules-to-control-scope-and-privacy.html

@@ -1,44 +1,48 @@
-## Using `Box<T>` to Point to Data on the Heap
+<a id="using-boxt-to-point-to-data-on-the-heap"></a>
 
-The most straightforward smart pointer is a box, whose type is written
-`Box<T>`. _Boxes_ allow you to store data on the heap rather than the stack.
-What remains on the stack is the pointer to the heap data. Refer to Chapter 4
-to review the difference between the stack and the heap.
+## Sử dụng `Box<T>` để trỏ tới dữ liệu trên Heap
 
-Boxes don’t have performance overhead, other than storing their data on the
-heap instead of on the stack. But they don’t have many extra capabilities
-either. You’ll use them most often in these situations:
+Loại smart pointer đơn giản nhất là box, với kiểu được viết là `Box<T>`. _Box_
+cho phép bạn lưu trữ dữ liệu trên heap thay vì trên stack. Phần còn lại trên
+stack chỉ là pointer trỏ tới dữ liệu trên heap. Hãy xem lại Chương 4 để ôn lại
+sự khác biệt giữa stack và heap.
 
-- When you have a type whose size can’t be known at compile time, and you want
-  to use a value of that type in a context that requires an exact size
-- When you have a large amount of data, and you want to transfer ownership but
-  ensure that the data won’t be copied when you do so
-- When you want to own a value, and you care only that it’s a type that
-  implements a particular trait rather than being of a specific type
+Box không có chi phí hiệu năng phụ trội nào ngoài việc lưu dữ liệu trên heap
+thay vì trên stack. Tuy nhiên, chúng cũng không có nhiều khả năng bổ sung. Bạn
+sẽ dùng box thường xuyên nhất trong các tình huống sau:
 
-We’ll demonstrate the first situation in [“Enabling Recursive Types with
-Boxes”](#enabling-recursive-types-with-boxes)<!-- ignore -->. In the second
-case, transferring ownership of a large amount of data can take a long time
-because the data is copied around on the stack. To improve performance in this
-situation, we can store the large amount of data on the heap in a box. Then,
-only the small amount of pointer data is copied around on the stack, while the
-data it references stays in one place on the heap. The third case is known as a
-_trait object_, and [“Using Trait Objects to Abstract over Shared
-Behavior”][trait-objects]<!-- ignore --> in Chapter 18 is devoted to that
-topic. So, what you learn here you’ll apply again in that section!
+- Khi bạn có một kiểu dữ liệu mà kích thước không thể biết trước tại thời điểm
+  biên dịch, và bạn muốn dùng một giá trị thuộc kiểu đó trong ngữ cảnh đòi hỏi
+  kích thước chính xác
+- Khi bạn có lượng dữ liệu lớn và muốn chuyển giao ownership nhưng đảm bảo dữ
+  liệu sẽ không bị sao chép khi chuyển giao
+- Khi bạn muốn sở hữu một giá trị và chỉ quan tâm rằng kiểu của nó có implement
+  một trait cụ thể, thay vì quan tâm đến kiểu cụ thể đó là gì
+
+Chúng ta sẽ minh hoạ tình huống thứ nhất ở mục [“Cho phép kiểu đệ quy với
+Box”](#enabling-recursive-types-with-boxes)<!-- ignore -->. Ở trường hợp thứ
+hai, việc chuyển giao ownership của một lượng dữ liệu lớn có thể mất nhiều thời
+gian vì dữ liệu bị sao chép qua lại trên stack. Để cải thiện hiệu năng trong
+tình huống này, chúng ta có thể lưu lượng dữ liệu lớn đó trên heap trong một
+box. Khi đó, chỉ một lượng nhỏ dữ liệu pointer được sao chép trên stack, còn dữ
+liệu mà nó tham chiếu tới vẫn nằm yên tại một chỗ trên heap. Trường hợp thứ ba
+được gọi là _trait object_, và mục [“Sử dụng Trait Object để trừu tượng hoá
+hành vi dùng chung”][trait-objects]<!-- ignore --> ở Chương 18 sẽ đi sâu vào
+chủ đề này. Vì vậy, những gì bạn học ở đây sẽ được áp dụng lại trong phần đó!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-boxt-to-store-data-on-the-heap"></a>
+<a id="storing-data-on-the-heap"></a>
 
-### Storing Data on the Heap
+### Lưu trữ dữ liệu trên Heap
 
-Before we discuss the heap storage use case for `Box<T>`, we’ll cover the
-syntax and how to interact with values stored within a `Box<T>`.
+Trước khi bàn về trường hợp dùng `Box<T>` để lưu trữ trên heap, chúng ta sẽ tìm
+hiểu cú pháp và cách tương tác với các giá trị được lưu bên trong `Box<T>`.
 
-Listing 15-1 shows how to use a box to store an `i32` value on the heap.
+Listing 15-1 minh hoạ cách dùng box để lưu một giá trị `i32` trên heap.
 
-<Listing number="15-1" file-name="src/main.rs" caption="Storing an `i32` value on the heap using a box">
+<Listing number="15-1" file-name="src/main.rs" caption="Lưu một giá trị `i32` trên heap bằng box">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-01/src/main.rs}}
@@ -46,73 +50,78 @@ Listing 15-1 shows how to use a box to store an `i32` value on the heap.
 
 </Listing>
 
-We define the variable `b` to have the value of a `Box` that points to the
-value `5`, which is allocated on the heap. This program will print `b = 5`; in
-this case, we can access the data in the box similarly to how we would if this
-data were on the stack. Just like any owned value, when a box goes out of
-scope, as `b` does at the end of `main`, it will be deallocated. The
-deallocation happens both for the box (stored on the stack) and the data it
-points to (stored on the heap).
+Chúng ta định nghĩa biến `b` mang giá trị là một `Box` trỏ tới giá trị `5` được
+cấp phát trên heap. Chương trình này sẽ in ra `b = 5`; trong trường hợp này,
+chúng ta có thể truy cập dữ liệu trong box tương tự như cách làm nếu dữ liệu đó
+nằm trên stack. Giống như mọi giá trị được sở hữu khác, khi một box ra khỏi
+scope — như biến `b` ở cuối hàm `main` — nó sẽ được giải phóng bộ nhớ. Việc
+giải phóng diễn ra cho cả bản thân box (lưu trên stack) lẫn dữ liệu mà nó trỏ
+tới (lưu trên heap).
 
-Putting a single value on the heap isn’t very useful, so you won’t use boxes by
-themselves in this way very often. Having values like a single `i32` on the
-stack, where they’re stored by default, is more appropriate in the majority of
-situations. Let’s look at a case where boxes allow us to define types that we
-wouldn’t be allowed to define if we didn’t have boxes.
+Việc đặt một giá trị đơn lẻ trên heap không thực sự hữu ích, nên bạn sẽ không
+thường xuyên dùng riêng box theo cách này. Trong đa số tình huống, để các giá
+trị như một `i32` đơn lẻ nằm trên stack — nơi chúng được lưu mặc định — sẽ phù
+hợp hơn. Hãy cùng xem một trường hợp mà box cho phép chúng ta định nghĩa những
+kiểu dữ liệu mà nếu không có box thì không thể định nghĩa được.
 
-### Enabling Recursive Types with Boxes
+<a id="enabling-recursive-types-with-boxes"></a>
 
-A value of a _recursive type_ can have another value of the same type as part of
-itself. Recursive types pose an issue because Rust needs to know at compile time
-how much space a type takes up. However, the nesting of values of recursive
-types could theoretically continue infinitely, so Rust can’t know how much space
-the value needs. Because boxes have a known size, we can enable recursive types
-by inserting a box in the recursive type definition.
+### Cho phép kiểu đệ quy với Box
 
-As an example of a recursive type, let’s explore the cons list. This is a data
-type commonly found in functional programming languages. The cons list type
-we’ll define is straightforward except for the recursion; therefore, the
-concepts in the example we’ll work with will be useful anytime you get into
-more complex situations involving recursive types.
+Một giá trị thuộc _kiểu đệ quy_ (_recursive type_) có thể chứa một giá trị khác
+cùng kiểu với chính nó như một phần của bản thân. Kiểu đệ quy gây ra vấn đề vì
+Rust cần biết tại thời điểm biên dịch xem một kiểu chiếm bao nhiêu dung lượng.
+Tuy nhiên, về mặt lý thuyết, việc lồng nhau của các giá trị kiểu đệ quy có thể
+tiếp diễn vô hạn, nên Rust không thể biết giá trị đó cần bao nhiêu không gian.
+Vì box có kích thước xác định, chúng ta có thể dùng kiểu đệ quy bằng cách chèn
+một box vào phần định nghĩa kiểu đệ quy.
+
+Làm ví dụ cho kiểu đệ quy, hãy cùng tìm hiểu cons list. Đây là một kiểu dữ liệu
+thường gặp trong các ngôn ngữ lập trình hàm. Kiểu cons list mà chúng ta sắp định
+nghĩa khá đơn giản ngoại trừ tính đệ quy; do đó, các khái niệm trong ví dụ này
+sẽ hữu ích bất cứ khi nào bạn gặp những tình huống phức tạp hơn liên quan đến
+kiểu đệ quy.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="more-information-about-the-cons-list"></a>
+<a id="understanding-the-cons-list"></a>
 
-#### Understanding the Cons List
+#### Hiểu về Cons List
 
-A _cons list_ is a data structure that comes from the Lisp programming language
-and its dialects, is made up of nested pairs, and is the Lisp version of a
-linked list. Its name comes from the `cons` function (short for _construct
-function_) in Lisp that constructs a new pair from its two arguments. By
-calling `cons` on a pair consisting of a value and another pair, we can
-construct cons lists made up of recursive pairs.
+_Cons list_ là một cấu trúc dữ liệu bắt nguồn từ ngôn ngữ lập trình Lisp và các
+phương ngữ của nó, được tạo thành từ các cặp lồng nhau và là phiên bản danh
+sách liên kết của Lisp. Tên gọi của nó xuất phát từ hàm `cons` (viết tắt của
+_construct function_) trong Lisp, vốn tạo ra một cặp mới từ hai đối số của nó.
+Bằng cách gọi `cons` trên một cặp gồm một giá trị và một cặp khác, chúng ta có
+thể xây dựng các cons list cấu thành từ những cặp đệ quy.
 
-For example, here’s a pseudocode representation of a cons list containing the
-list `1, 2, 3` with each pair in parentheses:
+Ví dụ, đây là biểu diễn mã giả của một cons list chứa danh sách `1, 2, 3` với
+mỗi cặp nằm trong dấu ngoặc đơn:
 
 ```text
 (1, (2, (3, Nil)))
 ```
 
-Each item in a cons list contains two elements: the value of the current item
-and of the next item. The last item in the list contains only a value called
-`Nil` without a next item. A cons list is produced by recursively calling the
-`cons` function. The canonical name to denote the base case of the recursion is
-`Nil`. Note that this is not the same as the “null” or “nil” concept discussed
-in Chapter 6, which is an invalid or absent value.
+Mỗi phần tử trong cons list chứa hai thành phần: giá trị của phần tử hiện tại
+và phần tử tiếp theo. Phần tử cuối cùng trong danh sách chỉ chứa một giá trị gọi
+là `Nil` mà không có phần tử tiếp theo. Một cons list được tạo ra bằng cách gọi
+đệ quy hàm `cons`. Tên gọi chuẩn mực để biểu thị trường hợp cơ sở của phép đệ
+quy là `Nil`. Lưu ý rằng đây không phải là khái niệm “null” hay “nil” đã đề
+cập ở Chương 6, vốn là giá trị không hợp lệ hoặc bị khuyết.
 
-The cons list isn’t a commonly used data structure in Rust. Most of the time
-when you have a list of items in Rust, `Vec<T>` is a better choice to use.
-Other, more complex recursive data types _are_ useful in various situations,
-but by starting with the cons list in this chapter, we can explore how boxes
-let us define a recursive data type without much distraction.
+Cons list không phải là cấu trúc dữ liệu thường dùng trong Rust. Phần lớn thời
+gian khi bạn có một danh sách các phần tử trong Rust, `Vec<T>` là lựa chọn tốt
+hơn. Các kiểu dữ liệu đệ quy khác phức tạp hơn _thực sự_ hữu ích trong nhiều
+tình huống, nhưng việc bắt đầu với cons list trong chương này giúp chúng ta khám
+phá cách box cho phép định nghĩa một kiểu dữ liệu đệ quy mà không bị phân tâm
+quá nhiều.
 
-Listing 15-2 contains an enum definition for a cons list. Note that this code
-won’t compile yet, because the `List` type doesn’t have a known size, which
-we’ll demonstrate.
+Listing 15-2 chứa phần định nghĩa enum cho một cons list. Lưu ý rằng đoạn code
+này chưa thể biên dịch được vì kiểu `List` chưa có kích thước xác định, điều mà
+chúng ta sẽ minh hoạ ngay sau đây.
 
-<Listing number="15-2" file-name="src/main.rs" caption="The first attempt at defining an enum to represent a cons list data structure of `i32` values">
+<Listing number="15-2" file-name="src/main.rs" caption="Nỗ lực đầu tiên nhằm định nghĩa một enum biểu diễn cấu trúc dữ liệu cons list chứa các giá trị `i32`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-02/src/main.rs:here}}
@@ -120,15 +129,15 @@ we’ll demonstrate.
 
 </Listing>
 
-> Note: We’re implementing a cons list that holds only `i32` values for the
-> purposes of this example. We could have implemented it using generics, as we
-> discussed in Chapter 10, to define a cons list type that could store values of
-> any type.
+> Note: Trong ví dụ này, chúng ta triển khai một cons list chỉ chứa các giá trị
+> `i32`. Chúng ta hoàn toàn có thể triển khai nó bằng generic, như đã thảo luận
+> ở Chương 10, để định nghĩa một kiểu cons list có thể lưu trữ giá trị thuộc bất
+> kỳ kiểu nào.
 
-Using the `List` type to store the list `1, 2, 3` would look like the code in
+Sử dụng kiểu `List` để lưu danh sách `1, 2, 3` sẽ trông giống đoạn code trong
 Listing 15-3.
 
-<Listing number="15-3" file-name="src/main.rs" caption="Using the `List` enum to store the list `1, 2, 3`">
+<Listing number="15-3" file-name="src/main.rs" caption="Sử dụng enum `List` để lưu danh sách `1, 2, 3`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-03/src/main.rs:here}}
@@ -136,15 +145,15 @@ Listing 15-3.
 
 </Listing>
 
-The first `Cons` value holds `1` and another `List` value. This `List` value is
-another `Cons` value that holds `2` and another `List` value. This `List` value
-is one more `Cons` value that holds `3` and a `List` value, which is finally
-`Nil`, the non-recursive variant that signals the end of the list.
+Giá trị `Cons` đầu tiên giữ `1` và một giá trị `List` khác. Giá trị `List` này
+lại là một giá trị `Cons` khác giữ `2` và một giá trị `List` nữa. Giá trị `List`
+này lại thêm một giá trị `Cons` giữ `3` và một giá trị `List`, cuối cùng là
+`Nil`, variant không đệ quy báo hiệu kết thúc danh sách.
 
-If we try to compile the code in Listing 15-3, we get the error shown in
-Listing 15-4.
+Nếu thử biên dịch đoạn code ở Listing 15-3, chúng ta sẽ nhận được lỗi như
+trong Listing 15-4.
 
-<Listing number="15-4" caption="The error we get when attempting to define a recursive enum">
+<Listing number="15-4" caption="Lỗi gặp phải khi cố định nghĩa một enum đệ quy">
 
 ```console
 {{#include ../listings/ch15-smart-pointers/listing-15-03/output.txt}}
@@ -152,50 +161,54 @@ Listing 15-4.
 
 </Listing>
 
-The error shows this type “has infinite size.” The reason is that we’ve defined
-`List` with a variant that is recursive: It holds another value of itself
-directly. As a result, Rust can’t figure out how much space it needs to store a
-`List` value. Let’s break down why we get this error. First, we’ll look at how
-Rust decides how much space it needs to store a value of a non-recursive type.
+Thông báo lỗi cho biết kiểu này “has infinite size” (có kích thước vô hạn). Lý
+do là chúng ta đã định nghĩa `List` với một variant đệ quy: nó chứa trực tiếp
+một giá trị khác của chính nó. Kết quả là Rust không thể tính được cần bao
+nhiêu không gian để lưu một giá trị `List`. Hãy cùng phân tích vì sao chúng ta
+gặp lỗi này. Trước tiên, hãy xem cách Rust quyết định lượng không gian cần thiết
+để lưu một giá trị thuộc kiểu không đệ quy.
 
-#### Computing the Size of a Non-Recursive Type
+<a id="computing-the-size-of-a-non-recursive-type"></a>
 
-Recall the `Message` enum we defined in Listing 6-2 when we discussed enum
-definitions in Chapter 6:
+#### Tính kích thước của kiểu không đệ quy
+
+Hãy nhớ lại enum `Message` mà chúng ta đã định nghĩa ở Listing 6-2 khi thảo
+luận về định nghĩa enum trong Chương 6:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-02/src/main.rs:here}}
 ```
 
-To determine how much space to allocate for a `Message` value, Rust goes
-through each of the variants to see which variant needs the most space. Rust
-sees that `Message::Quit` doesn’t need any space, `Message::Move` needs enough
-space to store two `i32` values, and so forth. Because only one variant will be
-used, the most space a `Message` value will need is the space it would take to
-store the largest of its variants.
+Để xác định cần cấp phát bao nhiêu không gian cho một giá trị `Message`, Rust
+duyệt qua từng variant để xem variant nào cần nhiều không gian nhất. Rust thấy
+rằng `Message::Quit` không cần không gian nào, `Message::Move` cần đủ không
+gian để lưu hai giá trị `i32`, v.v. Vì chỉ có một variant được sử dụng tại một
+thời điểm, không gian tối đa mà một giá trị `Message` cần sẽ bằng không gian để
+lưu variant lớn nhất trong số các variant của nó.
 
-Contrast this with what happens when Rust tries to determine how much space a
-recursive type like the `List` enum in Listing 15-2 needs. The compiler starts
-by looking at the `Cons` variant, which holds a value of type `i32` and a value
-of type `List`. Therefore, `Cons` needs an amount of space equal to the size of
-an `i32` plus the size of a `List`. To figure out how much memory the `List`
-type needs, the compiler looks at the variants, starting with the `Cons`
-variant. The `Cons` variant holds a value of type `i32` and a value of type
-`List`, and this process continues infinitely, as shown in Figure 15-1.
+Hãy đối chiếu điều đó với những gì xảy ra khi Rust cố gắng xác định lượng không
+gian mà một kiểu đệ quy như enum `List` trong Listing 15-2 cần. Trình biên dịch
+bắt đầu bằng cách xem xét variant `Cons`, vốn giữ một giá trị kiểu `i32` và một
+giá trị kiểu `List`. Do đó, `Cons` cần lượng không gian bằng kích thước của một
+`i32` cộng với kích thước của một `List`. Để tính xem kiểu `List` cần bao nhiêu
+bộ nhớ, compiler xem xét các variant, bắt đầu từ variant `Cons`. Variant `Cons`
+giữ một giá trị kiểu `i32` và một giá trị kiểu `List`, và quá trình này tiếp
+diễn vô tận, như minh hoạ ở Hình 15-1.
 
-<img alt="An infinite Cons list: a rectangle labeled 'Cons' split into two smaller rectangles. The first smaller rectangle holds the label 'i32', and the second smaller rectangle holds the label 'Cons' and a smaller version of the outer 'Cons' rectangle. The 'Cons' rectangles continue to hold smaller and smaller versions of themselves until the smallest comfortably sized rectangle holds an infinity symbol, indicating that this repetition goes on forever." src="img/trpl15-01.svg" class="center" style="width: 50%;" />
+<img alt="Một cons list vô hạn: hình chữ nhật có nhãn 'Cons' được chia thành hai hình chữ nhật nhỏ hơn. Hình chữ nhật nhỏ đầu tiên mang nhãn 'i32', còn hình chữ nhật nhỏ thứ hai mang nhãn 'Cons' cùng một phiên bản thu nhỏ hơn của hình chữ nhật 'Cons' bên ngoài. Các hình chữ nhật 'Cons' tiếp tục chứa các phiên bản ngày càng nhỏ hơn của chính chúng cho đến khi hình chữ nhật nhỏ nhất còn nhìn rõ chứa ký hiệu vô cực, biểu thị sự lặp lại kéo dài mãi mãi." src="img/trpl15-01.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 15-1: An infinite `List` consisting of infinite
-`Cons` variants</span>
+<span class="caption">Hình 15-1: Một `List` vô hạn bao gồm vô số variant
+`Cons`</span>
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-boxt-to-get-a-recursive-type-with-a-known-size"></a>
+<a id="getting-a-recursive-type-with-a-known-size"></a>
 
-#### Getting a Recursive Type with a Known Size
+#### Tạo kiểu đệ quy có kích thước xác định
 
-Because Rust can’t figure out how much space to allocate for recursively
-defined types, the compiler gives an error with this helpful suggestion:
+Vì Rust không thể tính ra cần cấp phát bao nhiêu không gian cho các kiểu định
+nghĩa đệ quy, compiler đưa ra thông báo lỗi kèm gợi ý hữu ích sau:
 
 <!-- manual-regeneration
 after doing automatic regeneration, look at listings/ch15-smart-pointers/listing-15-03/output.txt and copy the relevant line
@@ -208,23 +221,24 @@ help: insert some indirection (e.g., a `Box`, `Rc`, or `&`) to break the cycle
   |               ++++    +
 ```
 
-In this suggestion, _indirection_ means that instead of storing a value
-directly, we should change the data structure to store the value indirectly by
-storing a pointer to the value instead.
+Trong gợi ý này, _trỏ gián tiếp_ (_indirection_) có nghĩa là thay vì lưu trữ
+trực tiếp một giá trị, chúng ta nên thay đổi cấu trúc dữ liệu để lưu giá trị
+đó một cách gián tiếp bằng cách lưu một pointer trỏ tới giá trị đó.
 
-Because a `Box<T>` is a pointer, Rust always knows how much space a `Box<T>`
-needs: A pointer’s size doesn’t change based on the amount of data it’s
-pointing to. This means we can put a `Box<T>` inside the `Cons` variant instead
-of another `List` value directly. The `Box<T>` will point to the next `List`
-value that will be on the heap rather than inside the `Cons` variant.
-Conceptually, we still have a list, created with lists holding other lists, but
-this implementation is now more like placing the items next to one another
-rather than inside one another.
+Vì `Box<T>` là một pointer, Rust luôn biết chính xác `Box<T>` cần bao nhiêu
+không gian: kích thước của một pointer không thay đổi dựa trên lượng dữ liệu mà
+nó trỏ tới. Điều này có nghĩa là chúng ta có thể đặt một `Box<T>` vào bên trong
+variant `Cons` thay vì đặt trực tiếp một giá trị `List` khác. `Box<T>` sẽ trỏ
+tới giá trị `List` tiếp theo nằm trên heap thay vì nằm bên trong variant
+`Cons`. Về mặt ý niệm, chúng ta vẫn có một danh sách được tạo từ các danh sách
+chứa danh sách khác, nhưng cách triển khai này giờ đây giống như đặt các phần
+tử cạnh nhau hơn là lồng vào bên trong nhau.
 
-We can change the definition of the `List` enum in Listing 15-2 and the usage
-of the `List` in Listing 15-3 to the code in Listing 15-5, which will compile.
+Chúng ta có thể sửa phần định nghĩa enum `List` ở Listing 15-2 và cách sử dụng
+`List` ở Listing 15-3 thành đoạn code trong Listing 15-5, và đoạn code mới này
+sẽ biên dịch thành công.
 
-<Listing number="15-5" file-name="src/main.rs" caption="The definition of `List` that uses `Box<T>` in order to have a known size">
+<Listing number="15-5" file-name="src/main.rs" caption="Định nghĩa `List` sử dụng `Box<T>` để có kích thước xác định">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-05/src/main.rs}}
@@ -232,32 +246,31 @@ of the `List` in Listing 15-3 to the code in Listing 15-5, which will compile.
 
 </Listing>
 
-The `Cons` variant needs the size of an `i32` plus the space to store the box’s
-pointer data. The `Nil` variant stores no values, so it needs less space on the
-stack than the `Cons` variant. We now know that any `List` value will take up
-the size of an `i32` plus the size of a box’s pointer data. By using a box,
-we’ve broken the infinite, recursive chain, so the compiler can figure out the
-size it needs to store a `List` value. Figure 15-2 shows what the `Cons`
-variant looks like now.
+Variant `Cons` cần kích thước của một `i32` cộng với không gian để lưu dữ liệu
+pointer của box. Variant `Nil` không lưu giá trị nào, nên nó cần ít không gian
+trên stack hơn variant `Cons`. Giờ đây chúng ta biết rằng bất kỳ giá trị `List`
+nào cũng sẽ chiếm kích thước của một `i32` cộng với kích thước dữ liệu pointer
+của box. Nhờ sử dụng box, chúng ta đã phá vỡ chuỗi đệ quy vô hạn, nên compiler
+có thể tính được lượng không gian cần thiết để lưu một giá trị `List`. Hình 15-2
+cho thấy hình dạng của variant `Cons` lúc này.
 
-<img alt="A rectangle labeled 'Cons' split into two smaller rectangles. The first smaller rectangle holds the label 'i32', and the second smaller rectangle holds the label 'Box' with one inner rectangle that contains the label 'usize', representing the finite size of the box's pointer." src="img/trpl15-02.svg" class="center" />
+<img alt="Hình chữ nhật có nhãn 'Cons' được chia thành hai hình chữ nhật nhỏ hơn. Hình chữ nhật nhỏ đầu tiên mang nhãn 'i32', và hình chữ nhật nhỏ thứ hai mang nhãn 'Box' với một hình chữ nhật bên trong mang nhãn 'usize', biểu thị kích thước hữu hạn của pointer thuộc box." src="img/trpl15-02.svg" class="center" />
 
-<span class="caption">Figure 15-2: A `List` that is not infinitely sized,
-because `Cons` holds a `Box`</span>
+<span class="caption">Hình 15-2: Một `List` không có kích thước vô hạn, vì
+`Cons` giữ một `Box`</span>
 
-Boxes provide only the indirection and heap allocation; they don’t have any
-other special capabilities, like those we’ll see with the other smart pointer
-types. They also don’t have the performance overhead that these special
-capabilities incur, so they can be useful in cases like the cons list where the
-indirection is the only feature we need. We’ll look at more use cases for boxes
-in Chapter 18.
+Box chỉ cung cấp tính năng trỏ gián tiếp và cấp phát trên heap; chúng không có
+khả năng đặc biệt nào khác như các loại smart pointer chúng ta sẽ gặp tiếp
+theo. Chúng cũng không gánh chịu chi phí hiệu năng phát sinh từ những khả năng
+đặc biệt đó, nên box rất hữu ích trong các trường hợp như cons list khi trỏ
+gián tiếp là tính năng duy nhất chúng ta cần. Chúng ta sẽ xem xét thêm nhiều
+trường hợp sử dụng box nữa ở Chương 18.
 
-The `Box<T>` type is a smart pointer because it implements the `Deref` trait,
-which allows `Box<T>` values to be treated like references. When a `Box<T>`
-value goes out of scope, the heap data that the box is pointing to is cleaned
-up as well because of the `Drop` trait implementation. These two traits will be
-even more important to the functionality provided by the other smart pointer
-types we’ll discuss in the rest of this chapter. Let’s explore these two traits
-in more detail.
+Kiểu `Box<T>` là một smart pointer vì nó implement trait `Deref`, cho phép các
+giá trị `Box<T>` được đối xử như các reference. Khi một giá trị `Box<T>` ra khỏi
+scope, dữ liệu trên heap mà box trỏ tới cũng được dọn dẹp nhờ phần implement
+của trait `Drop`. Hai trait này sẽ còn quan trọng hơn nữa đối với chức năng mà
+các kiểu smart pointer khác mang lại trong phần còn lại của chương này. Hãy
+cùng khám phá chi tiết hơn về hai trait này.
 
 [trait-objects]: ch18-02-trait-objects.html#using-trait-objects-to-abstract-over-shared-behavior

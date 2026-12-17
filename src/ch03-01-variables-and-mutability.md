@@ -1,19 +1,12 @@
-## Variables and Mutability
+<a id="variables-and-mutability"></a>
 
-As mentioned in the [“Storing Values with
-Variables”][storing-values-with-variables]<!-- ignore --> section, by default,
-variables are immutable. This is one of many nudges Rust gives you to write
-your code in a way that takes advantage of the safety and easy concurrency that
-Rust offers. However, you still have the option to make your variables mutable.
-Let’s explore how and why Rust encourages you to favor immutability and why
-sometimes you might want to opt out.
+## Biến và Mutability
 
-When a variable is immutable, once a value is bound to a name, you can’t change
-that value. To illustrate this, generate a new project called _variables_ in
-your _projects_ directory by using `cargo new variables`.
+Như đã đề cập ở mục [“Lưu giá trị bằng biến”][storing-values-with-variables]<!-- ignore -->, mặc định trong Rust, các biến là immutable (*bất biến*). Đây là một trong nhiều gợi ý khéo léo của Rust nhằm khuyến khích bạn viết mã theo cách tận dụng được độ an toàn và *tính đồng thời* (*concurrency*) dễ dàng mà Rust mang lại. Tuy nhiên, bạn vẫn có tuỳ chọn làm cho biến của mình trở thành mutable (*có thể thay đổi giá trị*). Hãy cùng khám phá lý do và cách thức Rust khuyến khích bạn ưu tiên tính bất biến (*immutability*), cũng như những trường hợp bạn muốn thay đổi điều đó.
 
-Then, in your new _variables_ directory, open _src/main.rs_ and replace its
-code with the following code, which won’t compile just yet:
+Khi một biến là immutable, một khi giá trị đã được gắn (*bind*) vào tên biến, bạn không thể thay đổi giá trị đó nữa. Để minh hoạ điều này, hãy tạo một dự án mới tên là _variables_ trong thư mục _projects_ của bạn bằng lệnh `cargo new variables`.
+
+Sau đó, trong thư mục _variables_ vừa tạo, hãy mở file _src/main.rs_ và thay thế mã nguồn hiện có bằng đoạn mã sau (đoạn mã này chưa thể biên dịch ngay được):
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -21,39 +14,21 @@ code with the following code, which won’t compile just yet:
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-01-variables-are-immutable/src/main.rs}}
 ```
 
-Save and run the program using `cargo run`. You should receive an error message
-regarding an immutability error, as shown in this output:
+Hãy lưu lại và chạy chương trình bằng lệnh `cargo run`. Bạn sẽ nhận được một thông báo lỗi liên quan đến tính bất biến, như kết quả dưới đây:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-01-variables-are-immutable/output.txt}}
 ```
 
-This example shows how the compiler helps you find errors in your programs.
-Compiler errors can be frustrating, but really they only mean your program
-isn’t safely doing what you want it to do yet; they do _not_ mean that you’re
-not a good programmer! Experienced Rustaceans still get compiler errors.
+Ví dụ này cho thấy cách compiler (*trình biên dịch*) giúp bạn phát hiện lỗi trong chương trình. Lỗi từ compiler đôi khi có thể gây nản lòng, nhưng thực chất chúng chỉ có nghĩa là chương trình của bạn chưa thực hiện một cách an toàn điều bạn mong muốn; chúng _không_ có nghĩa là bạn là một lập trình viên kém! Ngay cả những Rustacean dày dạn kinh nghiệm cũng vẫn gặp lỗi từ compiler.
 
-You received the error message `` cannot assign twice to immutable variable `x` `` because you tried to assign a second value to the immutable `x` variable.
+Bạn nhận được thông báo lỗi `` cannot assign twice to immutable variable `x` `` (không thể gán hai lần cho biến immutable `x`) vì bạn đã cố gán một giá trị thứ hai cho biến `x` vốn là immutable.
 
-It’s important that we get compile-time errors when we attempt to change a
-value that’s designated as immutable, because this very situation can lead to
-bugs. If one part of our code operates on the assumption that a value will
-never change and another part of our code changes that value, it’s possible
-that the first part of the code won’t do what it was designed to do. The cause
-of this kind of bug can be difficult to track down after the fact, especially
-when the second piece of code changes the value only _sometimes_. The Rust
-compiler guarantees that when you state that a value won’t change, it really
-won’t change, so you don’t have to keep track of it yourself. Your code is thus
-easier to reason through.
+Việc nhận được lỗi ngay tại thời điểm biên dịch khi cố thay đổi một giá trị được chỉ định là immutable là rất quan trọng, bởi chính tình huống này có thể dẫn đến bug. Nếu một phần mã nguồn của chúng ta vận hành dựa trên giả định rằng một giá trị sẽ không bao giờ thay đổi, trong khi một phần khác lại thay đổi giá trị đó, phần mã thứ nhất có thể sẽ không hoạt động đúng như thiết kế. Nguyên nhân của loại bug này rất khó lần ra về sau, đặc biệt là khi đoạn mã thứ hai chỉ thay đổi giá trị một cách _không thường xuyên_. Rust compiler đảm bảo rằng khi bạn khẳng định một giá trị không thay đổi, nó thực sự sẽ không thay đổi, nhờ đó bạn không phải tự mình theo dõi điều đó. Mã nguồn của bạn vì thế cũng dễ suy luận và kiểm soát hơn.
 
-But mutability can be very useful and can make code more convenient to write.
-Although variables are immutable by default, you can make them mutable by
-adding `mut` in front of the variable name as you did in [Chapter
-2][storing-values-with-variables]<!-- ignore -->. Adding `mut` also conveys
-intent to future readers of the code by indicating that other parts of the code
-will be changing this variable’s value.
+Tuy nhiên, mutability (khả năng thay đổi giá trị của biến) cũng rất hữu ích và có thể giúp việc viết mã trở nên thuận tiện hơn. Mặc dù biến mặc định là immutable, bạn có thể biến chúng thành mutable bằng cách thêm `mut` vào trước tên biến, như bạn đã làm ở [Chương 2][storing-values-with-variables]<!-- ignore -->. Việc thêm `mut` cũng truyền đạt rõ ý định cho những người đọc mã sau này, chỉ ra rằng các phần mã khác sẽ thay đổi giá trị của biến này.
 
-For example, let’s change _src/main.rs_ to the following:
+Ví dụ, hãy sửa _src/main.rs_ thành như sau:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -61,77 +36,45 @@ For example, let’s change _src/main.rs_ to the following:
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-02-adding-mut/src/main.rs}}
 ```
 
-When we run the program now, we get this:
+Khi chạy chương trình lúc này, ta thu được kết quả:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-02-adding-mut/output.txt}}
 ```
 
-We’re allowed to change the value bound to `x` from `5` to `6` when `mut` is
-used. Ultimately, deciding whether to use mutability or not is up to you and
-depends on what you think is clearest in that particular situation.
+Chúng ta được phép thay đổi giá trị gắn với `x` từ `5` thành `6` khi dùng `mut`. Sau cùng, quyết định dùng mutability hay không là tuỳ thuộc vào bạn và phụ thuộc vào cách nào bạn thấy rõ ràng nhất trong từng tình huống cụ thể.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="constants"></a>
+<a id="declaring-constants"></a>
 
-### Declaring Constants
+### Khai báo hằng số
 
-Like immutable variables, _constants_ are values that are bound to a name and
-are not allowed to change, but there are a few differences between constants
-and variables.
+Giống như biến immutable, _hằng số_ (_constant_) là những giá trị được gắn với một cái tên và không được phép thay đổi, nhưng có một vài điểm khác biệt giữa hằng số và biến.
 
-First, you aren’t allowed to use `mut` with constants. Constants aren’t just
-immutable by default—they’re always immutable. You declare constants using the
-`const` keyword instead of the `let` keyword, and the type of the value _must_
-be annotated. We’ll cover types and type annotations in the next section,
-[“Data Types”][data-types]<!-- ignore -->, so don’t worry about the details
-right now. Just know that you must always annotate the type.
+Thứ nhất, bạn không được phép dùng `mut` với hằng số. Hằng số không chỉ mặc định là immutable—chúng luôn luôn immutable. Bạn khai báo hằng số bằng từ khoá `const` thay vì từ khoá `let`, và kiểu dữ liệu của giá trị _bắt buộc_ phải được chú thích rõ ràng. Chúng ta sẽ tìm hiểu về kiểu dữ liệu và chú thích kiểu (*type annotation*) ở phần tiếp theo, [“Kiểu dữ liệu”][data-types]<!-- ignore -->, nên đừng lo lắng về chi tiết ngay lúc này. Bạn chỉ cần nhớ rằng luôn phải chú thích kiểu cho hằng số.
 
-Constants can be declared in any scope, including the global scope, which makes
-them useful for values that many parts of code need to know about.
+Hằng số có thể được khai báo ở bất kỳ scope (*phạm vi*) nào, bao gồm cả scope toàn cục (*global scope*), điều này khiến chúng rất hữu ích cho các giá trị mà nhiều phần trong mã nguồn cần biết đến.
 
-The last difference is that constants may be set only to a constant expression,
-not the result of a value that could only be computed at runtime.
+Điểm khác biệt cuối cùng là hằng số chỉ có thể được gán bằng một biểu thức hằng (*constant expression*), chứ không thể gán bằng kết quả của một giá trị chỉ có thể tính toán tại runtime.
 
-Here’s an example of a constant declaration:
+Dưới đây là một ví dụ khai báo hằng số:
 
 ```rust
 const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
 ```
 
-The constant’s name is `THREE_HOURS_IN_SECONDS`, and its value is set to the
-result of multiplying 60 (the number of seconds in a minute) by 60 (the number
-of minutes in an hour) by 3 (the number of hours we want to count in this
-program). Rust’s naming convention for constants is to use all uppercase with
-underscores between words. The compiler is able to evaluate a limited set of
-operations at compile time, which lets us choose to write out this value in a
-way that’s easier to understand and verify, rather than setting this constant
-to the value 10,800. See the [Rust Reference’s section on constant
-evaluation][const-eval] for more information on what operations can be used
-when declaring constants.
+Tên của hằng số là `THREE_HOURS_IN_SECONDS`, và giá trị của nó được gán bằng kết quả phép nhân 60 (số giây trong một phút) với 60 (số phút trong một giờ) và với 3 (số giờ ta muốn đếm trong chương trình này). Quy ước đặt tên hằng số của Rust là viết hoa toàn bộ các chữ cái và dùng dấu gạch dưới để ngăn cách các từ. Compiler có thể tính toán một tập hợp giới hạn các phép toán ngay tại thời điểm biên dịch, cho phép chúng ta viết giá trị này theo cách dễ hiểu và dễ kiểm chứng hơn, thay vì phải gán thẳng giá trị 10,800 cho hằng số. Xem thêm [mục đánh giá hằng số trong Rust Reference][const-eval] để biết chi tiết các phép toán nào có thể dùng khi khai báo hằng số.
 
-Constants are valid for the entire time a program runs, within the scope in
-which they were declared. This property makes constants useful for values in
-your application domain that multiple parts of the program might need to know
-about, such as the maximum number of points any player of a game is allowed to
-earn, or the speed of light.
+Hằng số có hiệu lực trong suốt thời gian chương trình chạy, bên trong scope nơi chúng được khai báo. Đặc tính này khiến hằng số rất hữu ích cho những giá trị trong bài toán ứng dụng của bạn mà nhiều phần của chương trình có thể cần biết, chẳng hạn như số điểm tối đa mà một người chơi được phép đạt được trong trò chơi, hoặc tốc độ ánh sáng.
 
-Naming hardcoded values used throughout your program as constants is useful in
-conveying the meaning of that value to future maintainers of the code. It also
-helps to have only one place in your code that you would need to change if the
-hardcoded value needed to be updated in the future.
+Việc đặt tên dưới dạng hằng số cho các giá trị cố định (hardcoded values) dùng xuyên suốt chương trình rất hữu ích để truyền đạt ý nghĩa của giá trị đó cho những người bảo trì mã nguồn sau này. Ngoài ra, nó cũng giúp bạn chỉ cần sửa ở một nơi duy nhất trong mã nguồn nếu giá trị cố định đó cần cập nhật trong tương lai.
+
+<a id="shadowing"></a>
 
 ### Shadowing
 
-As you saw in the guessing game tutorial in [Chapter
-2][comparing-the-guess-to-the-secret-number]<!-- ignore -->, you can declare a
-new variable with the same name as a previous variable. Rustaceans say that the
-first variable is _shadowed_ by the second, which means that the second
-variable is what the compiler will see when you use the name of the variable.
-In effect, the second variable overshadows the first, taking any uses of the
-variable name to itself until either it itself is shadowed or the scope ends.
-We can shadow a variable by using the same variable’s name and repeating the
-use of the `let` keyword as follows:
+Như bạn đã thấy trong bài hướng dẫn trò chơi đoán số ở [Chương 2][comparing-the-guess-to-the-secret-number]<!-- ignore -->, bạn có thể khai báo một biến mới trùng tên với một biến đã khai báo trước đó. Các Rustacean nói rằng biến thứ nhất bị biến thứ hai _che khuất_ (_shadowed_), nghĩa là biến thứ hai chính là biến mà compiler sẽ nhìn thấy khi bạn sử dụng tên biến đó. Trên thực tế, biến thứ hai lấn át biến thứ nhất, tiếp nhận mọi lần sử dụng tên biến về phía mình cho đến khi chính nó lại bị che khuất tiếp hoặc khi scope kết thúc. Cơ chế này gọi là shadowing (*che biến cùng tên*). Chúng ta có thể thực hiện shadowing một biến bằng cách dùng lại tên biến đó và lặp lại từ khoá `let` như sau:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -139,52 +82,33 @@ use of the `let` keyword as follows:
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-03-shadowing/src/main.rs}}
 ```
 
-This program first binds `x` to a value of `5`. Then, it creates a new variable
-`x` by repeating `let x =`, taking the original value and adding `1` so that
-the value of `x` is `6`. Then, within an inner scope created with the curly
-brackets, the third `let` statement also shadows `x` and creates a new
-variable, multiplying the previous value by `2` to give `x` a value of `12`.
-When that scope is over, the inner shadowing ends and `x` returns to being `6`.
-When we run this program, it will output the following:
+Chương trình này đầu tiên gắn `x` với giá trị `5`. Sau đó, nó tạo một biến `x` mới bằng cách lặp lại `let x =`, lấy giá trị ban đầu cộng thêm `1` để giá trị của `x` thành `6`. Tiếp theo, bên trong một scope lồng nhau được tạo bởi cặp dấu ngoặc nhọn, câu lệnh `let` thứ ba cũng thực hiện shadowing lên `x` và tạo ra một biến mới, nhân giá trị trước đó với `2` để `x` có giá trị là `12`. Khi scope đó kết thúc, việc shadowing bên trong cũng chấm dứt và `x` quay trở lại giá trị `6`. Khi chạy chương trình này, kết quả in ra sẽ như sau:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-03-shadowing/output.txt}}
 ```
 
-Shadowing is different from marking a variable as `mut` because we’ll get a
-compile-time error if we accidentally try to reassign to this variable without
-using the `let` keyword. By using `let`, we can perform a few transformations
-on a value but have the variable be immutable after those transformations have
-completed.
+Shadowing khác với việc đánh dấu một biến là `mut` vì ta sẽ nhận được lỗi tại thời điểm biên dịch nếu vô tình cố gán lại giá trị cho biến đó mà không dùng từ khoá `let`. Bằng cách dùng `let`, ta có thể thực hiện một vài phép biến đổi trên một giá trị nhưng vẫn giữ cho biến đó là immutable sau khi các phép biến đổi hoàn tất.
 
-The other difference between `mut` and shadowing is that because we’re
-effectively creating a new variable when we use the `let` keyword again, we can
-change the type of the value but reuse the same name. For example, say our
-program asks a user to show how many spaces they want between some text by
-inputting space characters, and then we want to store that input as a number:
+Điểm khác biệt nữa giữa `mut` và shadowing là vì ta thực sự đang tạo ra một biến mới khi dùng lại từ khoá `let`, nên ta có thể thay đổi kiểu dữ liệu của giá trị mà vẫn giữ nguyên tên biến. Chẳng hạn, giả sử chương trình của chúng ta yêu cầu người dùng nhập vào số ký tự khoảng trắng để chỉ định độ rộng giãn cách giữa các đoạn văn bản, và sau đó ta muốn lưu đầu vào đó dưới dạng một con số:
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-04-shadowing-can-change-types/src/main.rs:here}}
 ```
 
-The first `spaces` variable is a string type, and the second `spaces` variable
-is a number type. Shadowing thus spares us from having to come up with
-different names, such as `spaces_str` and `spaces_num`; instead, we can reuse
-the simpler `spaces` name. However, if we try to use `mut` for this, as shown
-here, we’ll get a compile-time error:
+Biến `spaces` thứ nhất có kiểu chuỗi (*string*), còn biến `spaces` thứ hai có kiểu số (*number*). Do đó, shadowing giúp chúng ta không phải nghĩ ra những cái tên khác nhau như `spaces_str` và `spaces_num`; thay vào đó, ta có thể dùng lại cái tên `spaces` đơn giản hơn. Tuy nhiên, nếu cố dùng `mut` cho việc này như đoạn mã dưới đây, chúng ta sẽ gặp lỗi tại thời điểm biên dịch:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-05-mut-cant-change-types/src/main.rs:here}}
 ```
 
-The error says we’re not allowed to mutate a variable’s type:
+Thông báo lỗi cho biết chúng ta không được phép thay đổi kiểu dữ liệu của một biến:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-05-mut-cant-change-types/output.txt}}
 ```
 
-Now that we’ve explored how variables work, let’s look at more data types they
-can have.
+Bây giờ chúng ta đã khám phá xong cách thức hoạt động của biến, hãy cùng tìm hiểu thêm các kiểu dữ liệu mà biến có thể mang.
 
 [comparing-the-guess-to-the-secret-number]: ch02-00-guessing-game-tutorial.html#comparing-the-guess-to-the-secret-number
 [data-types]: ch03-02-data-types.html#data-types

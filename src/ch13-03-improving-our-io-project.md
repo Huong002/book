@@ -1,19 +1,23 @@
-## Improving Our I/O Project
+<a id="improving-our-io-project"></a>
 
-With this new knowledge about iterators, we can improve the I/O project in
-Chapter 12 by using iterators to make places in the code clearer and more
-concise. Let’s look at how iterators can improve our implementation of the
-`Config::build` function and the `search` function.
+## Cải tiến dự án I/O của chúng ta
 
-### Removing a `clone` Using an Iterator
+Với kiến thức mới về iterator, chúng ta có thể cải tiến dự án I/O ở Chương 12
+bằng cách dùng iterator để làm cho nhiều chỗ trong code trở nên rõ ràng và gọn
+gàng hơn. Hãy xem cách iterator có thể cải thiện phần triển khai của hàm
+`Config::build` và hàm `search`.
 
-In Listing 12-6, we added code that took a slice of `String` values and created
-an instance of the `Config` struct by indexing into the slice and cloning the
-values, allowing the `Config` struct to own those values. In Listing 13-17,
-we’ve reproduced the implementation of the `Config::build` function as it was
-in Listing 12-23.
+<a id="removing-a-clone-using-an-iterator"></a>
 
-<Listing number="13-17" file-name="src/main.rs" caption="Reproduction of the `Config::build` function from Listing 12-23">
+### Loại bỏ `clone` bằng Iterator
+
+Trong Listing 12-6, chúng ta đã thêm đoạn code nhận vào một slice chứa các giá
+trị `String` và tạo một thể hiện của struct `Config` bằng cách truy cập theo
+chỉ số vào slice rồi clone các giá trị đó, cho phép struct `Config` sở hữu
+chúng. Trong Listing 13-17, chúng ta tái hiện lại phần triển khai của hàm
+`Config::build` như ở Listing 12-23.
+
+<Listing number="13-17" file-name="src/main.rs" caption="Tái hiện hàm `Config::build` từ Listing 12-23">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch13-functional-features/listing-12-23-reproduced/src/main.rs:ch13}}
@@ -21,28 +25,30 @@ in Listing 12-23.
 
 </Listing>
 
-At the time, we said not to worry about the inefficient `clone` calls because
-we would remove them in the future. Well, that time is now!
+Lúc đó, chúng ta đã nói đừng lo lắng về những lời gọi `clone` kém hiệu quả vì
+ta sẽ loại bỏ chúng trong tương lai. Giờ chính là lúc đó!
 
-We needed `clone` here because we have a slice with `String` elements in the
-parameter `args`, but the `build` function doesn’t own `args`. To return
-ownership of a `Config` instance, we had to clone the values from the `query`
-and `file_path` fields of `Config` so that the `Config` instance can own its
-values.
+Trước đây chúng ta cần `clone` vì ta có một slice với các phần tử `String` trong
+tham số `args`, nhưng hàm `build` lại không có ownership của `args`. Để trả về
+ownership của một thể hiện `Config`, chúng ta phải clone các giá trị cho hai
+trường `query` và `file_path` của `Config` để thể hiện `Config` có thể sở hữu
+các giá trị của riêng nó.
 
-With our new knowledge about iterators, we can change the `build` function to
-take ownership of an iterator as its argument instead of borrowing a slice.
-We’ll use the iterator functionality instead of the code that checks the length
-of the slice and indexes into specific locations. This will clarify what the
-`Config::build` function is doing because the iterator will access the values.
+Với kiến thức mới về iterator, chúng ta có thể sửa hàm `build` để nhận vào
+ownership của một iterator làm đối số thay vì mượn một slice. Ta sẽ dùng tính
+năng của iterator thay cho đoạn code kiểm tra độ dài slice và truy cập theo chỉ
+số vào các vị trí cụ thể. Điều này sẽ làm rõ hơn công việc mà hàm
+`Config::build` đang thực hiện vì chính iterator sẽ truy cập các giá trị.
 
-Once `Config::build` takes ownership of the iterator and stops using indexing
-operations that borrow, we can move the `String` values from the iterator into
-`Config` rather than calling `clone` and making a new allocation.
+Một khi `Config::build` nhận ownership của iterator và ngừng dùng các thao tác
+truy cập chỉ số vốn phải mượn dữ liệu, chúng ta có thể di chuyển các giá trị
+`String` từ iterator vào `Config` thay vì gọi `clone` và cấp phát bộ nhớ mới.
 
-#### Using the Returned Iterator Directly
+<a id="using-the-returned-iterator-directly"></a>
 
-Open your I/O project’s _src/main.rs_ file, which should look like this:
+#### Sử dụng trực tiếp Iterator được trả về
+
+Hãy mở file _src/main.rs_ của dự án I/O, trông nó sẽ như thế này:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -50,11 +56,11 @@ Open your I/O project’s _src/main.rs_ file, which should look like this:
 {{#rustdoc_include ../listings/ch13-functional-features/listing-12-24-reproduced/src/main.rs:ch13}}
 ```
 
-We’ll first change the start of the `main` function that we had in Listing
-12-24 to the code in Listing 13-18, which this time uses an iterator. This
-won’t compile until we update `Config::build` as well.
+Đầu tiên, chúng ta sẽ thay đổi phần đầu hàm `main` từ Listing 12-24 thành đoạn
+code trong Listing 13-18, lần này có sử dụng iterator. Đoạn code này sẽ chưa
+biên dịch được cho đến khi chúng ta cập nhật cả `Config::build`.
 
-<Listing number="13-18" file-name="src/main.rs" caption="Passing the return value of `env::args` to `Config::build`">
+<Listing number="13-18" file-name="src/main.rs" caption="Truyền giá trị trả về của `env::args` cho `Config::build`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-18/src/main.rs:here}}
@@ -62,16 +68,15 @@ won’t compile until we update `Config::build` as well.
 
 </Listing>
 
-The `env::args` function returns an iterator! Rather than collecting the
-iterator values into a vector and then passing a slice to `Config::build`, now
-we’re passing ownership of the iterator returned from `env::args` to
-`Config::build` directly.
+Hàm `env::args` trả về một iterator! Thay vì gom các giá trị của iterator vào
+một vector rồi truyền một slice cho `Config::build`, giờ đây chúng ta truyền
+trực tiếp ownership của iterator do `env::args` trả về vào `Config::build`.
 
-Next, we need to update the definition of `Config::build`. Let’s change the
-signature of `Config::build` to look like Listing 13-19. This still won’t
-compile, because we need to update the function body.
+Tiếp theo, chúng ta cần cập nhật định nghĩa của `Config::build`. Hãy sửa chữ
+ký của `Config::build` sao cho giống với Listing 13-19. Đoạn code này vẫn
+chưa biên dịch được, vì ta còn cần cập nhật phần thân hàm.
 
-<Listing number="13-19" file-name="src/main.rs" caption="Updating the signature of `Config::build` to expect an iterator">
+<Listing number="13-19" file-name="src/main.rs" caption="Cập nhật chữ ký của `Config::build` để nhận một iterator">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-19/src/main.rs:here}}
@@ -79,32 +84,33 @@ compile, because we need to update the function body.
 
 </Listing>
 
-The standard library documentation for the `env::args` function shows that the
-type of the iterator it returns is `std::env::Args`, and that type implements
-the `Iterator` trait and returns `String` values.
+Tài liệu thư viện chuẩn cho hàm `env::args` cho biết kiểu của iterator mà nó trả
+về là `std::env::Args`, và kiểu đó triển khai trait `Iterator` và trả về các
+giá trị `String`.
 
-We’ve updated the signature of the `Config::build` function so that the
-parameter `args` has a generic type with the trait bounds `impl Iterator<Item =
-String>` instead of `&[String]`. This usage of the `impl Trait` syntax we
-discussed in the [“Using Traits as Parameters”][impl-trait]<!-- ignore -->
-section of Chapter 10 means that `args` can be any type that implements the
-`Iterator` trait and returns `String` items.
+Chúng ta đã cập nhật chữ ký của hàm `Config::build` sao cho tham số `args` có
+một kiểu generic với trait bound `impl Iterator<Item = String>` thay vì
+`&[String]`. Cách dùng cú pháp `impl Trait` mà chúng ta đã thảo luận ở phần
+[“Sử dụng Trait làm tham số”][impl-trait]<!-- ignore --> trong Chương 10 này có
+nghĩa là `args` có thể là bất kỳ kiểu nào triển khai trait `Iterator` và trả
+về các phần tử `String`.
 
-Because we’re taking ownership of `args` and we’ll be mutating `args` by
-iterating over it, we can add the `mut` keyword into the specification of the
-`args` parameter to make it mutable.
+Vì chúng ta nhận ownership của `args` và sẽ thay đổi trạng thái của `args` khi
+duyệt qua nó, ta có thể thêm từ khoá `mut` vào khai báo tham số `args` để biến
+nó thành mutable.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-iterator-trait-methods-instead-of-indexing"></a>
+<a id="using-iterator-trait-methods"></a>
 
-#### Using `Iterator` Trait Methods
+#### Sử dụng các Method của Trait `Iterator`
 
-Next, we’ll fix the body of `Config::build`. Because `args` implements the
-`Iterator` trait, we know we can call the `next` method on it! Listing 13-20
-updates the code from Listing 12-23 to use the `next` method.
+Tiếp theo, chúng ta sẽ sửa phần thân của `Config::build`. Vì `args` triển khai
+trait `Iterator`, ta biết rằng mình có thể gọi method `next` trên nó! Listing
+13-20 cập nhật đoạn code từ Listing 12-23 để sử dụng method `next`.
 
-<Listing number="13-20" file-name="src/main.rs" caption="Changing the body of `Config::build` to use iterator methods">
+<Listing number="13-20" file-name="src/main.rs" caption="Thay đổi phần thân của `Config::build` để sử dụng các method của iterator">
 
 ```rust,ignore,noplayground
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-20/src/main.rs:here}}
@@ -112,24 +118,25 @@ updates the code from Listing 12-23 to use the `next` method.
 
 </Listing>
 
-Remember that the first value in the return value of `env::args` is the name of
-the program. We want to ignore that and get to the next value, so first we call
-`next` and do nothing with the return value. Then, we call `next` to get the
-value we want to put in the `query` field of `Config`. If `next` returns
-`Some`, we use a `match` to extract the value. If it returns `None`, it means
-not enough arguments were given, and we return early with an `Err` value. We do
-the same thing for the `file_path` value.
+Hãy nhớ rằng giá trị đầu tiên trong giá trị trả về của `env::args` là tên của
+chương trình. Chúng ta muốn bỏ qua giá trị đó để lấy giá trị kế tiếp, nên đầu
+tiên ta gọi `next` và không làm gì với giá trị trả về. Sau đó, ta gọi `next`
+để lấy giá trị muốn đưa vào trường `query` của `Config`. Nếu `next` trả về
+`Some`, ta dùng `match` để trích xuất giá trị. Nếu nó trả về `None`, nghĩa là
+không đủ đối số được truyền vào, và ta trả về sớm với một giá trị `Err`. Chúng
+ta làm tương tự cho giá trị `file_path`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="making-code-clearer-with-iterator-adapters"></a>
+<a id="clarifying-code-with-iterator-adapters"></a>
 
-### Clarifying Code with Iterator Adapters
+### Làm code rõ ràng hơn với Iterator Adapter
 
-We can also take advantage of iterators in the `search` function in our I/O
-project, which is reproduced here in Listing 13-21 as it was in Listing 12-19.
+Chúng ta cũng có thể tận dụng iterator trong hàm `search` ở dự án I/O, được tái
+hiện lại tại đây trong Listing 13-21 đúng như trong Listing 12-19.
 
-<Listing number="13-21" file-name="src/lib.rs" caption="The implementation of the `search` function from Listing 12-19">
+<Listing number="13-21" file-name="src/lib.rs" caption="Phần triển khai của hàm `search` từ Listing 12-19">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-19/src/lib.rs:ch13}}
@@ -137,14 +144,15 @@ project, which is reproduced here in Listing 13-21 as it was in Listing 12-19.
 
 </Listing>
 
-We can write this code in a more concise way using iterator adapter methods.
-Doing so also lets us avoid having a mutable intermediate `results` vector. The
-functional programming style prefers to minimize the amount of mutable state to
-make code clearer. Removing the mutable state might enable a future enhancement
-to make searching happen in parallel because we wouldn’t have to manage
-concurrent access to the `results` vector. Listing 13-22 shows this change.
+Chúng ta có thể viết đoạn code này gọn gàng hơn bằng cách dùng các method
+iterator adapter. Làm như vậy cũng giúp ta tránh phải có một vector trung gian
+mutable là `results`. Phong cách lập trình hàm ưu tiên giảm thiểu lượng trạng
+thái mutable để code rõ ràng hơn. Việc loại bỏ trạng thái mutable có thể mở
+đường cho một cải tiến trong tương lai giúp việc tìm kiếm diễn ra song song, vì
+khi đó ta không cần phải quản lý quyền truy cập đồng thời vào vector `results`.
+Listing 13-22 trình bày sự thay đổi này.
 
-<Listing number="13-22" file-name="src/lib.rs" caption="Using iterator adapter methods in the implementation of the `search` function">
+<Listing number="13-22" file-name="src/lib.rs" caption="Sử dụng các method của iterator adapter trong phần triển khai hàm `search`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-22/src/lib.rs:here}}
@@ -152,42 +160,45 @@ concurrent access to the `results` vector. Listing 13-22 shows this change.
 
 </Listing>
 
-Recall that the purpose of the `search` function is to return all lines in
-`contents` that contain the `query`. Similar to the `filter` example in Listing
-13-16, this code uses the `filter` adapter to keep only the lines for which
-`line.contains(query)` returns `true`. We then collect the matching lines into
-another vector with `collect`. Much simpler! Feel free to make the same change
-to use iterator methods in the `search_case_insensitive` function as well.
+Nhớ lại rằng mục đích của hàm `search` là trả về tất cả các dòng trong
+`contents` có chứa `query`. Tương tự ví dụ dùng `filter` trong Listing 13-16,
+đoạn code này dùng adapter `filter` để chỉ giữ lại những dòng mà
+`line.contains(query)` trả về `true`. Sau đó chúng ta gom các dòng khớp được
+vào một vector khác bằng `collect`. Đơn giản hơn rất nhiều! Bạn hãy thoải mái
+áp dụng thay đổi tương tự để dùng các method của iterator trong cả hàm
+`search_case_insensitive` nhé.
 
-For a further improvement, return an iterator from the `search` function by
-removing the call to `collect` and changing the return type to `impl
-Iterator<Item = &'a str>` so that the function becomes an iterator adapter.
-Note that you’ll also need to update the tests! Search through a large file
-using your `minigrep` tool before and after making this change to observe the
-difference in behavior. Before this change, the program won’t print any results
-until it has collected all of the results, but after the change, the results
-will be printed as each matching line is found because the `for` loop in the
-`run` function is able to take advantage of the laziness of the iterator.
+Để cải tiến thêm một bước nữa, bạn có thể trả về một iterator từ hàm `search`
+bằng cách bỏ lời gọi `collect` và đổi kiểu trả về thành `impl Iterator<Item =
+&'a str>` để hàm trở thành một iterator adapter. Lưu ý rằng bạn cũng sẽ cần cập
+nhật lại các bài kiểm thử! Hãy thử tìm kiếm trên một file lớn bằng công cụ
+`minigrep` của bạn trước và sau khi thực hiện thay đổi này để quan sát sự khác
+biệt về hành vi. Trước thay đổi này, chương trình sẽ không in ra bất kỳ kết quả
+nào cho đến khi đã gom xong toàn bộ kết quả, nhưng sau thay đổi này, kết quả
+sẽ được in ra ngay khi từng dòng khớp được tìm thấy bởi vì vòng lặp `for` trong
+hàm `run` có thể tận dụng tính lazy của iterator.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="choosing-between-loops-or-iterators"></a>
+<a id="choosing-between-loops-and-iterators"></a>
 
-### Choosing Between Loops and Iterators
+### Lựa chọn giữa vòng lặp và Iterator
 
-The next logical question is which style you should choose in your own code and
-why: the original implementation in Listing 13-21 or the version using
-iterators in Listing 13-22 (assuming we’re collecting all the results before
-returning them rather than returning the iterator). Most Rust programmers
-prefer to use the iterator style. It’s a bit tougher to get the hang of at
-first, but once you get a feel for the various iterator adapters and what they
-do, iterators can be easier to understand. Instead of fiddling with the various
-bits of looping and building new vectors, the code focuses on the high-level
-objective of the loop. This abstracts away some of the commonplace code so that
-it’s easier to see the concepts that are unique to this code, such as the
-filtering condition each element in the iterator must pass.
+Câu hỏi hợp lý tiếp theo là bạn nên chọn phong cách nào trong code của riêng
+mình và vì sao: phần triển khai ban đầu trong Listing 13-21 hay phiên bản dùng
+iterator trong Listing 13-22 (giả sử chúng ta gom hết kết quả trước khi trả về
+thay vì trả về iterator). Phần lớn lập trình viên Rust ưa chuộng phong cách
+iterator hơn. Ban đầu có thể hơi khó làm quen một chút, nhưng một khi đã nắm
+được các iterator adapter khác nhau và công dụng của chúng, iterator có thể dễ
+hiểu hơn. Thay vì phải loay hoay với từng chi tiết vụn vặt của việc lặp và dựng
+vector mới, đoạn code tập trung vào mục tiêu ở mức cao của vòng lặp. Cách này
+trừu tượng hoá bớt những đoạn code lặp đi lặp lại thông thường để bạn dễ nhìn
+thấy những khái niệm đặc thù của đoạn code, chẳng hạn như điều kiện lọc mà mỗi
+phần tử trong iterator phải thoả mãn.
 
-But are the two implementations truly equivalent? The intuitive assumption
-might be that the lower-level loop will be faster. Let’s talk about performance.
+Nhưng liệu hai phần triển khai đó có thực sự tương đương nhau không? Suy đoán
+theo trực giác có thể là vòng lặp ở mức thấp hơn sẽ chạy nhanh hơn. Hãy cùng
+bàn về hiệu năng.
 
 [impl-trait]: ch10-02-traits.html#traits-as-parameters

@@ -1,201 +1,227 @@
-# Introduction
+<a id="introduction"></a>
 
-> Note: This edition of the book is the same as [The Rust Programming
-> Language][nsprust] available in print and ebook format from [No Starch
-> Press][nsp].
+# Giới thiệu
+
+> Note: Ấn bản này của cuốn sách có nội dung tương đương với [The Rust
+> Programming Language][nsprust], được phát hành dưới dạng sách in và ebook bởi
+> [No Starch Press][nsp].
 
 [nsprust]: https://nostarch.com/rust-programming-language-3rd-edition
 [nsp]: https://nostarch.com/
 
-Welcome to _The Rust Programming Language_, an introductory book about Rust.
-The Rust programming language helps you write faster, more reliable software.
-High-level ergonomics and low-level control are often at odds in programming
-language design; Rust challenges that conflict. Through balancing powerful
-technical capacity and a great developer experience, Rust gives you the option
-to control low-level details (such as memory usage) without all the hassle
-traditionally associated with such control.
+Chào mừng bạn đến với _The Rust Programming Language_, cuốn sách nhập môn về
+Rust. Ngôn ngữ lập trình Rust giúp bạn viết phần mềm nhanh hơn và đáng tin cậy
+hơn. Trong thiết kế ngôn ngữ lập trình, sự tiện dụng ở tầng cao (*high-level
+ergonomics*) và quyền kiểm soát ở tầng thấp (*low-level control*) thường đối lập
+nhau; Rust thách thức mâu thuẫn đó. Bằng cách cân bằng giữa năng lực kỹ thuật
+mạnh mẽ và trải nghiệm lập trình tuyệt vời, Rust trao cho bạn khả năng kiểm
+soát các chi tiết tầng thấp (như việc sử dụng bộ nhớ) mà không phải gánh chịu
+những phiền toái vốn thường gắn liền với mức kiểm soát này.
 
-## Who Rust Is For
+<a id="who-rust-is-for"></a>
 
-Rust is ideal for many people for a variety of reasons. Let’s look at a few of
-the most important groups.
+## Rust dành cho ai
 
-### Teams of Developers
+Rust là lựa chọn lý tưởng cho nhiều đối tượng vì nhiều lý do khác nhau. Chúng
+ta hãy cùng xem qua một vài nhóm quan trọng nhất.
 
-Rust is proving to be a productive tool for collaborating among large teams of
-developers with varying levels of systems programming knowledge. Low-level code
-is prone to various subtle bugs, which in most other languages can only be
-caught through extensive testing and careful code review by experienced
-developers. In Rust, the compiler plays a gatekeeper role by refusing to
-compile code with these elusive bugs, including concurrency bugs. By working
-alongside the compiler, the team can spend its time focusing on the program’s
-logic rather than chasing down bugs.
+<a id="teams-of-developers"></a>
 
-Rust also brings contemporary developer tools to the systems programming world:
+### Các nhóm phát triển
 
-- Cargo, the included dependency manager and build tool, makes adding,
-  compiling, and managing dependencies painless and consistent across the Rust
-  ecosystem.
-- The `rustfmt` formatting tool ensures a consistent coding style across
-  developers.
-- The Rust Language Server powers integrated development environment (IDE)
-  integration for code completion and inline error messages.
+Rust đang chứng tỏ là một công cụ hiệu quả giúp các nhóm lập trình viên quy mô
+lớn với trình độ kiến thức về lập trình hệ thống khác nhau cộng tác mượt mà. Mã
+nguồn tầng thấp rất dễ phát sinh nhiều loại bug tinh vi, mà ở hầu hết các ngôn
+ngữ khác chỉ có thể phát hiện qua việc kiểm thử kỹ lưỡng và code review cẩn
+thận bởi các lập trình viên giàu kinh nghiệm. Trong Rust, compiler (*trình biên
+dịch*) đóng vai trò người gác cổng bằng cách từ chối biên dịch những đoạn code
+chứa các bug khó lường đó, bao gồm cả các bug liên quan đến *tính đồng thời*
+(*concurrency*). Nhờ phối hợp cùng compiler, cả nhóm có thể tập trung thời gian
+vào logic của chương trình thay vì phải đi truy tìm bug.
 
-By using these and other tools in the Rust ecosystem, developers can be
-productive while writing systems-level code.
+Rust cũng mang bộ công cụ phát triển hiện đại đến với thế giới lập trình hệ
+thống:
 
-### Students
+- Cargo, trình quản lý dependency và công cụ build tích hợp sẵn, giúp việc thêm,
+  biên dịch và quản lý các dependency trở nên nhẹ nhàng và nhất quán trên toàn
+  bộ hệ sinh thái Rust.
+- Công cụ định dạng `rustfmt` đảm bảo phong cách viết code đồng nhất giữa các
+  lập trình viên.
+- Rust Language Server hỗ trợ kết nối với môi trường phát triển tích hợp
+  (IDE) để gợi ý hoàn thành code và hiển thị thông báo lỗi ngay trên dòng code.
 
-Rust is for students and those who are interested in learning about systems
-concepts. Using Rust, many people have learned about topics like operating
-systems development. The community is very welcoming and happy to answer
-students’ questions. Through efforts such as this book, the Rust teams want to
-make systems concepts more accessible to more people, especially those new to
-programming.
+Nhờ sử dụng những công cụ này cùng nhiều công cụ khác trong hệ sinh thái Rust,
+lập trình viên có thể đạt năng suất cao khi viết code ở tầng hệ thống.
 
-### Companies
+<a id="students"></a>
 
-Hundreds of companies, large and small, use Rust in production for a variety of
-tasks, including command line tools, web services, DevOps tooling, embedded
-devices, audio and video analysis and transcoding, cryptocurrencies,
-bioinformatics, search engines, Internet of Things applications, machine
-learning, and even major parts of the Firefox web browser.
+### Sinh viên
 
-### Open Source Developers
+Rust dành cho sinh viên và những ai quan tâm đến việc tìm hiểu các khái niệm hệ
+thống. Nhờ sử dụng Rust, nhiều người đã học được các chủ đề như phát triển hệ
+điều hành. Cộng đồng Rust rất thân thiện và luôn sẵn lòng giải đáp câu hỏi của
+người học. Thông qua những nỗ lực như cuốn sách này, các nhóm phát triển Rust
+mong muốn giúp những khái niệm hệ thống trở nên dễ tiếp cận hơn với nhiều người,
+đặc biệt là những người mới bắt đầu lập trình.
 
-Rust is for people who want to build the Rust programming language, community,
-developer tools, and libraries. We’d love to have you contribute to the Rust
-language.
+<a id="companies"></a>
 
-### People Who Value Speed and Stability
+### Doanh nghiệp
 
-Rust is for people who crave speed and stability in a language. By speed, we
-mean both how quickly Rust code can run and the speed at which Rust lets you
-write programs. The Rust compiler’s checks ensure stability through feature
-additions and refactoring. This is in contrast to the brittle legacy code in
-languages without these checks, which developers are often afraid to modify. By
-striving for zero-cost abstractions—higher-level features that compile to
-lower-level code as fast as code written manually—Rust endeavors to make safe
-code be fast code as well.
+Hàng trăm công ty lớn nhỏ đang sử dụng Rust trong môi trường production cho đủ
+loại tác vụ, bao gồm công cụ dòng lệnh (command line), dịch vụ web, công cụ
+DevOps, thiết bị nhúng, phân tích và chuyển mã âm thanh/video, tiền mã hoá, tin
+sinh học, công cụ tìm kiếm, ứng dụng Internet of Things (IoT), học máy (machine
+learning), và thậm chí cả những thành phần cốt lõi của trình duyệt web Firefox.
 
-The Rust language hopes to support many other users as well; those mentioned
-here are merely some of the biggest stakeholders. Overall, Rust’s greatest
-ambition is to eliminate the trade-offs that programmers have accepted for
-decades by providing safety _and_ productivity, speed _and_ ergonomics. Give
-Rust a try, and see if its choices work for you.
+<a id="open-source-developers"></a>
 
-## Who This Book Is For
+### Lập trình viên mã nguồn mở
 
-This book assumes that you’ve written code in another programming language, but
-it doesn’t make any assumptions about which one. We’ve tried to make the
-material broadly accessible to those from a wide variety of programming
-backgrounds. We don’t spend a lot of time talking about what programming _is_
-or how to think about it. If you’re entirely new to programming, you would be
-better served by reading a book that specifically provides an introduction to
-programming.
+Rust dành cho những ai muốn xây dựng ngôn ngữ lập trình Rust, cộng đồng, công
+cụ phát triển và các thư viện. Chúng tôi rất mong được đón nhận sự đóng góp của
+bạn cho ngôn ngữ Rust.
 
-## How to Use This Book
+<a id="people-who-value-speed-and-stability"></a>
 
-In general, this book assumes that you’re reading it in sequence from front to
-back. Later chapters build on concepts in earlier chapters, and earlier
-chapters might not delve into details on a particular topic but will revisit
-the topic in a later chapter.
+### Những người coi trọng tốc độ và tính ổn định
 
-You’ll find two kinds of chapters in this book: concept chapters and project
-chapters. In concept chapters, you’ll learn about an aspect of Rust. In project
-chapters, we’ll build small programs together, applying what you’ve learned so
-far. Chapter 2, Chapter 12, and Chapter 21 are project chapters; the rest are
-concept chapters.
+Rust dành cho những người đòi hỏi cả tốc độ lẫn tính ổn định ở một ngôn ngữ.
+Khi nói đến tốc độ, chúng tôi muốn nhắc tới cả tốc độ chạy của chương trình
+Rust lẫn tốc độ mà Rust cho phép bạn viết chương trình. Các bước kiểm tra của
+Rust compiler đảm bảo tính ổn định xuyên suốt quá trình thêm tính năng mới và
+refactoring. Điều này hoàn toàn trái ngược với những đoạn mã kế thừa dễ gãy vỡ
+trong các ngôn ngữ thiếu các kiểm tra này, nơi lập trình viên thường e ngại mỗi
+khi phải chỉnh sửa. Bằng cách hướng tới zero-cost abstraction (*trừu tượng hoá
+không tốn chi phí*) — những tính năng bậc cao được biên dịch thành mã tầng thấp
+chạy nhanh tương đương mã viết tay — Rust nỗ lực giúp code an toàn cũng đồng
+thời là code chạy nhanh.
 
-**Chapter 1** explains how to install Rust, how to write a “Hello, world!”
-program, and how to use Cargo, Rust’s package manager and build tool. **Chapter
-2** is a hands-on introduction to writing a program in Rust, having you build
-up a number-guessing game. Here, we cover concepts at a high level, and later
-chapters will provide additional detail. If you want to get your hands dirty
-right away, Chapter 2 is the place for that. If you’re a particularly
-meticulous learner who prefers to learn every detail before moving on to the
-next, you might want to skip Chapter 2 and go straight to **Chapter 3**, which
-covers Rust features that are similar to those of other programming languages;
-then, you can return to Chapter 2 when you’d like to work on a project applying
-the details you’ve learned.
+Ngôn ngữ Rust kỳ vọng hỗ trợ nhiều nhóm người dùng khác nữa; những nhóm được
+nhắc đến ở đây chỉ là một vài đối tượng tiêu biểu nhất. Nhìn chung, tham vọng
+lớn nhất của Rust là xoá bỏ sự đánh đổi mà giới lập trình viên đã phải chấp
+nhận suốt nhiều thập kỷ, bằng cách mang lại sự an toàn _và_ năng suất, tốc độ
+_và_ trải nghiệm sử dụng dễ chịu. Hãy thử dùng Rust và xem những lựa chọn thiết
+kế của ngôn ngữ này có phù hợp với bạn không.
 
-In **Chapter 4**, you’ll learn about Rust’s ownership system. **Chapter 5**
-discusses structs and methods. **Chapter 6** covers enums, `match` expressions,
-and the `if let` and `let...else` control flow constructs. You’ll use structs
-and enums to make custom types.
+<a id="who-this-book-is-for"></a>
 
-In **Chapter 7**, you’ll learn about Rust’s module system and about privacy
-rules for organizing your code and its public application programming interface
-(API). **Chapter 8** discusses some common collection data structures that the
-standard library provides: vectors, strings, and hash maps. **Chapter 9**
-explores Rust’s error-handling philosophy and techniques.
+## Cuốn sách này dành cho ai
 
-**Chapter 10** digs into generics, traits, and lifetimes, which give you the
-power to define code that applies to multiple types. **Chapter 11** is all
-about testing, which even with Rust’s safety guarantees is necessary to ensure
-that your program’s logic is correct. In **Chapter 12**, we’ll build our own
-implementation of a subset of functionality from the `grep` command line tool
-that searches for text within files. For this, we’ll use many of the concepts
-we discussed in the previous chapters.
+Cuốn sách này giả định rằng bạn đã từng viết code bằng một ngôn ngữ lập trình
+khác, nhưng không giả định đó là ngôn ngữ nào. Chúng tôi cố gắng làm cho nội
+dung dễ tiếp cận với đông đảo độc giả đến từ nhiều nền tảng lập trình khác
+nhau. Sách sẽ không dành nhiều thời gian để nói về lập trình _là gì_ hay cách
+tư duy lập trình ra sao. Nếu bạn hoàn toàn mới đối với việc lập trình, bạn sẽ
+phù hợp hơn khi đọc một cuốn sách giới thiệu nhập môn lập trình chuyên biệt.
 
-**Chapter 13** explores closures and iterators: features of Rust that come from
-functional programming languages. In **Chapter 14**, we’ll examine Cargo in
-more depth and talk about best practices for sharing your libraries with
-others. **Chapter 15** discusses smart pointers that the standard library
-provides and the traits that enable their functionality.
+<a id="how-to-use-this-book"></a>
 
-In **Chapter 16**, we’ll walk through different models of concurrent
-programming and talk about how Rust helps you program in multiple threads
-fearlessly. In **Chapter 17**, we build on that by exploring Rust’s async and
-await syntax, along with tasks, futures, and streams, and the lightweight
-concurrency model they enable.
+## Cách sử dụng cuốn sách này
 
-**Chapter 18** looks at how Rust idioms compare to object-oriented programming
-principles you might be familiar with. **Chapter 19** is a reference on
-patterns and pattern matching, which are powerful ways of expressing ideas
-throughout Rust programs. **Chapter 20** contains a smorgasbord of advanced
-topics of interest, including unsafe Rust, macros, and more about lifetimes,
-traits, types, functions, and closures.
+Nhìn chung, cuốn sách này giả định bạn sẽ đọc tuần tự từ đầu đến cuối. Các
+chương sau xây dựng dựa trên khái niệm của các chương trước, và những chương đầu
+có thể chưa đi sâu vào chi tiết của một chủ đề nào đó mà sẽ quay lại phân tích ở
+chương sau.
 
-In **Chapter 21**, we’ll complete a project in which we’ll implement a
-low-level multithreaded web server!
+Bạn sẽ bắt gặp hai dạng chương trong cuốn sách này: chương khái niệm (*concept
+chapter*) và chương thực hành dự án (*project chapter*). Ở các chương khái niệm,
+bạn sẽ học về một khía cạnh của Rust. Ở các chương dự án, chúng ta sẽ cùng nhau
+xây dựng các chương trình nhỏ, áp dụng những gì bạn đã học được cho tới thời
+điểm đó. Chương 2, Chương 12 và Chương 21 là các chương dự án; phần còn lại là
+các chương khái niệm.
 
-Finally, some appendixes contain useful information about the language in a
-more reference-like format. **Appendix A** covers Rust’s keywords, **Appendix
-B** covers Rust’s operators and symbols, **Appendix C** covers derivable traits
-provided by the standard library, **Appendix D** covers some useful development
-tools, and **Appendix E** explains Rust editions. In **Appendix F**, you can
-find translations of the book, and in **Appendix G** we’ll cover how Rust is
-made and what nightly Rust is.
+**Chương 1** giải thích cách cài đặt Rust, cách viết chương trình “Hello,
+world!”, và cách sử dụng Cargo — trình quản lý package và công cụ build của
+Rust. **Chương 2** là phần nhập môn thực hành viết chương trình Rust, hướng dẫn
+bạn xây dựng một trò chơi đoán số. Ở đây, chúng ta tiếp cận các khái niệm ở mức
+tổng quan, và các chương sau sẽ bổ sung thêm chi tiết. Nếu bạn muốn bắt tay vào
+làm ngay lập tức, Chương 2 là điểm khởi đầu phù hợp. Nếu bạn là người học kỹ
+tính, thích nắm vững mọi chi tiết trước khi bước tiếp, bạn có thể bỏ qua Chương
+2 và đi thẳng tới **Chương 3**, nơi trình bày các tính năng của Rust tương đồng
+với những ngôn ngữ lập trình khác; sau đó, bạn có thể quay lại Chương 2 khi muốn
+thực hành một dự án để áp dụng những kiến thức chi tiết đã học.
 
-There is no wrong way to read this book: If you want to skip ahead, go for it!
-You might have to jump back to earlier chapters if you experience any
-confusion. But do whatever works for you.
+Trong **Chương 4**, bạn sẽ học về hệ thống ownership của Rust. **Chương 5**
+thảo luận về struct và method. **Chương 6** trình bày về enum, biểu thức
+`match`, cùng các cấu trúc điều khiển luồng `if let` và `let...else`. Bạn sẽ sử
+dụng struct và enum để tạo ra các kiểu dữ liệu tuỳ chỉnh.
+
+Trong **Chương 7**, bạn sẽ tìm hiểu về hệ thống module của Rust và các quy tắc
+về quyền riêng tư (privacy) để tổ chức mã nguồn cũng như giao diện lập trình ứng
+dụng (API) công khai của nó. **Chương 8** thảo luận một số cấu trúc dữ liệu
+collection phổ biến mà thư viện chuẩn cung cấp: vector, string và hash map.
+**Chương 9** khám phá triết lý và các kỹ thuật error handling (*xử lý lỗi*) của
+Rust.
+
+**Chương 10** đi sâu vào generic, trait và lifetime — những công cụ trao cho bạn
+khả năng định nghĩa code áp dụng được cho nhiều kiểu dữ liệu khác nhau. **Chương
+11** xoay quanh kiểm thử (testing), thứ mà ngay cả với các đảm bảo an toàn của
+Rust vẫn rất cần thiết để chắc chắn rằng logic chương trình của bạn là đúng.
+Trong **Chương 12**, chúng ta sẽ tự xây dựng một phần chức năng của công cụ dòng
+lệnh `grep` dùng để tìm kiếm văn bản trong các file. Để làm điều này, chúng ta
+sẽ vận dụng nhiều khái niệm đã thảo luận ở các chương trước.
+
+**Chương 13** khám phá closure và iterator: những tính năng của Rust bắt nguồn
+từ các ngôn ngữ lập trình hàm. Trong **Chương 14**, chúng ta sẽ tìm hiểu sâu
+hơn về Cargo và bàn về các phương pháp tốt nhất để chia sẻ thư viện của bạn với
+mọi người. **Chương 15** thảo luận về các smart pointer (*con trỏ thông minh*)
+mà thư viện chuẩn cung cấp cùng những trait tạo nên chức năng của chúng.
+
+Trong **Chương 16**, chúng ta sẽ điểm qua các mô hình lập trình đồng thời khác
+nhau và bàn về cách Rust giúp bạn lập trình đa thread (*luồng*) một cách tự tin,
+không còn nỗi sợ. Trong **Chương 17**, chúng ta tiếp nối bằng cách khám phá cú
+pháp async và await (*bất đồng bộ*) của Rust, cùng với task, future và
+stream, và mô hình concurrency gọn nhẹ mà chúng mang lại.
+
+**Chương 18** xem xét cách các quy chuẩn của Rust so sánh với những nguyên lý
+lập trình hướng đối tượng mà bạn có thể đã quen thuộc. **Chương 19** là tài
+liệu tham khảo về pattern và pattern matching (*so khớp mẫu*), những công cụ
+mạnh mẽ để biểu đạt ý tưởng xuyên suốt các chương trình Rust. **Chương 20** tập
+hợp nhiều chủ đề nâng cao đáng chú ý, bao gồm unsafe Rust, macro, cùng nhiều nội
+dung chuyên sâu hơn về lifetime, trait, kiểu dữ liệu, hàm và closure.
+
+Trong **Chương 21**, chúng ta sẽ hoàn thành một dự án tự tay xây dựng một web
+server đa thread tầng thấp!
+
+Cuối cùng, một số phụ lục cung cấp các thông tin hữu ích về ngôn ngữ dưới dạng
+tài liệu tra cứu. **Phụ lục A** tổng hợp các từ khoá của Rust, **Phụ lục B**
+trình bày các toán tử và ký hiệu trong Rust, **Phụ lục C** liệt kê các trait có
+thể derive do thư viện chuẩn cung cấp, **Phụ lục D** giới thiệu một số công cụ
+phát triển hữu ích, và **Phụ lục E** giải thích về các edition của Rust. Trong
+**Phụ lục F**, bạn có thể tìm thấy các bản dịch của cuốn sách, và trong **Phụ
+lục G**, chúng ta sẽ tìm hiểu cách Rust được xây dựng và nightly Rust là gì.
+
+Không có cách nào là sai khi đọc cuốn sách này: nếu bạn muốn đọc nhảy cóc sang
+phần sau, cứ tự nhiên! Bạn có thể sẽ cần quay lại các chương trước nếu gặp chỗ
+chưa rõ, nhưng cứ làm theo cách hiệu quả nhất với bạn.
 
 <span id="ferris"></span>
 
-An important part of the process of learning Rust is learning how to read the
-error messages the compiler displays: These will guide you toward working code.
-As such, we’ll provide many examples that don’t compile along with the error
-message the compiler will show you in each situation. Know that if you enter
-and run a random example, it may not compile! Make sure you read the
-surrounding text to see whether the example you’re trying to run is meant to
-error. In most situations, we’ll lead you to the correct version of any code
-that doesn’t compile. Ferris will also help you distinguish code that isn’t
-meant to work:
+Một phần quan trọng trong quá trình học Rust là học cách đọc các thông báo lỗi
+mà compiler hiển thị: chúng sẽ dẫn dắt bạn tới đoạn code chạy được. Do đó,
+chúng tôi sẽ đưa ra nhiều ví dụ không biên dịch được kèm theo thông báo lỗi mà
+compiler hiển thị trong từng tình huống. Hãy lưu ý rằng nếu bạn tự nhập và chạy
+một ví dụ bất kỳ, có thể nó sẽ không biên dịch được! Hãy chắc chắn bạn đã đọc
+kỹ phần văn bản xung quanh để biết ví dụ mình đang thử chạy có phải là ví dụ cố
+tình gây lỗi hay không. Trong hầu hết các tình huống, chúng tôi sẽ dẫn dắt bạn
+đến phiên bản đúng của những đoạn code không biên dịch được đó. Ferris cũng sẽ
+giúp bạn phân biệt những đoạn code vốn không được viết để chạy thành công:
 
-| Ferris                                                                                                           | Meaning                                          |
-| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| <img src="img/ferris/does_not_compile.svg" class="ferris-explain" alt="Ferris with a question mark"/>            | This code does not compile!                      |
-| <img src="img/ferris/panics.svg" class="ferris-explain" alt="Ferris throwing up their hands"/>                   | This code panics!                                |
-| <img src="img/ferris/not_desired_behavior.svg" class="ferris-explain" alt="Ferris with one claw up, shrugging"/> | This code does not produce the desired behavior. |
+| Ferris                                                                                                        | Ý nghĩa                                           |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| <img src="img/ferris/does_not_compile.svg" class="ferris-explain" alt="Ferris với dấu chấm hỏi"/>             | Đoạn code này không biên dịch được!               |
+| <img src="img/ferris/panics.svg" class="ferris-explain" alt="Ferris giơ hai càng lên"/>                       | Đoạn code này bị panic!                           |
+| <img src="img/ferris/not_desired_behavior.svg" class="ferris-explain" alt="Ferris giơ một càng và nhún vai"/> | Đoạn code này không cho ra hành vi như mong muốn. |
 
-In most situations, we’ll lead you to the correct version of any code that
-doesn’t compile.
+Trong hầu hết các tình huống, chúng tôi sẽ dẫn dắt bạn đến phiên bản đúng của
+những đoạn code không biên dịch được đó.
 
-## Source Code
+<a id="source-code"></a>
 
-The source files from which this book is generated can be found on
+## Mã nguồn
+
+Các file mã nguồn dùng để tạo nên cuốn sách này có thể được tìm thấy trên
 [GitHub][book].
 
 [book]: https://github.com/rust-lang/book/tree/main/src

@@ -1,42 +1,47 @@
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-message-passing-to-transfer-data-between-threads"></a>
+<a id="transfer-data-between-threads-with-message-passing"></a>
 
-## Transfer Data Between Threads with Message Passing
+## Truyền dữ liệu giữa các Thread bằng Message Passing
 
-One increasingly popular approach to ensuring safe concurrency is message
-passing, where threads or actors communicate by sending each other messages
-containing data. Here’s the idea in a slogan from [the Go language documentation](https://golang.org/doc/effective_go.html#concurrency):
-“Do not communicate by sharing memory; instead, share memory by communicating.”
+Một cách tiếp cận ngày càng phổ biến để đảm bảo concurrency an toàn là _truyền
+thông điệp_ (_message passing_), trong đó các thread hoặc actor giao tiếp bằng
+cách gửi cho nhau các thông điệp chứa dữ liệu. Ý tưởng này được gói gọn trong
+một câu khẩu hiệu từ [tài liệu ngôn ngữ Go](https://golang.org/doc/effective_go.html#concurrency):
+“Đừng giao tiếp bằng cách chia sẻ bộ nhớ; thay vào đó, hãy chia sẻ bộ nhớ bằng
+cách giao tiếp.”
 
-To accomplish message-sending concurrency, Rust’s standard library provides an
-implementation of channels. A _channel_ is a general programming concept by
-which data is sent from one thread to another.
+Để hiện thực hoá concurrency theo hướng gửi thông điệp, thư viện chuẩn của Rust
+cung cấp sẵn cài đặt của các channel. _Channel_ (*kênh truyền thông điệp*) là
+một khái niệm lập trình tổng quát giúp gửi dữ liệu từ thread này sang thread
+khác.
 
-You can imagine a channel in programming as being like a directional channel of
-water, such as a stream or a river. If you put something like a rubber duck
-into a river, it will travel downstream to the end of the waterway.
+Bạn có thể hình dung một channel trong lập trình giống như một dòng nước chảy
+theo một hướng, chẳng hạn như một con suối hoặc một con sông. Nếu bạn thả một
+vật gì đó như chú vịt cao su xuống sông, nó sẽ trôi xuôi dòng đến cuối tuyến
+đường thuỷ đó.
 
-A channel has two halves: a transmitter and a receiver. The transmitter half is
-the upstream location where you put the rubber duck into the river, and the
-receiver half is where the rubber duck ends up downstream. One part of your
-code calls methods on the transmitter with the data you want to send, and
-another part checks the receiving end for arriving messages. A channel is said
-to be _closed_ if either the transmitter or receiver half is dropped.
+Một channel có hai nửa: đầu gửi (*transmitter*) và đầu nhận (*receiver*). Đầu
+gửi là vị trí thượng nguồn nơi bạn thả chú vịt cao su xuống sông, còn đầu nhận
+là nơi chú vịt cao su trôi tới ở hạ nguồn. Một phần code của bạn sẽ gọi các
+method trên đầu gửi cùng với dữ liệu muốn gửi, và một phần code khác sẽ kiểm
+tra đầu nhận để đón các thông điệp gửi tới. Một channel được xem là _đã đóng_
+(_closed_) nếu một trong hai nửa transmitter hoặc receiver bị drop.
 
-Here, we’ll work up to a program that has one thread to generate values and
-send them down a channel, and another thread that will receive the values and
-print them out. We’ll be sending simple values between threads using a channel
-to illustrate the feature. Once you’re familiar with the technique, you could
-use channels for any threads that need to communicate with each other, such as
-a chat system or a system where many threads perform parts of a calculation and
-send the parts to one thread that aggregates the results.
+Ở đây, chúng ta sẽ từng bước xây dựng một chương trình gồm một thread sinh ra
+các giá trị và gửi chúng qua channel, và một thread khác nhận các giá trị đó rồi
+in ra màn hình. Chúng ta sẽ gửi những giá trị đơn giản giữa các thread qua
+channel để minh hoạ tính năng này. Một khi đã quen với kỹ thuật này, bạn có thể
+dùng channel cho bất kỳ thread nào cần giao tiếp với nhau, chẳng hạn như hệ
+thống chat hoặc hệ thống nơi nhiều thread tính toán từng phần rồi gửi về một
+thread tổng hợp kết quả.
 
-First, in Listing 16-6, we’ll create a channel but not do anything with it.
-Note that this won’t compile yet because Rust can’t tell what type of values we
-want to send over the channel.
+Đầu tiên, trong Listing 16-6, chúng ta sẽ tạo một channel nhưng chưa làm gì với
+nó. Lưu ý rằng đoạn code này chưa biên dịch được vì Rust chưa thể biết kiểu dữ
+liệu mà ta muốn gửi qua channel.
 
-<Listing number="16-6" file-name="src/main.rs" caption="Creating a channel and assigning the two halves to `tx` and `rx`">
+<Listing number="16-6" file-name="src/main.rs" caption="Tạo một channel và gán hai đầu cho `tx` và `rx`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-06/src/main.rs}}
@@ -44,31 +49,31 @@ want to send over the channel.
 
 </Listing>
 
-We create a new channel using the `mpsc::channel` function; `mpsc` stands for
-_multiple producer, single consumer_. In short, the way Rust’s standard library
-implements channels means a channel can have multiple _sending_ ends that
-produce values but only one _receiving_ end that consumes those values. Imagine
-multiple streams flowing together into one big river: Everything sent down any
-of the streams will end up in one river at the end. We’ll start with a single
-producer for now, but we’ll add multiple producers when we get this example
-working.
+Chúng ta tạo một channel mới bằng hàm `mpsc::channel`; `mpsc` là viết tắt của
+_multiple producer, single consumer_ (*nhiều bên sản xuất, một bên tiêu thụ*).
+Nói ngắn gọn, cách thư viện chuẩn Rust triển khai channel cho phép một channel
+có nhiều đầu _gửi_ tạo ra giá trị, nhưng chỉ có một đầu _nhận_ tiêu thụ các
+giá trị đó. Hãy tưởng tượng nhiều nhánh suối nhỏ cùng chảy vào một con sông lớn:
+mọi thứ được thả xuống bất kỳ nhánh nào cuối cùng đều chảy về cùng một con sông.
+Ta sẽ bắt đầu với một producer (*bên sản xuất*) trước, rồi sẽ thêm nhiều
+producer sau khi ví dụ này chạy được.
 
-The `mpsc::channel` function returns a tuple, the first element of which is the
-sending end—the transmitter—and the second element of which is the receiving
-end—the receiver. The abbreviations `tx` and `rx` are traditionally used in
-many fields for _transmitter_ and _receiver_, respectively, so we name our
-variables as such to indicate each end. We’re using a `let` statement with a
-pattern that destructures the tuples; we’ll discuss the use of patterns in
-`let` statements and destructuring in Chapter 19. For now, know that using a
-`let` statement in this way is a convenient approach to extract the pieces of
-the tuple returned by `mpsc::channel`.
+Hàm `mpsc::channel` trả về một tuple, trong đó phần tử đầu tiên là đầu gửi
+(transmitter) và phần tử thứ hai là đầu nhận (receiver). Các tên viết tắt `tx`
+và `rx` theo truyền thống được dùng trong nhiều lĩnh vực để chỉ _transmitter_
+và _receiver_ tương ứng, nên chúng ta đặt tên biến như vậy để biểu thị từng
+đầu. Ở đây ta đang dùng một câu lệnh `let` với pattern dùng để tách cấu trúc
+(*destructure*) tuple; chúng ta sẽ bàn về cách dùng pattern trong câu lệnh
+`let` và destructuring ở Chương 19. Hiện tại, bạn chỉ cần biết rằng dùng câu
+lệnh `let` theo cách này là một cách tiện lợi để trích xuất các phần tử của
+tuple trả về từ `mpsc::channel`.
 
-Let’s move the transmitting end into a spawned thread and have it send one
-string so that the spawned thread is communicating with the main thread, as
-shown in Listing 16-7. This is like putting a rubber duck in the river upstream
-or sending a chat message from one thread to another.
+Hãy chuyển đầu gửi vào một spawned thread và cho nó gửi một chuỗi để spawned
+thread giao tiếp với main thread, như minh hoạ trong Listing 16-7. Việc này
+giống như thả chú vịt cao su ở thượng nguồn hoặc gửi một tin nhắn chat từ
+thread này sang thread khác.
 
-<Listing number="16-7" file-name="src/main.rs" caption='Moving `tx` to a spawned thread and sending `"hi"`'>
+<Listing number="16-7" file-name="src/main.rs" caption='Move `tx` sang một spawned thread và gửi `"hi"`'>
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-07/src/main.rs}}
@@ -76,23 +81,21 @@ or sending a chat message from one thread to another.
 
 </Listing>
 
-Again, we’re using `thread::spawn` to create a new thread and then using `move`
-to move `tx` into the closure so that the spawned thread owns `tx`. The spawned
-thread needs to own the transmitter to be able to send messages through the
-channel.
+Một lần nữa, chúng ta dùng `thread::spawn` để tạo một thread mới rồi dùng `move`
+để chuyển `tx` vào trong closure sao cho spawned thread nắm ownership của `tx`.
+Spawned thread cần sở hữu transmitter để có thể gửi thông điệp qua channel.
 
-The transmitter has a `send` method that takes the value we want to send. The
-`send` method returns a `Result<T, E>` type, so if the receiver has already
-been dropped and there’s nowhere to send a value, the send operation will
-return an error. In this example, we’re calling `unwrap` to panic in case of an
-error. But in a real application, we would handle it properly: Return to
-Chapter 9 to review strategies for proper error handling.
+Transmitter có method `send` nhận vào giá trị mà ta muốn gửi. Method `send` trả
+về một kiểu `Result<T, E>`, vì thế nếu receiver đã bị drop và không còn nơi nào
+để gửi giá trị tới, thao tác gửi sẽ trả về lỗi. Trong ví dụ này, chúng ta gọi
+`unwrap` để panic trong trường hợp có lỗi. Nhưng trong một ứng dụng thực tế, ta
+cần xử lý nó đúng cách: hãy xem lại Chương 9 để ôn các chiến lược error
+handling phù hợp.
 
-In Listing 16-8, we’ll get the value from the receiver in the main thread. This
-is like retrieving the rubber duck from the water at the end of the river or
-receiving a chat message.
+Trong Listing 16-8, chúng ta sẽ lấy giá trị từ receiver ở main thread. Việc này
+giống như vớt chú vịt cao su lên ở cuối sông hoặc nhận một tin nhắn chat.
 
-<Listing number="16-8" file-name="src/main.rs" caption='Receiving the value `"hi"` in the main thread and printing it'>
+<Listing number="16-8" file-name="src/main.rs" caption='Nhận giá trị `"hi"` ở main thread và in ra'>
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-08/src/main.rs}}
@@ -100,25 +103,24 @@ receiving a chat message.
 
 </Listing>
 
-The receiver has two useful methods: `recv` and `try_recv`. We’re using `recv`,
-short for _receive_, which will block the main thread’s execution and wait
-until a value is sent down the channel. Once a value is sent, `recv` will
-return it in a `Result<T, E>`. When the transmitter closes, `recv` will return
-an error to signal that no more values will be coming.
+Receiver có hai method hữu ích: `recv` và `try_recv`. Chúng ta đang dùng `recv`,
+viết tắt của _receive_ (*nhận*), method này sẽ chặn (*block*) quá trình thực thi
+của main thread và chờ cho đến khi có một giá trị được gửi qua channel. Khi có
+giá trị được gửi tới, `recv` sẽ trả nó về bên trong một `Result<T, E>`. Khi
+transmitter đóng lại, `recv` sẽ trả về lỗi để báo hiệu rằng sẽ không còn giá trị
+nào được gửi tới nữa.
 
-The `try_recv` method doesn’t block, but will instead return a `Result<T, E>`
-immediately: an `Ok` value holding a message if one is available and an `Err`
-value if there aren’t any messages this time. Using `try_recv` is useful if
-this thread has other work to do while waiting for messages: We could write a
-loop that calls `try_recv` every so often, handles a message if one is
-available, and otherwise does other work for a little while until checking
-again.
+Method `try_recv` không chặn thread, mà trả về ngay một `Result<T, E>`: giá trị
+`Ok` chứa thông điệp nếu đã có sẵn thông điệp, và giá trị `Err` nếu lúc này
+chưa có thông điệp nào. Việc dùng `try_recv` rất hữu ích nếu thread hiện tại có
+việc khác cần làm trong lúc chờ thông điệp: ta có thể viết một vòng lặp gọi
+`try_recv` định kỳ, xử lý thông điệp nếu có, còn không thì làm việc khác một
+lát trước khi kiểm tra lại.
 
-We’ve used `recv` in this example for simplicity; we don’t have any other work
-for the main thread to do other than wait for messages, so blocking the main
-thread is appropriate.
+Trong ví dụ này, chúng ta dùng `recv` cho đơn giản; main thread không có việc gì
+khác để làm ngoài việc chờ thông điệp, nên việc chặn main thread là hợp lý.
 
-When we run the code in Listing 16-8, we’ll see the value printed from the main
+Khi chạy code trong Listing 16-8, chúng ta sẽ thấy giá trị được in ra từ main
 thread:
 
 <!-- Not extracting output because changes to this output aren't significant;
@@ -129,23 +131,24 @@ changes in the compiler -->
 Got: hi
 ```
 
-Perfect!
+Hoàn hảo!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="channels-and-ownership-transference"></a>
+<a id="transferring-ownership-through-channels"></a>
 
-### Transferring Ownership Through Channels
+### Chuyển Ownership qua Channel
 
-The ownership rules play a vital role in message sending because they help you
-write safe, concurrent code. Preventing errors in concurrent programming is the
-advantage of thinking about ownership throughout your Rust programs. Let’s do
-an experiment to show how channels and ownership work together to prevent
-problems: We’ll try to use a `val` value in the spawned thread _after_ we’ve
-sent it down the channel. Try compiling the code in Listing 16-9 to see why
-this code isn’t allowed.
+Các quy tắc ownership đóng vai trò sống còn trong việc truyền thông điệp vì
+chúng giúp bạn viết code concurrency an toàn. Ngăn ngừa lỗi trong lập trình
+đồng thời chính là lợi ích của việc luôn nghĩ đến ownership trong suốt quá
+trình viết chương trình Rust. Hãy làm một thử nghiệm để thấy cách channel và
+ownership phối hợp cùng nhau ngăn chặn vấn đề: chúng ta sẽ thử dùng giá trị
+`val` trong spawned thread _sau khi_ đã gửi nó qua channel. Hãy thử biên dịch
+đoạn code trong Listing 16-9 để xem tại sao code này không được phép.
 
-<Listing number="16-9" file-name="src/main.rs" caption="Attempting to use `val` after we’ve sent it down the channel">
+<Listing number="16-9" file-name="src/main.rs" caption="Thử dùng `val` sau khi đã gửi nó qua channel">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-09/src/main.rs}}
@@ -153,36 +156,37 @@ this code isn’t allowed.
 
 </Listing>
 
-Here, we try to print `val` after we’ve sent it down the channel via `tx.send`.
-Allowing this would be a bad idea: Once the value has been sent to another
-thread, that thread could modify or drop it before we try to use the value
-again. Potentially, the other thread’s modifications could cause errors or
-unexpected results due to inconsistent or nonexistent data. However, Rust gives
-us an error if we try to compile the code in Listing 16-9:
+Ở đây, chúng ta thử in `val` sau khi đã gửi nó qua channel bằng `tx.send`. Cho
+phép điều này sẽ là một ý tưởng tồi: một khi giá trị đã được gửi sang thread
+khác, thread kia có thể sửa đổi hoặc drop nó trước khi chúng ta kịp dùng lại
+giá trị đó. Nguy cơ là các chỉnh sửa từ thread kia có thể gây ra lỗi hoặc kết
+quả ngoài ý muốn do dữ liệu không nhất quán hoặc không còn tồn tại. Tuy nhiên,
+Rust báo lỗi ngay nếu ta thử biên dịch đoạn code trong Listing 16-9:
 
 ```console
 {{#include ../listings/ch16-fearless-concurrency/listing-16-09/output.txt}}
 ```
 
-Our concurrency mistake has caused a compile-time error. The `send` function
-takes ownership of its parameter, and when the value is moved the receiver
-takes ownership of it. This stops us from accidentally using the value again
-after sending it; the ownership system checks that everything is okay.
+Sai lầm về concurrency của chúng ta đã tạo ra một lỗi ngay tại thời điểm biên
+dịch. Hàm `send` lấy ownership của tham số truyền vào, và khi giá trị được move
+đi, receiver sẽ nắm ownership của nó. Điều này ngăn chúng ta vô tình sử dụng lại
+giá trị sau khi đã gửi; hệ thống ownership kiểm tra và đảm bảo mọi thứ đều ổn.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="sending-multiple-values-and-seeing-the-receiver-waiting"></a>
+<a id="sending-multiple-values"></a>
 
-### Sending Multiple Values
+### Gửi nhiều giá trị
 
-The code in Listing 16-8 compiled and ran, but it didn’t clearly show us that
-two separate threads were talking to each other over the channel.
+Đoạn code trong Listing 16-8 biên dịch và chạy được, nhưng nó chưa thể hiện rõ
+ràng rằng hai thread riêng biệt đang trao đổi với nhau qua channel.
 
-In Listing 16-10, we’ve made some modifications that will prove the code in
-Listing 16-8 is running concurrently: The spawned thread will now send multiple
-messages and pause for a second between each message.
+Trong Listing 16-10, chúng ta đã chỉnh sửa đôi chút để chứng minh đoạn code ở
+Listing 16-8 thực sự đang chạy đồng thời: spawned thread giờ sẽ gửi nhiều thông
+điệp và tạm dừng một giây giữa mỗi thông điệp.
 
-<Listing number="16-10" file-name="src/main.rs" caption="Sending multiple messages and pausing between each one">
+<Listing number="16-10" file-name="src/main.rs" caption="Gửi nhiều thông điệp và tạm dừng giữa mỗi lần gửi">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-10/src/main.rs}}
@@ -190,17 +194,16 @@ messages and pause for a second between each message.
 
 </Listing>
 
-This time, the spawned thread has a vector of strings that we want to send to
-the main thread. We iterate over them, sending each individually, and pause
-between each by calling the `thread::sleep` function with a `Duration` value of
-one second.
+Lần này, spawned thread có một vector chứa các chuỗi mà ta muốn gửi về main
+thread. Chúng ta lặp qua chúng, gửi từng chuỗi một, và tạm dừng giữa mỗi lần
+gửi bằng cách gọi hàm `thread::sleep` với giá trị `Duration` là một giây.
 
-In the main thread, we’re not calling the `recv` function explicitly anymore:
-Instead, we’re treating `rx` as an iterator. For each value received, we’re
-printing it. When the channel is closed, iteration will end.
+Ở main thread, chúng ta không còn gọi hàm `recv` một cách tường minh nữa: thay
+vào đó, ta xem `rx` như một iterator. Với mỗi giá trị nhận được, ta in nó ra.
+Khi channel đóng lại, vòng lặp sẽ kết thúc.
 
-When running the code in Listing 16-10, you should see the following output
-with a one-second pause in between each line:
+Khi chạy đoạn code trong Listing 16-10, bạn sẽ thấy kết quả sau, với khoảng
+nghỉ một giây giữa từng dòng:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -213,22 +216,23 @@ Got: the
 Got: thread
 ```
 
-Because we don’t have any code that pauses or delays in the `for` loop in the
-main thread, we can tell that the main thread is waiting to receive values from
-the spawned thread.
+Vì trong vòng lặp `for` ở main thread không có đoạn code nào tạm dừng hay trì
+hoãn, chúng ta có thể thấy rõ rằng main thread đang chờ để nhận các giá trị từ
+spawned thread.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-multiple-producers-by-cloning-the-transmitter"></a>
+<a id="creating-multiple-producers"></a>
 
-### Creating Multiple Producers
+### Tạo nhiều Producer
 
-Earlier we mentioned that `mpsc` was an acronym for _multiple producer, single
-consumer_. Let’s put `mpsc` to use and expand the code in Listing 16-10 to
-create multiple threads that all send values to the same receiver. We can do so
-by cloning the transmitter, as shown in Listing 16-11.
+Trước đó chúng ta đã nhắc rằng `mpsc` là viết tắt của _multiple producer, single
+consumer_. Hãy tận dụng khả năng này của `mpsc` và mở rộng đoạn code ở Listing
+16-10 để tạo nhiều thread cùng gửi giá trị về một receiver duy nhất. Chúng ta có
+thể làm điều đó bằng cách clone transmitter, như minh hoạ trong Listing 16-11.
 
-<Listing number="16-11" file-name="src/main.rs" caption="Sending multiple messages from multiple producers">
+<Listing number="16-11" file-name="src/main.rs" caption="Gửi nhiều thông điệp từ nhiều producer">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-11/src/main.rs:here}}
@@ -236,12 +240,13 @@ by cloning the transmitter, as shown in Listing 16-11.
 
 </Listing>
 
-This time, before we create the first spawned thread, we call `clone` on the
-transmitter. This will give us a new transmitter we can pass to the first
-spawned thread. We pass the original transmitter to a second spawned thread.
-This gives us two threads, each sending different messages to the one receiver.
+Lần này, trước khi tạo spawned thread đầu tiên, chúng ta gọi `clone` trên
+transmitter. Việc này cho ta một transmitter mới để truyền vào spawned thread
+đầu tiên. Còn transmitter ban đầu thì được truyền vào spawned thread thứ hai.
+Nhờ vậy ta có hai thread, mỗi thread gửi các thông điệp khác nhau về cùng một
+receiver.
 
-When you run the code, your output should look something like this:
+Khi chạy code, output của bạn sẽ trông tương tự như thế này:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -258,10 +263,11 @@ Got: thread
 Got: you
 ```
 
-You might see the values in another order, depending on your system. This is
-what makes concurrency interesting as well as difficult. If you experiment with
-`thread::sleep`, giving it various values in the different threads, each run
-will be more nondeterministic and create different output each time.
+Bạn có thể thấy các giá trị xuất hiện theo một thứ tự khác, tuỳ thuộc vào hệ
+thống của bạn. Đây chính là điều làm cho concurrency vừa thú vị lại vừa khó. Nếu
+bạn thử nghiệm với `thread::sleep`, truyền cho nó các giá trị khác nhau ở mỗi
+thread, mỗi lần chạy sẽ càng mang tính không tất định (*nondeterministic*) hơn và
+tạo ra output khác nhau ở mỗi lần thực thi.
 
-Now that we’ve looked at how channels work, let’s look at a different method of
-concurrency.
+Bây giờ chúng ta đã tìm hiểu cách channel hoạt động, hãy xem xét một phương
+pháp concurrency khác.

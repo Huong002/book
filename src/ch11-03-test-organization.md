@@ -1,39 +1,46 @@
-## Test Organization
+<a id="test-organization"></a>
 
-As mentioned at the start of the chapter, testing is a complex discipline, and
-different people use different terminology and organization. The Rust community
-thinks about tests in terms of two main categories: unit tests and integration
-tests. _Unit tests_ are small and more focused, testing one module in isolation
-at a time, and can test private interfaces. _Integration tests_ are entirely
-external to your library and use your code in the same way any other external
-code would, using only the public interface and potentially exercising multiple
-modules per test.
+## Tổ chức test
 
-Writing both kinds of tests is important to ensure that the pieces of your
-library are doing what you expect them to, separately and together.
+Như đã đề cập ở đầu chương, kiểm thử là một lĩnh vực phức tạp, và mỗi người có
+thể sử dụng thuật ngữ cũng như cách tổ chức khác nhau. Cộng đồng Rust phân chia
+test thành hai nhóm chính: unit test và integration test. _Unit test_ (*kiểm
+thử đơn vị*) là các bài test nhỏ và tập trung hơn, kiểm thử từng module một
+cách cô lập và có thể kiểm thử các giao diện private. _Integration test_ (*kiểm
+thử tích hợp*) nằm hoàn toàn bên ngoài library của bạn và sử dụng code của bạn
+theo đúng cách mà bất kỳ đoạn code bên ngoài nào khác sẽ dùng — chỉ sử dụng
+public interface và có thể kiểm thử nhiều module trong mỗi bài test.
 
-### Unit Tests
+Việc viết cả hai loại test đều quan trọng để đảm bảo các thành phần trong
+library hoạt động đúng như kỳ vọng, cả khi đứng riêng lẻ lẫn khi kết hợp với
+nhau.
 
-The purpose of unit tests is to test each unit of code in isolation from the
-rest of the code to quickly pinpoint where code is and isn’t working as
-expected. You’ll put unit tests in the _src_ directory in each file with the
-code that they’re testing. The convention is to create a module named `tests`
-in each file to contain the test functions and to annotate the module with
-`cfg(test)`.
+<a id="unit-tests"></a>
 
-#### The `tests` Module and `#[cfg(test)]`
+### Unit Test
 
-The `#[cfg(test)]` annotation on the `tests` module tells Rust to compile and
-run the test code only when you run `cargo test`, not when you run `cargo
-build`. This saves compile time when you only want to build the library and
-saves space in the resultant compiled artifact because the tests are not
-included. You’ll see that because integration tests go in a different
-directory, they don’t need the `#[cfg(test)]` annotation. However, because unit
-tests go in the same files as the code, you’ll use `#[cfg(test)]` to specify
-that they shouldn’t be included in the compiled result.
+Mục đích của unit test là kiểm thử từng đơn vị code tách biệt khỏi phần còn lại
+của chương trình để nhanh chóng xác định chính xác chỗ nào code đang chạy đúng
+và chỗ nào không như kỳ vọng. Bạn sẽ đặt các unit test trong thư mục _src_,
+ngay bên trong từng file chứa phần code mà chúng kiểm thử. Quy ước chung là
+tạo một module tên `tests` trong mỗi file để chứa các hàm test và gắn chú thích
+`cfg(test)` cho module đó.
 
-Recall that when we generated the new `adder` project in the first section of
-this chapter, Cargo generated this code for us:
+<a id="the-tests-module-and-cfgtest"></a>
+
+#### Module `tests` và `#[cfg(test)]`
+
+Chú thích `#[cfg(test)]` trên module `tests` báo cho Rust biết chỉ biên dịch và
+chạy phần code test khi bạn chạy `cargo test`, chứ không biên dịch khi chạy
+`cargo build`. Điều này giúp tiết kiệm thời gian biên dịch khi bạn chỉ muốn
+build library và tiết kiệm dung lượng trong thành phẩm biên dịch vì các bài
+test không bị gộp vào. Bạn sẽ thấy rằng vì integration test nằm trong một thư
+mục riêng nên chúng không cần chú thích `#[cfg(test)]`. Tuy nhiên, vì unit test
+nằm chung file với phần code chính, bạn cần dùng `#[cfg(test)]` để chỉ định
+rằng chúng không được đưa vào kết quả biên dịch.
+
+Hãy nhớ lại rằng khi tạo dự án `adder` mới ở phần đầu chương này, Cargo đã tự
+động sinh ra đoạn code sau cho chúng ta:
 
 <span class="filename">Filename: src/lib.rs</span>
 
@@ -41,27 +48,30 @@ this chapter, Cargo generated this code for us:
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-01/src/lib.rs}}
 ```
 
-On the automatically generated `tests` module, the attribute `cfg` stands for
-_configuration_ and tells Rust that the following item should only be included
-given a certain configuration option. In this case, the configuration option is
-`test`, which is provided by Rust for compiling and running tests. By using the
-`cfg` attribute, Cargo compiles our test code only if we actively run the tests
-with `cargo test`. This includes any helper functions that might be within this
-module, in addition to the functions annotated with `#[test]`.
+Trên module `tests` được sinh tự động, attribute `cfg` là viết tắt của
+_configuration_ (*cấu hình*) và báo cho Rust biết item đứng ngay sau chỉ nên
+được đưa vào khi thoả mãn một tuỳ chọn cấu hình nhất định. Trong trường hợp
+này, tuỳ chọn cấu hình là `test`, do Rust cung cấp để phục vụ việc biên dịch và
+chạy test. Nhờ sử dụng attribute `cfg`, Cargo chỉ biên dịch code test khi chúng
+ta chủ động chạy test bằng `cargo test`. Điều này bao gồm cả những hàm hỗ trợ
+(*helper function*) có thể nằm trong module này, bên cạnh các hàm được gắn chú
+thích `#[test]`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="testing-private-functions"></a>
+<a id="private-function-tests"></a>
 
-#### Private Function Tests
+#### Kiểm thử hàm private
 
-There’s debate within the testing community about whether or not private
-functions should be tested directly, and other languages make it difficult or
-impossible to test private functions. Regardless of which testing ideology you
-adhere to, Rust’s privacy rules do allow you to test private functions.
-Consider the code in Listing 11-12 with the private function `internal_adder`.
+Trong cộng đồng kiểm thử vẫn có nhiều tranh luận về việc liệu có nên kiểm thử
+trực tiếp các hàm private hay không, và một số ngôn ngữ khác khiến việc kiểm
+thử hàm private trở nên khó khăn hoặc bất khả thi. Dù bạn theo trường phái
+kiểm thử nào, các quy tắc về phạm vi hiển thị (*privacy rules*) của Rust đều
+cho phép bạn kiểm thử các hàm private. Hãy xét đoạn code trong Listing 11-12 với
+hàm private `internal_adder`.
 
-<Listing number="11-12" file-name="src/lib.rs" caption="Testing a private function">
+<Listing number="11-12" file-name="src/lib.rs" caption="Kiểm thử một hàm private">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-12/src/lib.rs}}
@@ -69,35 +79,40 @@ Consider the code in Listing 11-12 with the private function `internal_adder`.
 
 </Listing>
 
-Note that the `internal_adder` function is not marked as `pub`. Tests are just
-Rust code, and the `tests` module is just another module. As we discussed in
-[“Paths for Referring to an Item in the Module Tree”][paths]<!-- ignore -->,
-items in child modules can use the items in their ancestor modules. In this
-test, we bring all of the items belonging to the `tests` module’s parent into
-scope with `use super::*`, and then the test can call `internal_adder`. If you
-don’t think private functions should be tested, there’s nothing in Rust that
-will compel you to do so.
+Lưu ý rằng hàm `internal_adder` không được đánh dấu `pub`. Test cũng chỉ là
+code Rust, và module `tests` cũng chỉ là một module bình thường. Như chúng ta
+đã thảo luận trong phần [“Đường dẫn để tham chiếu tới một item trong cây
+Module”][paths]<!-- ignore -->, các item trong module con có thể sử dụng các
+item trong các module tổ tiên của nó. Trong bài test này, chúng ta đưa toàn bộ
+các item thuộc về module cha của `tests` vào scope bằng `use super::*`, và sau
+đó bài test có thể gọi `internal_adder`. Nếu bạn cho rằng không nên kiểm thử
+các hàm private, Rust cũng không có gì ép buộc bạn phải làm vậy.
 
-### Integration Tests
+<a id="integration-tests"></a>
 
-In Rust, integration tests are entirely external to your library. They use your
-library in the same way any other code would, which means they can only call
-functions that are part of your library’s public API. Their purpose is to test
-whether many parts of your library work together correctly. Units of code that
-work correctly on their own could have problems when integrated, so test
-coverage of the integrated code is important as well. To create integration
-tests, you first need a _tests_ directory.
+### Integration Test
 
-#### The _tests_ Directory
+Trong Rust, integration test nằm hoàn toàn bên ngoài library của bạn. Chúng sử
+dụng library theo đúng cách bất kỳ đoạn code nào khác dùng nó, nghĩa là chúng
+chỉ có thể gọi các hàm thuộc public API của library. Mục đích của integration
+test là kiểm tra xem nhiều phần trong library có phối hợp trơn tru với nhau hay
+không. Những đơn vị code hoạt động tốt khi đứng riêng lẻ vẫn có thể nảy sinh
+vấn đề khi tích hợp lại, vì vậy độ phủ kiểm thử cho phần code đã tích hợp cũng
+rất quan trọng. Để tạo integration test, trước hết bạn cần một thư mục _tests_.
 
-We create a _tests_ directory at the top level of our project directory, next
-to _src_. Cargo knows to look for integration test files in this directory. We
-can then make as many test files as we want, and Cargo will compile each of the
-files as an individual crate.
+<a id="the-tests-directory"></a>
 
-Let’s create an integration test. With the code in Listing 11-12 still in the
-_src/lib.rs_ file, make a _tests_ directory, and create a new file named
-_tests/integration_test.rs_. Your directory structure should look like this:
+#### Thư mục _tests_
+
+Chúng ta tạo một thư mục _tests_ ở cấp cao nhất của thư mục dự án, nằm ngay
+cạnh _src_. Cargo biết phải tìm các file integration test trong thư mục này.
+Sau đó bạn có thể tạo bao nhiêu file test tuỳ thích, và Cargo sẽ biên dịch mỗi
+file thành một crate riêng biệt.
+
+Hãy tạo một integration test. Với đoạn code ở Listing 11-12 vẫn nằm trong file
+_src/lib.rs_, hãy tạo thư mục _tests_ rồi tạo một file mới tên là
+_tests/integration_test.rs_. Cấu trúc thư mục của bạn lúc này sẽ trông như
+sau:
 
 ```text
 adder
@@ -109,9 +124,9 @@ adder
     └── integration_test.rs
 ```
 
-Enter the code in Listing 11-13 into the _tests/integration_test.rs_ file.
+Nhập đoạn code trong Listing 11-13 vào file _tests/integration_test.rs_.
 
-<Listing number="11-13" file-name="tests/integration_test.rs" caption="An integration test of a function in the `adder` crate">
+<Listing number="11-13" file-name="tests/integration_test.rs" caption="Một integration test cho một hàm trong crate `adder`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-13/tests/integration_test.rs}}
@@ -119,65 +134,69 @@ Enter the code in Listing 11-13 into the _tests/integration_test.rs_ file.
 
 </Listing>
 
-Each file in the _tests_ directory is a separate crate, so we need to bring our
-library into each test crate’s scope. For that reason, we add `use
-adder::add_two;` at the top of the code, which we didn’t need in the unit tests.
+Mỗi file trong thư mục _tests_ là một crate riêng biệt, nên ta cần đưa library
+của mình vào scope của từng crate test. Vì lý do đó, ta thêm `use
+adder::add_two;` ở đầu file — điều mà chúng ta không cần làm trong unit test.
 
-We don’t need to annotate any code in _tests/integration_test.rs_ with
-`#[cfg(test)]`. Cargo treats the _tests_ directory specially and compiles files
-in this directory only when we run `cargo test`. Run `cargo test` now:
+Chúng ta không cần gắn chú thích `#[cfg(test)]` cho bất kỳ đoạn code nào trong
+_tests/integration_test.rs_. Cargo xử lý đặc biệt đối với thư mục _tests_ và
+chỉ biên dịch các file trong thư mục này khi ta chạy `cargo test`. Hãy chạy
+`cargo test` ngay bây giờ:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-13/output.txt}}
 ```
 
-The three sections of output include the unit tests, the integration test, and
-the doc tests. Note that if any test in a section fails, the following sections
-will not be run. For example, if a unit test fails, there won’t be any output
-for integration and doc tests, because those tests will only be run if all unit
-tests are passing.
+Ba phần của kết quả đầu ra bao gồm các unit test, integration test và doc test.
+Lưu ý rằng nếu bất kỳ bài test nào trong một phần bị thất bại, các phần tiếp
+theo sẽ không được chạy. Ví dụ, nếu một unit test thất bại, sẽ không có đầu ra
+nào cho integration test và doc test, vì những bài test đó chỉ chạy khi toàn bộ
+unit test đều đạt.
 
-The first section for the unit tests is the same as we’ve been seeing: one line
-for each unit test (one named `internal` that we added in Listing 11-12) and
-then a summary line for the unit tests.
+Phần đầu tiên dành cho unit test giống như những gì ta đã thấy: một dòng cho mỗi
+unit test (một bài tên `internal` mà ta đã thêm ở Listing 11-12) và sau đó là
+một dòng tổng kết cho unit test.
 
-The integration tests section starts with the line `Running
-tests/integration_test.rs`. Next, there is a line for each test function in
-that integration test and a summary line for the results of the integration
-test just before the `Doc-tests adder` section starts.
+Phần integration test bắt đầu bằng dòng `Running tests/integration_test.rs`.
+Tiếp theo là một dòng cho từng hàm test trong file integration test đó và một
+dòng tổng kết kết quả của integration test ngay trước khi phần `Doc-tests
+adder` bắt đầu.
 
-Each integration test file has its own section, so if we add more files in the
-_tests_ directory, there will be more integration test sections.
+Mỗi file integration test có một phần riêng trong đầu ra, vì vậy nếu ta thêm
+nhiều file hơn vào thư mục _tests_, sẽ có thêm nhiều phần integration test tương
+ứng.
 
-We can still run a particular integration test function by specifying the test
-function’s name as an argument to `cargo test`. To run all the tests in a
-particular integration test file, use the `--test` argument of `cargo test`
-followed by the name of the file:
+Chúng ta vẫn có thể chạy một hàm integration test cụ thể bằng cách truyền tên
+của hàm test đó làm đối số cho `cargo test`. Để chạy toàn bộ các bài test trong
+một file integration test cụ thể, hãy dùng đối số `--test` của `cargo test`
+theo sau bởi tên file:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-05-single-integration/output.txt}}
 ```
 
-This command runs only the tests in the _tests/integration_test.rs_ file.
+Lệnh này chỉ chạy các bài test trong file _tests/integration_test.rs_.
 
-#### Submodules in Integration Tests
+<a id="submodules-in-integration-tests"></a>
 
-As you add more integration tests, you might want to make more files in the
-_tests_ directory to help organize them; for example, you can group the test
-functions by the functionality they’re testing. As mentioned earlier, each file
-in the _tests_ directory is compiled as its own separate crate, which is useful
-for creating separate scopes to more closely imitate the way end users will be
-using your crate. However, this means files in the _tests_ directory don’t
-share the same behavior as files in _src_ do, as you learned in Chapter 7
-regarding how to separate code into modules and files.
+#### Module con trong Integration Test
 
-The different behavior of _tests_ directory files is most noticeable when you
-have a set of helper functions to use in multiple integration test files, and
-you try to follow the steps in the [“Separating Modules into Different
-Files”][separating-modules-into-files]<!-- ignore --> section of Chapter 7 to
-extract them into a common module. For example, if we create _tests/common.rs_
-and place a function named `setup` in it, we can add some code to `setup` that
-we want to call from multiple test functions in multiple test files:
+Khi bạn thêm nhiều integration test hơn, bạn có thể muốn tạo thêm nhiều file
+trong thư mục _tests_ để dễ tổ chức; ví dụ, bạn có thể nhóm các hàm test theo
+tính năng mà chúng đang kiểm thử. Như đã đề cập trước đó, mỗi file trong thư
+mục _tests_ được biên dịch thành một crate riêng biệt — điều này hữu ích để tạo
+ra các scope tách biệt nhằm mô phỏng sát hơn cách người dùng cuối sẽ sử dụng
+crate của bạn. Tuy nhiên, điều này đồng nghĩa các file trong thư mục _tests_
+không có cùng hành vi với các file trong _src_, như bạn đã học ở Chương 7 về
+cách tách code ra các module và file.
+
+Hành vi khác biệt của các file trong thư mục _tests_ thể hiện rõ nhất khi bạn
+có một tập các hàm hỗ trợ dùng chung cho nhiều file integration test, và bạn
+thử làm theo các bước trong phần [“Tách các Module ra nhiều file khác
+nhau”][separating-modules-into-files]<!-- ignore --> của Chương 7 để tách chúng
+vào một module dùng chung. Chẳng hạn, nếu chúng ta tạo _tests/common.rs_ và đặt
+một hàm tên `setup` vào đó, ta có thể đưa vào `setup` những đoạn code cần gọi
+từ nhiều hàm test trong nhiều file test khác nhau:
 
 <span class="filename">Filename: tests/common.rs</span>
 
@@ -185,19 +204,19 @@ we want to call from multiple test functions in multiple test files:
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-12-shared-test-code-problem/tests/common.rs}}
 ```
 
-When we run the tests again, we’ll see a new section in the test output for the
-_common.rs_ file, even though this file doesn’t contain any test functions nor
-did we call the `setup` function from anywhere:
+Khi chạy lại test, ta sẽ thấy một phần mới trong đầu ra test dành cho file
+_common.rs_, mặc dù file này không chứa bất kỳ hàm test nào và ta cũng chưa gọi
+hàm `setup` từ bất cứ đâu:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/no-listing-12-shared-test-code-problem/output.txt}}
 ```
 
-Having `common` appear in the test results with `running 0 tests` displayed for
-it is not what we wanted. We just wanted to share some code with the other
-integration test files. To avoid having `common` appear in the test output,
-instead of creating _tests/common.rs_, we’ll create _tests/common/mod.rs_. The
-project directory now looks like this:
+Việc `common` xuất hiện trong kết quả test với dòng `running 0 tests` không
+phải điều chúng ta muốn. Ta chỉ muốn chia sẻ một ít code với các file
+integration test khác thôi. Để tránh việc `common` xuất hiện trong đầu ra
+test, thay vì tạo _tests/common.rs_, chúng ta sẽ tạo _tests/common/mod.rs_.
+Cấu trúc thư mục dự án lúc này trông như sau:
 
 ```text
 ├── Cargo.lock
@@ -210,17 +229,18 @@ project directory now looks like this:
     └── integration_test.rs
 ```
 
-This is the older naming convention that Rust also understands that we mentioned
-in [“Alternate File Paths”][alt-paths]<!-- ignore --> in Chapter 7. Naming the
-file this way tells Rust not to treat the `common` module as an integration test
-file. When we move the `setup` function code into _tests/common/mod.rs_ and
-delete the _tests/common.rs_ file, the section in the test output will no longer
-appear. Files in subdirectories of the _tests_ directory don’t get compiled as
-separate crates or have sections in the test output.
+Đây là quy ước đặt tên cũ hơn mà Rust vẫn hỗ trợ như chúng ta đã nhắc tới ở
+phần [“Đường dẫn file thay thế”][alt-paths]<!-- ignore --> trong Chương 7. Đặt
+tên file theo cách này sẽ báo cho Rust không coi module `common` là một file
+integration test. Khi chúng ta chuyển code của hàm `setup` vào
+_tests/common/mod.rs_ và xoá file _tests/common.rs_, phần đầu ra tương ứng
+trong kết quả test sẽ không còn xuất hiện nữa. Các file nằm trong thư mục con
+của thư mục _tests_ sẽ không bị biên dịch như các crate riêng lẻ hay có phần
+riêng trong đầu ra test.
 
-After we’ve created _tests/common/mod.rs_, we can use it from any of the
-integration test files as a module. Here’s an example of calling the `setup`
-function from the `it_adds_two` test in _tests/integration_test.rs_:
+Sau khi đã tạo _tests/common/mod.rs_, chúng ta có thể dùng nó từ bất kỳ file
+integration test nào như một module. Dưới đây là ví dụ gọi hàm `setup` từ bài
+test `it_adds_two` trong _tests/integration_test.rs_:
 
 <span class="filename">Filename: tests/integration_test.rs</span>
 
@@ -228,38 +248,43 @@ function from the `it_adds_two` test in _tests/integration_test.rs_:
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-13-fix-shared-test-code-problem/tests/integration_test.rs}}
 ```
 
-Note that the `mod common;` declaration is the same as the module declaration
-we demonstrated in Listing 7-21. Then, in the test function, we can call the
-`common::setup()` function.
+Lưu ý rằng khai báo `mod common;` giống hệt khai báo module mà ta đã minh hoạ
+trong Listing 7-21. Sau đó, trong hàm test, chúng ta có thể gọi hàm
+`common::setup()`.
 
-#### Integration Tests for Binary Crates
+<a id="integration-tests-for-binary-crates"></a>
 
-If our project is a binary crate that only contains a _src/main.rs_ file and
-doesn’t have a _src/lib.rs_ file, we can’t create integration tests in the
-_tests_ directory and bring functions defined in the _src/main.rs_ file into
-scope with a `use` statement. Only library crates expose functions that other
-crates can use; binary crates are meant to be run on their own.
+#### Integration Test cho Binary Crate
 
-This is one of the reasons Rust projects that provide a binary have a
-straightforward _src/main.rs_ file that calls logic that lives in the
-_src/lib.rs_ file. Using that structure, integration tests _can_ test the
-library crate with `use` to make the important functionality available. If the
-important functionality works, the small amount of code in the _src/main.rs_
-file will work as well, and that small amount of code doesn’t need to be tested.
+Nếu dự án của chúng ta là một binary crate chỉ chứa file _src/main.rs_ mà
+không có file _src/lib.rs_, chúng ta không thể tạo integration test trong thư
+mục _tests_ rồi đưa các hàm định nghĩa trong _src/main.rs_ vào scope bằng câu
+lệnh `use`. Chỉ có library crate mới phơi bày các hàm để những crate khác có
+thể dùng; còn binary crate được tạo ra để tự chạy độc lập.
 
-## Summary
+Đây là một trong những lý do các dự án Rust cung cấp file binary thường có một
+file _src/main.rs_ gọn nhẹ chỉ gọi phần logic nằm trong file _src/lib.rs_. Với
+cấu trúc đó, integration test _có thể_ kiểm thử library crate bằng `use` để đưa
+các chức năng quan trọng vào sử dụng. Nếu các chức năng quan trọng hoạt động
+đúng, phần code ít ỏi trong file _src/main.rs_ cũng sẽ hoạt động theo, và phần
+code ít ỏi đó không cần phải viết test riêng.
 
-Rust’s testing features provide a way to specify how code should function to
-ensure that it continues to work as you expect, even as you make changes. Unit
-tests exercise different parts of a library separately and can test private
-implementation details. Integration tests check that many parts of the library
-work together correctly, and they use the library’s public API to test the code
-in the same way external code will use it. Even though Rust’s type system and
-ownership rules help prevent some kinds of bugs, tests are still important to
-reduce logic bugs having to do with how your code is expected to behave.
+<a id="summary"></a>
 
-Let’s combine the knowledge you learned in this chapter and in previous
-chapters to work on a project!
+## Tóm tắt
+
+Các tính năng kiểm thử của Rust cung cấp một cách để đặc tả cách code nên vận
+hành nhằm đảm bảo nó tiếp tục chạy đúng như bạn kỳ vọng, ngay cả khi bạn thực
+hiện các thay đổi. Unit test kiểm thử riêng rẽ từng phần khác nhau của một
+library và có thể kiểm thử các chi tiết cài đặt private. Integration test kiểm
+tra xem nhiều phần của library có phối hợp đúng với nhau hay không, và chúng
+dùng public API của library để kiểm thử code theo đúng cách code bên ngoài sẽ
+gọi nó. Mặc dù hệ thống kiểu và các quy tắc ownership của Rust giúp ngăn chặn
+một số loại bug, các bài test vẫn rất quan trọng để giảm thiểu những bug logic
+liên quan đến hành vi kỳ vọng của code.
+
+Hãy kết hợp những kiến thức bạn vừa học trong chương này và các chương trước đó
+để cùng thực hiện một dự án thực tế!
 
 [paths]: ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html
 [separating-modules-into-files]: ch07-05-separating-modules-into-different-files.html

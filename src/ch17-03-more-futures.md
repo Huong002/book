@@ -1,28 +1,30 @@
-
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="yielding"></a>
+<a id="yielding-control-to-the-runtime"></a>
 
-### Yielding Control to the Runtime
+### Nhường quyền điều khiển cho Runtime
 
-Recall from the [“Our First Async Program”][async-program]<!-- ignore -->
-section that at each await point, Rust gives a runtime a chance to pause the
-task and switch to another one if the future being awaited isn’t ready. The
-inverse is also true: Rust _only_ pauses async blocks and hands control back to
-a runtime at an await point. Everything between await points is synchronous.
+Hãy nhớ lại từ mục [“Chương trình Async đầu tiên của chúng
+ta”][async-program]<!-- ignore --> rằng tại mỗi điểm await, Rust trao cho
+runtime một cơ hội để tạm dừng task hiện tại và chuyển sang một task khác nếu
+future đang được await chưa sẵn sàng. Chiều ngược lại cũng đúng: Rust _chỉ_ tạm
+dừng các async block và trao quyền điều khiển lại cho runtime tại một điểm
+await. Mọi thứ nằm giữa các điểm await đều là đồng bộ.
 
-That means if you do a bunch of work in an async block without an await point,
-that future will block any other futures from making progress. You may sometimes
-hear this referred to as one future _starving_ other futures. In some cases,
-that may not be a big deal. However, if you are doing some kind of expensive
-setup or long-running work, or if you have a future that will keep doing some
-particular task indefinitely, you’ll need to think about when and where to hand
-control back to the runtime.
+Điều đó có nghĩa là nếu bạn thực hiện hàng loạt công việc trong một async block
+mà không có điểm await nào, future đó sẽ chặn mọi future khác tạo ra tiến
+triển. Đôi khi bạn có thể nghe người ta gọi hiện tượng này là một future _bỏ
+đói_ (_starving_) các future khác. Trong một số tình huống, điều đó có thể
+không phải chuyện lớn. Tuy nhiên, nếu bạn đang thực hiện một khâu khởi tạo tốn
+kém hoặc tác vụ chạy lâu, hoặc nếu có một future cứ thực hiện mãi một công
+việc nào đó vô thời hạn, bạn sẽ cần cân nhắc khi nào và ở đâu nên trao quyền
+điều khiển lại cho runtime.
 
-Let’s simulate a long-running operation to illustrate the starvation problem,
-then explore how to solve it. Listing 17-14 introduces a `slow` function.
+Hãy mô phỏng một tác vụ chạy lâu để minh hoạ vấn đề starvation này, rồi khám phá
+cách giải quyết nó. Listing 17-14 giới thiệu hàm `slow`.
 
-<Listing number="17-14" caption="Using `thread::sleep` to simulate slow operations" file-name="src/main.rs">
+<Listing number="17-14" caption="Dùng `thread::sleep` để mô phỏng các tác vụ chậm" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-14/src/main.rs:slow}}
@@ -30,15 +32,15 @@ then explore how to solve it. Listing 17-14 introduces a `slow` function.
 
 </Listing>
 
-This code uses `std::thread::sleep` instead of `trpl::sleep` so that calling
-`slow` will block the current thread for some number of milliseconds. We can
-use `slow` to stand in for real-world operations that are both long-running and
+Đoạn code này dùng `std::thread::sleep` thay vì `trpl::sleep` để việc gọi
+`slow` sẽ chặn thread hiện tại trong một số mili-giây nhất định. Chúng ta có
+thể dùng `slow` để thay thế cho các tác vụ thực tế vừa chạy lâu vừa mang tính
 blocking.
 
-In Listing 17-15, we use `slow` to emulate doing this kind of CPU-bound work in
-a pair of futures.
+Trong Listing 17-15, chúng ta dùng `slow` để giả lập việc thực hiện loại công
+việc CPU-bound này trong một cặp future.
 
-<Listing number="17-15" caption="Calling the `slow` function to simulate slow operations" file-name="src/main.rs">
+<Listing number="17-15" caption="Gọi hàm `slow` để mô phỏng các tác vụ chậm" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-15/src/main.rs:slow-futures}}
@@ -46,8 +48,8 @@ a pair of futures.
 
 </Listing>
 
-Each future hands control back to the runtime only _after_ carrying out a bunch
-of slow operations. If you run this code, you will see this output:
+Mỗi future chỉ trả quyền điều khiển về cho runtime _sau khi_ thực hiện hàng
+loạt tác vụ chậm. Nếu bạn chạy đoạn code này, bạn sẽ thấy đầu ra như sau:
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-15/
@@ -68,22 +70,23 @@ copy just the output
 'a' finished.
 ```
 
-As with Listing 17-5 where we used `trpl::select` to race futures fetching two
-URLs, `select` still finishes as soon as `a` is done. There’s no interleaving
-between the calls to `slow` in the two futures, though. The `a` future does all
-of its work until the `trpl::sleep` call is awaited, then the `b` future does
-all of its work until its own `trpl::sleep` call is awaited, and finally the
-`a` future completes. To allow both futures to make progress between their slow
-tasks, we need await points so we can hand control back to the runtime. That
-means we need something we can await!
+Giống như ở Listing 17-5 khi ta dùng `trpl::select` để đua các future tải hai
+URL, `select` vẫn kết thúc ngay khi `a` xong. Tuy nhiên, không hề có sự xen kẽ
+nào giữa các lời gọi `slow` trong hai future. Future `a` làm toàn bộ công việc
+của nó cho tới khi lời gọi `trpl::sleep` được await, rồi future `b` làm toàn bộ
+công việc của nó cho tới khi lời gọi `trpl::sleep` của riêng nó được await, và
+cuối cùng future `a` hoàn tất. Để cho phép cả hai future đều tạo được tiến
+triển xen kẽ giữa các tác vụ chậm của chúng, ta cần các điểm await để có thể
+trao quyền điều khiển lại cho runtime. Điều đó có nghĩa là ta cần thứ gì đó có
+thể await được!
 
-We can already see this kind of handoff happening in Listing 17-15: if we
-removed the `trpl::sleep` at the end of the `a` future, it would complete
-without the `b` future running _at all_. Let’s try using the `trpl::sleep`
-function as a starting point for letting operations switch off making progress,
-as shown in Listing 17-16.
+Chúng ta đã có thể thấy kiểu chuyển giao quyền điều khiển này xảy ra trong
+Listing 17-15: nếu ta xoá lời gọi `trpl::sleep` ở cuối future `a`, nó sẽ hoàn
+tất mà future `b` thậm chí không được chạy _chút nào_. Hãy thử dùng hàm
+`trpl::sleep` làm điểm khởi đầu để các thao tác đổi lượt cho nhau cùng tiến
+triển, như minh hoạ trong Listing 17-16.
 
-<Listing number="17-16" caption="Using `trpl::sleep` to let operations switch off making progress" file-name="src/main.rs">
+<Listing number="17-16" caption="Dùng `trpl::sleep` để các thao tác luân phiên tiến triển" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-16/src/main.rs:here}}
@@ -91,8 +94,8 @@ as shown in Listing 17-16.
 
 </Listing>
 
-We’ve added `trpl::sleep` calls with await points between each call to `slow`.
-Now the two futures’ work is interleaved:
+Chúng ta đã thêm các lời gọi `trpl::sleep` kèm điểm await giữa mỗi lần gọi
+`slow`. Giờ đây, công việc của hai future đã được thực thi xen kẽ:
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-16
@@ -112,18 +115,18 @@ copy just the output
 'a' finished.
 ```
 
-The `a` future still runs for a bit before handing off control to `b`, because
-it calls `slow` before ever calling `trpl::sleep`, but after that the futures
-swap back and forth each time one of them hits an await point. In this case, we
-have done that after every call to `slow`, but we could break up the work in
-whatever way makes the most sense to us.
+Future `a` vẫn chạy một đoạn trước khi nhường quyền điều khiển cho `b`, vì nó
+gọi `slow` trước khi từng gọi `trpl::sleep`, nhưng sau đó hai future đổi lượt
+qua lại mỗi khi một trong hai chạm tới điểm await. Trong trường hợp này, ta đã
+làm điều đó sau mỗi lời gọi `slow`, nhưng ta hoàn toàn có thể chia nhỏ công việc
+theo bất kỳ cách nào hợp lý nhất với mình.
 
-We don’t really want to _sleep_ here, though: we want to make progress as fast
-as we can. We just need to hand back control to the runtime. We can do that
-directly, using the `trpl::yield_now` function. In Listing 17-17, we replace
-all those `trpl::sleep` calls with `trpl::yield_now`.
+Tuy nhiên, ở đây chúng ta không thực sự muốn _ngủ_ (*sleep*): chúng ta muốn
+tiến triển nhanh nhất có thể. Ta chỉ cần trả quyền điều khiển về cho runtime.
+Ta có thể làm điều đó trực tiếp bằng hàm `trpl::yield_now`. Trong Listing
+17-17, ta thay toàn bộ các lời gọi `trpl::sleep` đó bằng `trpl::yield_now`.
 
-<Listing number="17-17" caption="Using `yield_now` to let operations switch off making progress" file-name="src/main.rs">
+<Listing number="17-17" caption="Dùng `yield_now` để các thao tác luân phiên tiến triển" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-17/src/main.rs:yields}}
@@ -131,42 +134,44 @@ all those `trpl::sleep` calls with `trpl::yield_now`.
 
 </Listing>
 
-This code is both clearer about the actual intent and can be significantly
-faster than using `sleep`, because timers such as the one used by `sleep` often
-have limits on how granular they can be. The version of `sleep` we are using,
-for example, will always sleep for at least a millisecond, even if we pass it a
-`Duration` of one nanosecond. Again, modern computers are _fast_: they can do a
-lot in one millisecond!
+Đoạn code này vừa thể hiện rõ ràng hơn ý định thực sự vừa có thể nhanh hơn đáng
+kể so với việc dùng `sleep`, bởi các bộ định thời (*timer*) như loại mà `sleep`
+dùng thường có giới hạn về độ chi tiết của khoảng thời gian. Chẳng hạn, phiên
+bản `sleep` mà ta đang dùng sẽ luôn ngủ ít nhất một mili-giây, ngay cả khi ta
+truyền vào một `Duration` bằng một nano-giây. Một lần nữa, máy tính hiện đại
+rất _nhanh_: chúng có thể làm được vô số việc trong một mili-giây!
 
-This means that async can be useful even for compute-bound tasks, depending on
-what else your program is doing, because it provides a useful tool for
-structuring the relationships between different parts of the program (but at a
-cost of the overhead of the async state machine). This is a form of
-_cooperative multitasking_, where each future has the power to determine when
-it hands over control via await points. Each future therefore also has the
-responsibility to avoid blocking for too long. In some Rust-based embedded
-operating systems, this is the _only_ kind of multitasking!
+Điều này có nghĩa là async vẫn có thể hữu ích ngay cả với các tác vụ
+compute-bound, tuỳ thuộc vào những việc khác mà chương trình của bạn đang làm,
+vì nó cung cấp một công cụ hữu ích để cấu trúc mối quan hệ giữa các phần khác
+nhau của chương trình (nhưng phải trả chi phí cho phần overhead của máy trạng
+thái async). Đây là một dạng _đa nhiệm hợp tác_ (_cooperative multitasking_),
+nơi mỗi future có quyền quyết định khi nào nó nhường quyền điều khiển thông qua
+các điểm await. Do đó mỗi future cũng có trách nhiệm tránh chặn quá lâu. Trong
+một số hệ điều hành nhúng viết bằng Rust, đây là dạng đa nhiệm _duy nhất_!
 
-In real-world code, you won’t usually be alternating function calls with await
-points on every single line, of course. While yielding control in this way is
-relatively inexpensive, it’s not free. In many cases, trying to break up a
-compute-bound task might make it significantly slower, so sometimes it’s better
-for _overall_ performance to let an operation block briefly. Always
-measure to see what your code’s actual performance bottlenecks are. The
-underlying dynamic is important to keep in mind, though, if you _are_ seeing a
-lot of work happening in serial that you expected to happen concurrently!
+Tất nhiên, trong code thực tế, bạn thường sẽ không xen kẽ lời gọi hàm với điểm
+await trên từng dòng một. Dù việc nhường quyền điều khiển theo cách này tương
+đối nhẹ, nó không phải là miễn phí. Trong nhiều trường hợp, cố chia nhỏ một tác
+vụ compute-bound có thể khiến nó chậm đi đáng kể, nên đôi khi để một thao tác
+chặn trong chốc lát lại tốt hơn cho hiệu năng _tổng thể_. Hãy luôn đo đạc để
+xem nút thắt cổ chai hiệu năng thực sự của code nằm ở đâu. Tuy vậy, cơ chế nền
+tảng này rất đáng để ghi nhớ nếu bạn _thấy_ nhiều công việc đang chạy tuần tự
+trong khi bạn kỳ vọng chúng chạy đồng thời!
 
-### Building Our Own Async Abstractions
+<a id="building-our-own-async-abstractions"></a>
 
-We can also compose futures together to create new patterns. For example, we can
-build a `timeout` function with async building blocks we already have. When
-we’re done, the result will be another building block we could use to create
-still more async abstractions.
+### Tự xây dựng các lớp trừu tượng Async
 
-Listing 17-18 shows how we would expect this `timeout` to work with a slow
-future.
+Chúng ta cũng có thể kết hợp các future lại với nhau để tạo ra các mẫu thiết kế
+mới. Chẳng hạn, ta có thể xây dựng một hàm `timeout` từ những khối dựng async
+mà ta đã có sẵn. Khi hoàn thành, kết quả thu được lại là một khối dựng khác mà
+ta có thể dùng để tạo ra thêm nhiều lớp trừu tượng async nữa.
 
-<Listing number="17-18" caption="Using our imagined `timeout` to run a slow operation with a time limit" file-name="src/main.rs">
+Listing 17-18 minh hoạ cách chúng ta kỳ vọng hàm `timeout` này hoạt động với
+một future chạy chậm.
+
+<Listing number="17-18" caption="Dùng hàm `timeout` giả định của chúng ta để chạy một tác vụ chậm có giới hạn thời gian" file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-18/src/main.rs:here}}
@@ -174,23 +179,22 @@ future.
 
 </Listing>
 
-Let’s implement this! To begin, let’s think about the API for `timeout`:
+Hãy triển khai nó! Trước tiên, hãy nghĩ về API của `timeout`:
 
-- It needs to be an async function itself so we can await it.
-- Its first parameter should be a future to run. We can make it generic to allow
-  it to work with any future.
-- Its second parameter will be the maximum time to wait. If we use a `Duration`,
-  that will make it easy to pass along to `trpl::sleep`.
-- It should return a `Result`. If the future completes successfully, the
-  `Result` will be `Ok` with the value produced by the future. If the timeout
-  elapses first, the `Result` will be `Err` with the duration that the timeout
-  waited for.
+- Bản thân nó cần là một hàm async để ta có thể await nó.
+- Tham số thứ nhất của nó là future cần chạy. Ta có thể làm cho nó generic để
+  nó hoạt động được với bất kỳ future nào.
+- Tham số thứ hai sẽ là thời gian chờ tối đa. Nếu dùng `Duration`, ta sẽ dễ
+  dàng truyền tiếp nó cho `trpl::sleep`.
+- Nó nên trả về một `Result`. Nếu future hoàn tất thành công, `Result` sẽ là
+  `Ok` chứa giá trị do future tạo ra. Nếu hết thời gian chờ trước, `Result` sẽ
+  là `Err` chứa khoảng thời gian mà timeout đã chờ.
 
-Listing 17-19 shows this declaration.
+Listing 17-19 cho thấy phần khai báo này.
 
 <!-- This is not tested because it intentionally does not compile. -->
 
-<Listing number="17-19" caption="Defining the signature of `timeout`" file-name="src/main.rs">
+<Listing number="17-19" caption="Định nghĩa chữ ký hàm của `timeout`" file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-19/src/main.rs:declaration}}
@@ -198,15 +202,16 @@ Listing 17-19 shows this declaration.
 
 </Listing>
 
-That satisfies our goals for the types. Now let’s think about the _behavior_ we
-need: we want to race the future passed in against the duration. We can use
-`trpl::sleep` to make a timer future from the duration, and use `trpl::select`
-to run that timer with the future the caller passes in.
+Chữ ký đó đáp ứng các mục tiêu của chúng ta về mặt kiểu dữ liệu. Bây giờ hãy
+nghĩ về _hành vi_ ta cần: ta muốn cho future được truyền vào chạy đua với
+khoảng thời gian chờ. Ta có thể dùng `trpl::sleep` để tạo một future hẹn giờ
+từ `Duration`, và dùng `trpl::select` để chạy bộ hẹn giờ đó cùng với future mà
+bên gọi truyền vào.
 
-In Listing 17-20, we implement `timeout` by matching on the result of awaiting
-`trpl::select`.
+Trong Listing 17-20, chúng ta triển khai `timeout` bằng cách `match` trên kết
+quả của việc await `trpl::select`.
 
-<Listing number="17-20" caption="Defining `timeout` with `select` and `sleep`" file-name="src/main.rs">
+<Listing number="17-20" caption="Định nghĩa `timeout` bằng `select` và `sleep`" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-20/src/main.rs:implementation}}
@@ -214,36 +219,37 @@ In Listing 17-20, we implement `timeout` by matching on the result of awaiting
 
 </Listing>
 
-The implementation of `trpl::select` is not fair: it always polls arguments in
-the order in which they are passed (other `select` implementations will
-randomly choose which argument to poll first). Thus, we pass `future_to_try` to
-`select` first so it gets a chance to complete even if `max_time` is a very
-short duration. If `future_to_try` finishes first, `select` will return `Left`
-with the output from `future_to_try`. If `timer` finishes first, `select` will
-return `Right` with the timer’s output of `()`.
+Cách triển khai của `trpl::select` không công bằng: nó luôn poll các đối số
+theo đúng thứ tự mà chúng được truyền vào (một số bản triển khai `select` khác
+sẽ chọn ngẫu nhiên đối số nào được poll trước). Do đó, ta truyền
+`future_to_try` vào `select` trước để nó có cơ hội hoàn tất ngay cả khi
+`max_time` là một khoảng thời gian rất ngắn. Nếu `future_to_try` hoàn tất trước,
+`select` sẽ trả về `Left` chứa đầu ra từ `future_to_try`. Nếu `timer` hoàn tất
+trước, `select` sẽ trả về `Right` chứa đầu ra `()` của bộ hẹn giờ.
 
-If the `future_to_try` succeeds and we get a `Left(output)`, we return
-`Ok(output)`. If the sleep timer elapses instead and we get a `Right(())`, we
-ignore the `()` with `_` and return `Err(max_time)` instead.
+Nếu `future_to_try` thành công và ta nhận được `Left(output)`, ta trả về
+`Ok(output)`. Ngược lại, nếu bộ hẹn giờ ngủ hết giờ trước và ta nhận được
+`Right(())`, ta bỏ qua `()` bằng `_` và trả về `Err(max_time)`.
 
-With that, we have a working `timeout` built out of two other async helpers. If
-we run our code, it will print the failure mode after the timeout:
+Với từng đó thôi, ta đã có một hàm `timeout` chạy được, được xây dựng từ hai
+hàm trợ giúp async khác. Nếu chạy đoạn code, nó sẽ in ra nhánh lỗi sau khi hết
+thời gian chờ:
 
 ```text
 Failed after 2 seconds
 ```
 
-Because futures compose with other futures, you can build really powerful tools
-using smaller async building blocks. For example, you can use this same
-approach to combine timeouts with retries, and in turn use those with
-operations such as network calls (such as those in Listing 17-5).
+Vì future kết hợp được với các future khác, bạn có thể tạo ra những công cụ cực
+kỳ mạnh mẽ từ các khối dựng async nhỏ hơn. Chẳng hạn, bạn có thể dùng chính
+cách tiếp cận này để kết hợp timeout với cơ chế thử lại (*retry*), rồi dùng
+chúng với những tác vụ như lời gọi mạng (như trong Listing 17-5).
 
-In practice, you’ll usually work directly with `async` and `await`, and
-secondarily with functions such as `select` and macros such as the `join!`
-macro to control how the outermost futures are executed.
+Trong thực tế, bạn thường sẽ làm việc trực tiếp với `async` và `await`, và thứ
+yếu là với các hàm như `select` cùng các macro như macro `join!` để kiểm soát
+cách các future ngoài cùng được thực thi.
 
-We’ve now seen a number of ways to work with multiple futures at the same time.
-Up next, we’ll look at how we can work with multiple futures in a sequence over
-time with _streams_.
+Đến đây, chúng ta đã thấy nhiều cách làm việc với nhiều future cùng lúc. Tiếp
+theo, hãy xem cách ta có thể làm việc với nhiều future nối tiếp nhau theo thời
+gian bằng _stream_.
 
 [async-program]: ch17-01-futures-and-syntax.html#our-first-async-program

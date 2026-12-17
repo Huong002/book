@@ -1,12 +1,10 @@
-## Concise Control Flow with `if let` and `let...else`
+<a id="concise-control-flow-with-if-let-and-letelse"></a>
 
-The `if let` syntax lets you combine `if` and `let` into a less verbose way to
-handle values that match one pattern while ignoring the rest. Consider the
-program in Listing 6-6 that matches on an `Option<u8>` value in the
-`config_max` variable but only wants to execute code if the value is the `Some`
-variant.
+## Luồng điều khiển gọn gàng với `if let` và `let...else`
 
-<Listing number="6-6" caption="A `match` that only cares about executing code when the value is `Some`">
+Cú pháp `if let` cho phép bạn kết hợp `if` và `let` thành một cách viết gọn gàng hơn để xử lý các giá trị khớp với một pattern trong khi bỏ qua phần còn lại. Hãy xem chương trình trong Listing 6-6 sử dụng `match` trên giá trị `Option<u8>` trong biến `config_max` nhưng chỉ muốn thực thi code khi giá trị thuộc variant `Some`.
+
+<Listing number="6-6" caption="Một biểu thức `match` chỉ quan tâm đến việc thực thi code khi giá trị là `Some`">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-06/src/main.rs:here}}
@@ -14,70 +12,45 @@ variant.
 
 </Listing>
 
-If the value is `Some`, we print out the value in the `Some` variant by binding
-the value to the variable `max` in the pattern. We don’t want to do anything
-with the `None` value. To satisfy the `match` expression, we have to add `_ =>
-()` after processing just one variant, which is annoying boilerplate code to
-add.
+Nếu giá trị là `Some`, ta in ra giá trị nằm trong variant `Some` bằng cách gắn kết giá trị đó vào biến `max` trong pattern. Ta không muốn làm gì với giá trị `None`. Để thoả mãn biểu thức `match`, ta phải thêm `_ => ()` sau khi chỉ xử lý đúng một variant—đây là đoạn code rập khuôn khá phiền phức phải viết thêm.
 
-Instead, we could write this in a shorter way using `if let`. The following
-code behaves the same as the `match` in Listing 6-6:
+Thay vào đó, chúng ta có thể viết ngắn gọn hơn bằng `if let`. Đoạn code sau hoạt động giống hệt biểu thức `match` trong Listing 6-6:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-12-if-let/src/main.rs:here}}
 ```
 
-The syntax `if let` takes a pattern and an expression separated by an equal
-sign. It works the same way as a `match`, where the expression is given to the
-`match` and the pattern is its first arm. In this case, the pattern is
-`Some(max)`, and the `max` binds to the value inside the `Some`. We can then
-use `max` in the body of the `if let` block in the same way we used `max` in
-the corresponding `match` arm. The code in the `if let` block only runs if the
-value matches the pattern.
+Cú pháp `if let` nhận vào một pattern và một biểu thức, ngăn cách nhau bởi dấu bằng. Nó hoạt động giống như `match`, trong đó biểu thức được đưa cho `match` còn pattern chính là nhánh đầu tiên của `match`. Trong trường hợp này, pattern là `Some(max)`, và `max` gắn kết với giá trị bên trong `Some`. Sau đó chúng ta có thể dùng `max` trong phần thân khối `if let` hệt như cách ta đã dùng `max` trong nhánh `match` tương ứng. Code trong khối `if let` chỉ chạy nếu giá trị khớp với pattern.
 
-Using `if let` means less typing, less indentation, and less boilerplate code.
-However, you lose the exhaustive checking `match` enforces that ensures that
-you aren’t forgetting to handle any cases. Choosing between `match` and `if
-let` depends on what you’re doing in your particular situation and whether
-gaining conciseness is an appropriate trade-off for losing exhaustive checking.
+Dùng `if let` đồng nghĩa với việc gõ ít hơn, thụt lề ít hơn và bớt code rập khuôn hơn. Tuy nhiên, bạn sẽ mất đi cơ chế kiểm tra vét cạn mà `match` bắt buộc để đảm bảo bạn không quên xử lý bất kỳ trường hợp nào. Việc chọn giữa `match` và `if let` tuỳ thuộc vào bài toán cụ thể của bạn và việc đánh đổi sự ngắn gọn lấy việc bỏ qua kiểm tra vét cạn có phù hợp hay không.
 
-In other words, you can think of `if let` as syntax sugar for a `match` that
-runs code when the value matches one pattern and then ignores all other values.
+Nói cách khác, bạn có thể coi `if let` là cú pháp rút gọn (*syntax sugar*) cho một `match` chỉ chạy code khi giá trị khớp với một pattern và bỏ qua mọi giá trị khác.
 
-We can include an `else` with an `if let`. The block of code that goes with the
-`else` is the same as the block of code that would go with the `_` case in the
-`match` expression that is equivalent to the `if let` and `else`. Recall the
-`Coin` enum definition in Listing 6-4, where the `Quarter` variant also held a
-`UsState` value. If we wanted to count all non-quarter coins we see while also
-announcing the state of the quarters, we could do that with a `match`
-expression, like this:
+Chúng ta có thể đi kèm một `else` với `if let`. Khối code đi với `else` cũng tương đương với khối code đi với trường hợp `_` trong biểu thức `match` tương ứng với `if let` và `else`. Hãy nhớ lại định nghĩa enum `Coin` trong Listing 6-4, nơi variant `Quarter` còn lưu thêm giá trị `UsState`. Nếu muốn đếm tất cả những đồng xu không phải quarter mà ta gặp, đồng thời đọc tên bang của các đồng quarter, chúng ta có thể làm điều đó bằng biểu thức `match` như sau:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-13-count-and-announce-match/src/main.rs:here}}
 ```
 
-Or we could use an `if let` and `else` expression, like this:
+Hoặc chúng ta có thể dùng biểu thức `if let` và `else`, như sau:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-14-count-and-announce-if-let-else/src/main.rs:here}}
 ```
 
-## Staying on the “Happy Path” with `let...else`
+<a id="staying-on-the-happy-path-with-letelse"></a>
 
-The common pattern is to perform some computation when a value is present and
-return a default value otherwise. Continuing with our example of coins with a
-`UsState` value, if we wanted to say something funny depending on how old the
-state on the quarter was, we might introduce a method on `UsState` to check the
-age of a state, like so:
+## Bám sát “Happy Path” với `let...else`
+
+Một mô thức quen thuộc là thực hiện một phép tính khi có giá trị, còn ngược lại thì trả về một giá trị mặc định. Tiếp tục ví dụ về những đồng xu có giá trị `UsState`, nếu muốn nói một câu vui tuỳ theo bang in trên đồng quarter lâu đời đến mức nào, ta có thể thêm một method trên `UsState` để kiểm tra tuổi của bang đó, như sau:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-07/src/main.rs:state}}
 ```
 
-Then, we might use `if let` to match on the type of coin, introducing a `state`
-variable within the body of the condition, as in Listing 6-7.
+Sau đó, ta có thể dùng `if let` để khớp theo loại xu, tạo biến `state` bên trong phần thân của điều kiện, như trong Listing 6-7.
 
-<Listing number="6-7" caption="Checking whether a state existed in 1900 by using conditionals nested inside an `if let`">
+<Listing number="6-7" caption="Kiểm tra xem một bang có tồn tại vào năm 1900 hay không bằng câu lệnh điều kiện lồng trong `if let`">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-07/src/main.rs:describe}}
@@ -85,14 +58,9 @@ variable within the body of the condition, as in Listing 6-7.
 
 </Listing>
 
-That gets the job done, but it has pushed the work into the body of the `if
-let` statement, and if the work to be done is more complicated, it might be
-hard to follow exactly how the top-level branches relate. We could also take
-advantage of the fact that expressions produce a value either to produce the
-`state` from the `if let` or to return early, as in Listing 6-8. (You could do
-something similar with a `match`, too.)
+Cách này giải quyết được bài toán, nhưng nó lại đẩy phần xử lý vào sâu bên trong thân câu lệnh `if let`, và nếu phần xử lý phức tạp hơn, sẽ khó theo dõi chính xác mối liên hệ giữa các nhánh ở cấp ngoài cùng. Chúng ta cũng có thể tận dụng việc các biểu thức đều trả về giá trị để lấy `state` từ `if let` hoặc trả về sớm (*return early*), như trong Listing 6-8. (Bạn cũng có thể làm tương tự với `match`.)
 
-<Listing number="6-8" caption="Using `if let` to produce a value or return early">
+<Listing number="6-8" caption="Sử dụng `if let` để tạo ra giá trị hoặc trả về sớm">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-08/src/main.rs:describe}}
@@ -100,20 +68,13 @@ something similar with a `match`, too.)
 
 </Listing>
 
-This is a bit annoying to follow in its own way, though! One branch of the `if
-let` produces a value, and the other one returns from the function entirely.
+Tuy nhiên, cách viết này lại hơi khó theo dõi theo một kiểu khác! Một nhánh của `if let` tạo ra một giá trị, còn nhánh kia lại return khỏi hẳn hàm.
 
-To make this common pattern nicer to express, Rust has `let...else`. The
-`let...else` syntax takes a pattern on the left side and an expression on the
-right, very similar to `if let`, but it does not have an `if` branch, only an
-`else` branch. If the pattern matches, it will bind the value from the pattern
-in the outer scope. If the pattern does _not_ match, the program will flow into
-the `else` arm, which must return from the function.
+Để diễn đạt mô thức phổ biến này gọn đẹp hơn, Rust có cú pháp `let...else`. Cú pháp `let...else` nhận một pattern ở vế trái và một biểu thức ở vế phải, rất giống `if let`, nhưng không có nhánh `if` mà chỉ có nhánh `else`. Nếu pattern khớp, nó sẽ gắn kết giá trị từ pattern đó vào scope bên ngoài. Nếu pattern _không_ khớp, chương trình sẽ đi vào nhánh `else`, và nhánh này bắt buộc phải return khỏi hàm.
 
-In Listing 6-9, you can see how Listing 6-8 looks when using `let...else` in
-place of `if let`.
+Trong Listing 6-9, bạn có thể thấy Listing 6-8 trông như thế nào khi dùng `let...else` thay cho `if let`.
 
-<Listing number="6-9" caption="Using `let...else` to clarify the flow through the function">
+<Listing number="6-9" caption="Sử dụng `let...else` để làm rõ luồng chạy xuyên suốt hàm">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-09/src/main.rs:describe}}
@@ -121,27 +82,16 @@ place of `if let`.
 
 </Listing>
 
-Notice that it stays on the “happy path” in the main body of the function this
-way, without having significantly different control flow for two branches the
-way the `if let` did.
+Hãy để ý rằng theo cách này, phần thân chính của hàm vẫn đi thẳng trên “happy path” (*luồng xử lý thuận lợi*), mà không có luồng điều khiển rẽ sang hai hướng quá khác biệt như cách `if let` đã làm.
 
-If you have a situation in which your program has logic that is too verbose to
-express using a `match`, remember that `if let` and `let...else` are in your
-Rust toolbox as well.
+Nếu gặp tình huống mà logic chương trình của bạn quá dài dòng khi diễn đạt bằng `match`, hãy nhớ rằng `if let` và `let...else` cũng luôn nằm sẵn trong bộ công cụ Rust của bạn.
 
-## Summary
+<a id="summary"></a>
 
-We’ve now covered how to use enums to create custom types that can be one of a
-set of enumerated values. We’ve shown how the standard library’s `Option<T>`
-type helps you use the type system to prevent errors. When enum values have
-data inside them, you can use `match` or `if let` to extract and use those
-values, depending on how many cases you need to handle.
+## Tổng kết
 
-Your Rust programs can now express concepts in your domain using structs and
-enums. Creating custom types to use in your API ensures type safety: The
-compiler will make certain your functions only get values of the type each
-function expects.
+Chúng ta vừa tìm hiểu cách dùng enum để tạo các kiểu tuỳ chỉnh có thể mang một trong tập hợp các giá trị được kể ra. Chúng ta cũng đã thấy kiểu `Option<T>` của thư viện chuẩn giúp bạn tận dụng hệ thống kiểu để ngăn ngừa lỗi như thế nào. Khi các giá trị enum chứa dữ liệu bên trong, bạn có thể dùng `match` hoặc `if let` để trích xuất và sử dụng dữ liệu đó, tuỳ theo số lượng trường hợp bạn cần xử lý.
 
-In order to provide a well-organized API to your users that is straightforward
-to use and only exposes exactly what your users will need, let’s now turn to
-Rust’s modules.
+Các chương trình Rust của bạn giờ đã có thể biểu diễn các khái niệm trong bài toán của mình bằng struct và enum. Việc tạo các kiểu tuỳ chỉnh để dùng trong API giúp đảm bảo an toàn kiểu (*type safety*): compiler sẽ chắc chắn rằng các hàm của bạn chỉ nhận đúng giá trị thuộc kiểu mà mỗi hàm mong đợi.
+
+Để cung cấp cho người dùng một API được tổ chức gọn gàng, dễ sử dụng và chỉ lộ ra đúng những gì họ cần, bây giờ hãy cùng chuyển sang tìm hiểu về module trong Rust.

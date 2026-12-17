@@ -1,16 +1,18 @@
-## References and Borrowing
+<a id="references-and-borrowing"></a>
 
-The issue with the tuple code in Listing 4-5 is that we have to return the
-`String` to the calling function so that we can still use the `String` after
-the call to `calculate_length`, because the `String` was moved into
-`calculate_length`. Instead, we can provide a reference to the `String` value.
-A reference is like a pointer in that it’s an address we can follow to access
-the data stored at that address; that data is owned by some other variable.
-Unlike a pointer, a reference is guaranteed to point to a valid value of a
-particular type for the life of that reference.
+## Reference và Borrowing
 
-Here is how you would define and use a `calculate_length` function that has a
-reference to an object as a parameter instead of taking ownership of the value:
+Vấn đề với đoạn code dùng tuple ở Listing 4-5 là chúng ta phải trả `String` về
+cho hàm gọi để vẫn tiếp tục dùng được `String` sau lời gọi `calculate_length`,
+bởi vì `String` đã bị move vào trong `calculate_length`. Thay vào đó, ta có thể
+cung cấp một *reference* (*tham chiếu*) tới giá trị `String`. Một reference
+giống như một pointer ở chỗ nó là một địa chỉ mà ta có thể đi theo để truy cập
+dữ liệu lưu tại địa chỉ đó; dữ liệu đó thuộc sở hữu của một biến khác. Khác
+với pointer, một reference được đảm bảo luôn trỏ tới một giá trị hợp lệ của một
+kiểu cụ thể trong suốt khoảng thời gian tồn tại của reference đó.
+
+Dưới đây là cách bạn định nghĩa và sử dụng hàm `calculate_length` nhận tham số
+là một reference tới đối tượng thay vì lấy ownership của giá trị:
 
 <Listing file-name="src/main.rs">
 
@@ -20,56 +22,56 @@ reference to an object as a parameter instead of taking ownership of the value:
 
 </Listing>
 
-First, notice that all the tuple code in the variable declaration and the
-function return value is gone. Second, note that we pass `&s1` into
-`calculate_length` and, in its definition, we take `&String` rather than
-`String`. These ampersands represent references, and they allow you to refer to
-some value without taking ownership of it. Figure 4-6 depicts this concept.
+Trước hết, hãy chú ý rằng toàn bộ phần code tuple ở chỗ khai báo biến và giá
+trị trả về của hàm đã biến mất. Thứ hai, hãy để ý chúng ta truyền `&s1` vào
+`calculate_length`, và trong phần định nghĩa hàm, ta nhận `&String` thay vì
+`String`. Những dấu và `&` này đại diện cho reference, cho phép bạn tham chiếu
+tới một giá trị nào đó mà không lấy ownership của nó. Hình 4-6 minh hoạ khái
+niệm này.
 
-<img alt="Three tables: the table for s contains only a pointer to the table
-for s1. The table for s1 contains the stack data for s1 and points to the
-string data on the heap." src="img/trpl04-06.svg" class="center" />
+<img alt="Ba bảng: bảng của s chỉ chứa một pointer trỏ tới bảng của s1. Bảng
+của s1 chứa dữ liệu trên stack của s1 và trỏ tới dữ liệu chuỗi trên heap."
+src="img/trpl04-06.svg" class="center" />
 
-<span class="caption">Figure 4-6: A diagram of `&String` `s` pointing at
-`String` `s1`</span>
+<span class="caption">Hình 4-6: Sơ đồ của `&String` `s` trỏ tới `String`
+`s1`</span>
 
-> Note: The opposite of referencing by using `&` is _dereferencing_, which is
-> accomplished with the dereference operator, `*`. We’ll see some uses of the
-> dereference operator in Chapter 8 and discuss details of dereferencing in
-> Chapter 15.
+> Note: Ngược lại với việc tạo reference bằng `&` là _dereferencing_ (*giải
+> tham chiếu*), được thực hiện bằng toán tử dereference `*`. Chúng ta sẽ thấy
+> một số cách dùng toán tử dereference trong Chương 8 và bàn chi tiết về
+> dereferencing ở Chương 15.
 
-Let’s take a closer look at the function call here:
+Hãy xem kỹ hơn lời gọi hàm tại đây:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-07-reference/src/main.rs:here}}
 ```
 
-The `&s1` syntax lets us create a reference that _refers_ to the value of `s1`
-but does not own it. Because the reference does not own it, the value it points
-to will not be dropped when the reference stops being used.
+Cú pháp `&s1` cho phép ta tạo một reference _trỏ tới_ giá trị của `s1` nhưng
+không sở hữu nó. Vì reference không sở hữu giá trị, nên giá trị mà nó trỏ tới
+sẽ không bị giải phóng (`drop`) khi reference ngừng được sử dụng.
 
-Likewise, the signature of the function uses `&` to indicate that the type of
-the parameter `s` is a reference. Let’s add some explanatory annotations:
+Tương tự, chữ ký hàm (*signature*) sử dụng `&` để chỉ rõ kiểu của tham số `s`
+là một reference. Hãy thêm vài dòng chú thích giải thích vào code:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-08-reference-with-annotations/src/main.rs:here}}
 ```
 
-The scope in which the variable `s` is valid is the same as any function
-parameter’s scope, but the value pointed to by the reference is not dropped
-when `s` stops being used, because `s` doesn’t have ownership. When functions
-have references as parameters instead of the actual values, we won’t need to
-return the values in order to give back ownership, because we never had
-ownership.
+Scope mà biến `s` có hiệu lực cũng giống như scope của bất kỳ tham số hàm nào,
+nhưng giá trị được reference trỏ tới không bị giải phóng khi `s` ngừng được sử
+dụng, vì `s` không có ownership. Khi các hàm nhận tham số là reference thay vì
+giá trị thực tế, chúng ta sẽ không cần phải trả về các giá trị đó để hoàn trả
+ownership nữa, bởi ngay từ đầu ta chưa từng nắm ownership.
 
-We call the action of creating a reference _borrowing_. As in real life, if a
-person owns something, you can borrow it from them. When you’re done, you have
-to give it back. You don’t own it.
+Chúng ta gọi hành động tạo một reference là _borrowing_ (*mượn tham chiếu*).
+Giống như ngoài đời thực, nếu một người sở hữu món đồ gì đó, bạn có thể mượn
+từ họ. Khi dùng xong, bạn phải trả lại. Bạn không sở hữu món đồ đó.
 
-So, what happens if we try to modify something we’re borrowing? Try the code in
-Listing 4-6. Spoiler alert: It doesn’t work!
+Vậy chuyện gì xảy ra nếu ta thử chỉnh sửa thứ mà mình đang mượn? Hãy thử đoạn
+code ở Listing 4-6. Bật mí trước: nó không chạy được đâu!
 
-<Listing number="4-6" file-name="src/main.rs" caption="Attempting to modify a borrowed value">
+<Listing number="4-6" file-name="src/main.rs" caption="Thử chỉnh sửa một giá trị đang được mượn">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-06/src/main.rs}}
@@ -77,19 +79,21 @@ Listing 4-6. Spoiler alert: It doesn’t work!
 
 </Listing>
 
-Here’s the error:
+Đây là lỗi nhận được:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/listing-04-06/output.txt}}
 ```
 
-Just as variables are immutable by default, so are references. We’re not
-allowed to modify something we have a reference to.
+Cũng giống như các biến mặc định là immutable, các reference cũng mặc định là
+immutable. Ta không được phép chỉnh sửa thứ mà ta chỉ đang nắm reference tới nó.
 
-### Mutable References
+<a id="mutable-references"></a>
 
-We can fix the code from Listing 4-6 to allow us to modify a borrowed value
-with just a few small tweaks that use, instead, a _mutable reference_:
+### Mutable Reference
+
+Chúng ta có thể sửa đoạn code từ Listing 4-6 để cho phép chỉnh sửa giá trị đang
+mượn chỉ với vài chỉnh sửa nhỏ nhằm dùng một _mutable reference_:
 
 <Listing file-name="src/main.rs">
 
@@ -99,14 +103,14 @@ with just a few small tweaks that use, instead, a _mutable reference_:
 
 </Listing>
 
-First, we change `s` to be `mut`. Then, we create a mutable reference with
-`&mut s` where we call the `change` function and update the function signature
-to accept a mutable reference with `some_string: &mut String`. This makes it
-very clear that the `change` function will mutate the value it borrows.
+Đầu tiên, ta đổi `s` thành `mut`. Sau đó, ta tạo một mutable reference bằng
+`&mut s` tại nơi gọi hàm `change` và cập nhật chữ ký hàm để nhận một mutable
+reference với `some_string: &mut String`. Cách viết này thể hiện rất rõ ràng
+rằng hàm `change` sẽ thay đổi giá trị mà nó mượn.
 
-Mutable references have one big restriction: If you have a mutable reference to
-a value, you can have no other references to that value. This code that
-attempts to create two mutable references to `s` will fail:
+Mutable reference có một giới hạn rất lớn: nếu bạn đang có một mutable
+reference tới một giá trị, bạn không thể có thêm bất kỳ reference nào khác tới
+giá trị đó. Đoạn code sau cố tạo hai mutable reference tới `s` và sẽ thất bại:
 
 <Listing file-name="src/main.rs">
 
@@ -116,93 +120,96 @@ attempts to create two mutable references to `s` will fail:
 
 </Listing>
 
-Here’s the error:
+Đây là thông báo lỗi:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-10-multiple-mut-not-allowed/output.txt}}
 ```
 
-This error says that this code is invalid because we cannot borrow `s` as
-mutable more than once at a time. The first mutable borrow is in `r1` and must
-last until it’s used in the `println!`, but between the creation of that
-mutable reference and its usage, we tried to create another mutable reference
-in `r2` that borrows the same data as `r1`.
+Lỗi này cho biết đoạn code không hợp lệ vì ta không thể mượn `s` ở dạng
+mutable nhiều hơn một lần tại cùng một thời điểm. Lần mượn mutable đầu tiên nằm
+trong `r1` và phải kéo dài cho tới khi được dùng ở `println!`, nhưng giữa thời
+điểm tạo mutable reference đó và thời điểm sử dụng nó, ta lại cố tạo thêm một
+mutable reference khác trong `r2` để mượn cùng dữ liệu với `r1`.
 
-The restriction preventing multiple mutable references to the same data at the
-same time allows for mutation but in a very controlled fashion. It’s something
-that new Rustaceans struggle with because most languages let you mutate
-whenever you’d like. The benefit of having this restriction is that Rust can
-prevent data races at compile time. A _data race_ is similar to a race
-condition and happens when these three behaviors occur:
+Giới hạn ngăn không cho tồn tại nhiều mutable reference tới cùng một dữ liệu
+tại cùng một thời điểm giúp cho việc thay đổi giá trị diễn ra một cách có kiểm
+soát chặt chẽ. Đây là điều mà người mới học Rust thường thấy chật vật, vì phần
+lớn ngôn ngữ khác cho phép bạn thay đổi giá trị bất cứ lúc nào mình muốn. Lợi
+ích của giới hạn này là Rust có thể ngăn chặn *data race* ngay tại thời điểm
+biên dịch. Một _data race_ tương tự như race condition và xảy ra khi ba hành vi
+sau cùng xuất hiện:
 
-- Two or more pointers access the same data at the same time.
-- At least one of the pointers is being used to write to the data.
-- There’s no mechanism being used to synchronize access to the data.
+- Hai hoặc nhiều pointer cùng truy cập vào một dữ liệu tại cùng một thời điểm.
+- Ít nhất một trong các pointer đó đang được dùng để ghi dữ liệu.
+- Không có cơ chế nào được sử dụng để đồng bộ hoá việc truy cập dữ liệu.
 
-Data races cause undefined behavior and can be difficult to diagnose and fix
-when you’re trying to track them down at runtime; Rust prevents this problem by
-refusing to compile code with data races!
+Data race gây ra hành vi không xác định (*undefined behavior*) và rất khó chẩn
+đoán cũng như sửa chữa khi bạn phải lần tìm chúng tại runtime; Rust ngăn chặn
+vấn đề này bằng cách từ chối biên dịch những đoạn code có nguy cơ data race!
 
-As always, we can use curly brackets to create a new scope, allowing for
-multiple mutable references, just not _simultaneous_ ones:
+Như mọi khi, ta có thể dùng cặp dấu ngoặc nhọn để tạo một scope mới, cho phép
+tạo nhiều mutable reference, miễn là chúng không tồn tại _đồng thời_:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-11-muts-in-separate-scopes/src/main.rs:here}}
 ```
 
-Rust enforces a similar rule for combining mutable and immutable references.
-This code results in an error:
+Rust áp dụng một quy tắc tương tự khi kết hợp mutable reference và immutable
+reference. Đoạn code sau sẽ gây lỗi:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-12-immutable-and-mutable-not-allowed/src/main.rs:here}}
 ```
 
-Here’s the error:
+Đây là thông báo lỗi:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-12-immutable-and-mutable-not-allowed/output.txt}}
 ```
 
-Whew! We _also_ cannot have a mutable reference while we have an immutable one
-to the same value.
+Chà! Ta _cũng_ không thể có một mutable reference trong khi đang có một
+immutable reference tới cùng một giá trị.
 
-Users of an immutable reference don’t expect the value to suddenly change out
-from under them! However, multiple immutable references are allowed because no
-one who is just reading the data has the ability to affect anyone else’s
-reading of the data.
+Những chỗ đang dùng immutable reference không hề mong đợi giá trị bỗng nhiên bị
+thay đổi ngay dưới chân mình! Tuy nhiên, nhiều immutable reference cùng lúc thì
+hoàn toàn được phép vì không ai chỉ đọc dữ liệu lại có thể làm ảnh hưởng đến
+việc đọc dữ liệu của người khác.
 
-Note that a reference’s scope starts from where it is introduced and continues
-through the last time that reference is used. For instance, this code will
-compile because the last usage of the immutable references is in the `println!`,
-before the mutable reference is introduced:
+Lưu ý rằng scope của một reference bắt đầu từ nơi nó được khai báo và kéo dài
+cho đến lần cuối cùng reference đó được sử dụng. Chẳng hạn, đoạn code sau sẽ
+biên dịch thành công vì lần sử dụng cuối cùng của các immutable reference là ở
+`println!`, trước khi mutable reference được tạo ra:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-13-reference-scope-ends/src/main.rs:here}}
 ```
 
-The scopes of the immutable references `r1` and `r2` end after the `println!`
-where they are last used, which is before the mutable reference `r3` is
-created. These scopes don’t overlap, so this code is allowed: The compiler can
-tell that the reference is no longer being used at a point before the end of
-the scope.
+Scope của các immutable reference `r1` và `r2` kết thúc sau lệnh `println!` —
+nơi chúng được dùng lần cuối — tức là trước khi mutable reference `r3` được tạo.
+Các scope này không chồng lấn lên nhau nên đoạn code được phép biên dịch:
+compiler có thể nhận biết rằng reference không còn được dùng nữa tại một điểm
+trước khi khối scope kết thúc.
 
-Even though borrowing errors may be frustrating at times, remember that it’s
-the Rust compiler pointing out a potential bug early (at compile time rather
-than at runtime) and showing you exactly where the problem is. Then, you don’t
-have to track down why your data isn’t what you thought it was.
+Dù những lỗi về borrowing đôi khi có thể gây khó chịu, hãy nhớ rằng đó là
+compiler Rust đang chỉ ra cho bạn một bug tiềm ẩn từ sớm (tại thời điểm biên
+dịch thay vì lúc runtime) và chỉ rõ chính xác vấn đề nằm ở đâu. Nhờ thế, bạn
+không phải mất công truy tìm vì sao dữ liệu lại khác với những gì bạn nghĩ.
 
-### Dangling References
+<a id="dangling-references"></a>
 
-In languages with pointers, it’s easy to erroneously create a _dangling
-pointer_—a pointer that references a location in memory that may have been
-given to someone else—by freeing some memory while preserving a pointer to that
-memory. In Rust, by contrast, the compiler guarantees that references will
-never be dangling references: If you have a reference to some data, the
-compiler will ensure that the data will not go out of scope before the
-reference to the data does.
+### Dangling Reference
 
-Let’s try to create a dangling reference to see how Rust prevents them with a
-compile-time error:
+Trong các ngôn ngữ có pointer, ta rất dễ vô tình tạo ra một _dangling pointer_
+(*con trỏ treo*) — một pointer tham chiếu tới một vùng nhớ có thể đã được cấp
+cho đối tượng khác — bằng cách giải phóng vùng nhớ trong khi vẫn giữ lại
+pointer trỏ tới vùng nhớ đó. Ngược lại, trong Rust, compiler đảm bảo rằng các
+reference sẽ không bao giờ trở thành dangling reference: nếu bạn có một
+reference tới dữ liệu nào đó, compiler sẽ đảm bảo dữ liệu đó không ra khỏi
+scope trước khi reference trỏ tới nó ra khỏi scope.
+
+Hãy thử cố tình tạo một dangling reference để xem Rust ngăn chặn điều đó bằng
+lỗi biên dịch như thế nào:
 
 <Listing file-name="src/main.rs">
 
@@ -212,23 +219,24 @@ compile-time error:
 
 </Listing>
 
-Here’s the error:
+Đây là lỗi nhận được:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-14-dangling-reference/output.txt}}
 ```
 
-This error message refers to a feature we haven’t covered yet: lifetimes. We’ll
-discuss lifetimes in detail in Chapter 10. But, if you disregard the parts
-about lifetimes, the message does contain the key to why this code is a problem:
+Thông báo lỗi này đề cập tới một tính năng mà chúng ta chưa học: *lifetime*.
+Chúng ta sẽ thảo luận chi tiết về lifetime ở Chương 10. Tuy nhiên, nếu tạm bỏ
+qua những phần nói về lifetime, thông báo lỗi vẫn chứa chìa khoá giải thích vì
+sao đoạn code này gặp vấn đề:
 
 ```text
 this function's return type contains a borrowed value, but there is no value
 for it to be borrowed from
 ```
 
-Let’s take a closer look at exactly what’s happening at each stage of our
-`dangle` code:
+Hãy xem kỹ hơn chính xác điều gì đang diễn ra ở từng bước trong hàm `dangle`
+của chúng ta:
 
 <Listing file-name="src/main.rs">
 
@@ -238,26 +246,28 @@ Let’s take a closer look at exactly what’s happening at each stage of our
 
 </Listing>
 
-Because `s` is created inside `dangle`, when the code of `dangle` is finished,
-`s` will be deallocated. But we tried to return a reference to it. That means
-this reference would be pointing to an invalid `String`. That’s no good! Rust
-won’t let us do this.
+Vì `s` được tạo bên trong `dangle`, khi code của `dangle` kết thúc, `s` sẽ bị
+thu hồi bộ nhớ (*deallocated*). Thế nhưng ta lại cố trả về một reference trỏ tới
+nó. Điều đó có nghĩa là reference này sẽ trỏ tới một `String` không còn hợp lệ.
+Như vậy thì không ổn chút nào! Rust sẽ không cho phép chúng ta làm điều này.
 
-The solution here is to return the `String` directly:
+Giải pháp ở đây là trả về trực tiếp `String`:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-16-no-dangle/src/main.rs:here}}
 ```
 
-This works without any problems. Ownership is moved out, and nothing is
-deallocated.
+Đoạn code này chạy hoàn toàn trơn tru. Ownership được move ra ngoài và không có
+gì bị thu hồi bộ nhớ cả.
 
-### The Rules of References
+<a id="the-rules-of-references"></a>
 
-Let’s recap what we’ve discussed about references:
+### Các quy tắc của Reference
 
-- At any given time, you can have _either_ one mutable reference _or_ any
-  number of immutable references.
-- References must always be valid.
+Hãy tóm tắt lại những gì chúng ta vừa thảo luận về reference:
 
-Next, we’ll look at a different kind of reference: slices.
+- Tại bất kỳ thời điểm nào, bạn có thể có _hoặc_ một mutable reference, _hoặc_
+  bao nhiêu immutable reference tuỳ thích.
+- Reference phải luôn hợp lệ.
+
+Tiếp theo, chúng ta sẽ xem xét một dạng reference khác: *slice*.

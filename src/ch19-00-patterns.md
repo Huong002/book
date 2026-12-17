@@ -1,29 +1,17 @@
-# Patterns and Matching
+<a id="patterns-and-matching"></a>
 
-Patterns are a special syntax in Rust for matching against the structure of
-types, both complex and simple. Using patterns in conjunction with `match`
-expressions and other constructs gives you more control over a program’s
-control flow. A pattern consists of some combination of the following:
+# Pattern và Pattern Matching
 
-- Literals
-- Destructured arrays, enums, structs, or tuples
-- Variables
-- Wildcards
-- Placeholders
+Pattern là một cú pháp đặc biệt trong Rust dùng để so khớp với cấu trúc của các kiểu dữ liệu, từ đơn giản đến phức tạp. Việc kết hợp pattern với biểu thức `match` và những cấu trúc khác mang lại cho bạn nhiều quyền kiểm soát hơn đối với luồng điều khiển của chương trình. Một pattern được cấu thành từ một số tổ hợp của các thành phần sau:
 
-Some example patterns include `x`, `(a, 3)`, and `Some(Color::Red)`. In the
-contexts in which patterns are valid, these components describe the shape of
-data. Our program then matches values against the patterns to determine whether
-it has the correct shape of data to continue running a particular piece of code.
+- Các giá trị literal
+- Các array, enum, struct, hoặc tuple được phân rã (*destructured*)
+- Biến
+- Ký tự đại diện (*wildcard*)
+- Ký hiệu giữ chỗ (*placeholder*)
 
-To use a pattern, we compare it to some value. If the pattern matches the
-value, we use the value parts in our code. Recall the `match` expressions in
-Chapter 6 that used patterns, such as the coin-sorting machine example. If the
-value fits the shape of the pattern, we can use the named pieces. If it
-doesn’t, the code associated with the pattern won’t run.
+Một số ví dụ về pattern gồm `x`, `(a, 3)`, và `Some(Color::Red)`. Trong những ngữ cảnh cho phép dùng pattern, các thành phần này mô tả hình dạng của dữ liệu. Chương trình của chúng ta sau đó sẽ so khớp các giá trị với pattern để xác định xem dữ liệu có đúng hình dạng cần thiết nhằm tiếp tục chạy một đoạn code cụ thể hay không.
 
-This chapter is a reference on all things related to patterns. We’ll cover the
-valid places to use patterns, the difference between refutable and irrefutable
-patterns, and the different kinds of pattern syntax that you might see. By the
-end of the chapter, you’ll know how to use patterns to express many concepts in
-a clear way.
+Để sử dụng một pattern, chúng ta so sánh nó với một giá trị nào đó. Nếu pattern khớp với giá trị, ta sử dụng các phần giá trị tương ứng trong code của mình. Hãy nhớ lại các biểu thức `match` trong Chương 6 từng dùng pattern, chẳng hạn như ví dụ về chiếc máy phân loại tiền xu. Nếu giá trị khớp với hình dạng của pattern, ta có thể dùng các phần đã được đặt tên. Nếu không khớp, đoạn code gắn với pattern đó sẽ không chạy.
+
+Chương này là tài liệu tham khảo về mọi thứ liên quan đến pattern. Chúng ta sẽ tìm hiểu những nơi hợp lệ để dùng pattern, sự khác biệt giữa pattern refutable (*có thể không khớp / có thể bác bỏ*) và irrefutable (*luôn khớp / bất khả bác bỏ*), cũng như các loại cú pháp pattern khác nhau mà bạn có thể gặp. Đến cuối chương, bạn sẽ biết cách dùng pattern để diễn đạt nhiều ý tưởng một cách rõ ràng.

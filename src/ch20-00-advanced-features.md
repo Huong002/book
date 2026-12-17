@@ -1,22 +1,15 @@
-# Advanced Features
+<a id="advanced-features"></a>
 
-By now, you’ve learned the most commonly used parts of the Rust programming
-language. Before we do one more project, in Chapter 21, we’ll look at a few
-aspects of the language you might run into every once in a while but may not
-use every day. You can use this chapter as a reference for when you encounter
-any unknowns. The features covered here are useful in very specific situations.
-Although you might not reach for them often, we want to make sure you have a
-grasp of all the features Rust has to offer.
+# Các tính năng nâng cao
 
-In this chapter, we’ll cover:
+Đến đây, bạn đã nắm được những phần được sử dụng phổ biến nhất của ngôn ngữ lập trình Rust. Trước khi thực hiện thêm một dự án nữa ở Chương 21, chúng ta sẽ cùng xem xét một vài khía cạnh của ngôn ngữ mà đôi khi bạn có thể bắt gặp nhưng không hẳn sẽ dùng hằng ngày. Bạn có thể xem chương này như tài liệu tra cứu mỗi khi gặp phải những điểm chưa quen. Các tính năng trình bày ở đây hữu ích trong những tình huống rất đặc thù. Dù bạn có thể không cần đụng tới chúng thường xuyên, chúng tôi vẫn muốn đảm bảo bạn nắm bắt được đầy đủ những gì Rust mang lại.
 
-- Unsafe Rust: How to opt out of some of Rust’s guarantees and take
-  responsibility for manually upholding those guarantees
-- Advanced traits: Associated types, default type parameters, fully qualified
-  syntax, supertraits, and the newtype pattern in relation to traits
-- Advanced types: More about the newtype pattern, type aliases, the never type,
-  and dynamically sized types
-- Advanced functions and closures: Function pointers and returning closures
-- Macros: Ways to define code that defines more code at compile time
+Trong chương này, chúng ta sẽ tìm hiểu về:
 
-It’s a panoply of Rust features with something for everyone! Let’s dive in!
+- Unsafe Rust: Cách chủ động bước ra khỏi một số đảm bảo của Rust và tự chịu trách nhiệm duy trì những đảm bảo đó
+- Trait nâng cao: Associated type, tham số kiểu mặc định, cú pháp đầy đủ (*fully qualified syntax*), supertrait, và newtype pattern khi làm việc với trait
+- Kiểu dữ liệu nâng cao: Tìm hiểu sâu hơn về newtype pattern, type alias, never type, và các kiểu có kích thước động (*dynamically sized types*)
+- Hàm và closure nâng cao: Function pointer và cách trả về closure
+- Macro: Cách viết code để sinh ra code khác tại thời điểm biên dịch
+
+Đây là một loạt các tính năng đa dạng của Rust, hẳn sẽ có điều hữu ích cho mọi lập trình viên! Nào, hãy cùng đi sâu vào tìm hiểu!

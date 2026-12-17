@@ -1,67 +1,73 @@
-## Controlling How Tests Are Run
+<a id="controlling-how-tests-are-run"></a>
 
-Just as `cargo run` compiles your code and then runs the resultant binary,
-`cargo test` compiles your code in test mode and runs the resultant test
-binary. The default behavior of the binary produced by `cargo test` is to run
-all the tests in parallel and capture output generated during test runs,
-preventing the output from being displayed and making it easier to read the
-output related to the test results. You can, however, specify command line
-options to change this default behavior.
+## Kiểm soát cách chạy test
 
-Some command line options go to `cargo test`, and some go to the resultant test
-binary. To separate these two types of arguments, you list the arguments that
-go to `cargo test` followed by the separator `--` and then the ones that go to
-the test binary. Running `cargo test --help` displays the options you can use
-with `cargo test`, and running `cargo test -- --help` displays the options you
-can use after the separator. These options are also documented in [the “Tests”
-section of _The `rustc` Book_][tests].
+Cũng giống như `cargo run` biên dịch code rồi chạy file binary kết quả, `cargo
+test` biên dịch code ở chế độ test và chạy file binary test kết quả. Hành vi mặc
+định của file binary do `cargo test` tạo ra là chạy tất cả các bài test song
+song (*in parallel*) và thu giữ toàn bộ đầu ra sinh ra trong quá trình chạy
+test, ngăn không cho đầu ra đó hiển thị nhằm giúp kết quả kiểm thử dễ đọc hơn.
+Tuy nhiên, bạn có thể chỉ định các tuỳ chọn dòng lệnh để thay đổi hành vi mặc
+định này.
+
+Một số tuỳ chọn dòng lệnh được truyền cho `cargo test`, và một số tuỳ chọn khác
+được truyền cho file binary test kết quả. Để tách biệt hai loại đối số này, bạn
+liệt kê các đối số dành cho `cargo test`, tiếp theo là dấu phân tách `--`, rồi
+đến các đối số dành cho file binary test. Chạy `cargo test --help` sẽ hiển thị
+các tuỳ chọn bạn có thể dùng với `cargo test`, còn chạy `cargo test -- --help`
+sẽ hiển thị các tuỳ chọn bạn có thể dùng sau dấu phân tách. Những tuỳ chọn này
+cũng được ghi tài liệu trong [phần “Tests” trong _The `rustc` Book_][tests].
 
 [tests]: https://doc.rust-lang.org/rustc/tests/index.html
 
-### Running Tests in Parallel or Consecutively
+<a id="running-tests-in-parallel-or-consecutively"></a>
 
-When you run multiple tests, by default they run in parallel using threads,
-meaning they finish running more quickly and you get feedback sooner. Because
-the tests are running at the same time, you must make sure your tests don’t
-depend on each other or on any shared state, including a shared environment,
-such as the current working directory or environment variables.
+### Chạy test song song hoặc tuần tự
 
-For example, say each of your tests runs some code that creates a file on disk
-named _test-output.txt_ and writes some data to that file. Then, each test
-reads the data in that file and asserts that the file contains a particular
-value, which is different in each test. Because the tests run at the same time,
-one test might overwrite the file in the time between when another test is
-writing and reading the file. The second test will then fail, not because the
-code is incorrect but because the tests have interfered with each other while
-running in parallel. One solution is to make sure each test writes to a
-different file; another solution is to run the tests one at a time.
+Khi bạn chạy nhiều bài test, theo mặc định chúng sẽ chạy song song bằng các
+thread (*luồng*), giúp hoàn thành nhanh hơn và bạn nhận được phản hồi sớm hơn.
+Vì các bài test chạy cùng một lúc, bạn phải đảm bảo các bài test của mình không
+phụ thuộc lẫn nhau hoặc phụ thuộc vào bất kỳ trạng thái dùng chung nào, kể cả
+môi trường dùng chung như thư mục làm việc hiện tại hay các biến môi trường.
 
-If you don’t want to run the tests in parallel or if you want more fine-grained
-control over the number of threads used, you can send the `--test-threads` flag
-and the number of threads you want to use to the test binary. Take a look at
-the following example:
+Ví dụ, giả sử mỗi bài test của bạn chạy một đoạn code tạo ra một file trên ổ
+đĩa tên là _test-output.txt_ và ghi dữ liệu vào file đó. Sau đó, mỗi bài test
+đọc dữ liệu trong file đó và khẳng định rằng file chứa một giá trị cụ thể —
+mỗi bài test một giá trị khác nhau. Vì các bài test chạy đồng thời, một bài
+test có thể ghi đè lên file trong khoảng thời gian giữa lúc một bài test khác
+đang ghi và đọc file. Bài test thứ hai sau đó sẽ thất bại, không phải vì code
+sai mà vì các bài test đã can thiệp lẫn nhau khi chạy song song. Một giải pháp
+là đảm bảo mỗi bài test ghi vào một file khác nhau; một giải pháp khác là chạy
+lần lượt từng bài test một.
+
+Nếu bạn không muốn chạy test song song hoặc muốn kiểm soát chi tiết hơn số
+lượng thread được sử dụng, bạn có thể truyền cờ `--test-threads` kèm số lượng
+thread muốn dùng tới file binary test. Hãy xem ví dụ sau:
 
 ```console
 $ cargo test -- --test-threads=1
 ```
 
-We set the number of test threads to `1`, telling the program not to use any
-parallelism. Running the tests using one thread will take longer than running
-them in parallel, but the tests won’t interfere with each other if they share
-state.
+Chúng ta đặt số lượng thread chạy test là `1`, báo cho chương trình không sử
+dụng tính song song (*parallelism*). Chạy test bằng một thread sẽ mất nhiều
+thời gian hơn so với chạy song song, nhưng các bài test sẽ không can thiệp lẫn
+nhau nếu chúng dùng chung trạng thái.
 
-### Showing Function Output
+<a id="showing-function-output"></a>
 
-By default, if a test passes, Rust’s test library captures anything printed to
-standard output. For example, if we call `println!` in a test and the test
-passes, we won’t see the `println!` output in the terminal; we’ll see only the
-line that indicates the test passed. If a test fails, we’ll see whatever was
-printed to standard output with the rest of the failure message.
+### Hiển thị đầu ra của hàm
 
-As an example, Listing 11-10 has a silly function that prints the value of its
-parameter and returns 10, as well as a test that passes and a test that fails.
+Theo mặc định, nếu một bài test đạt, thư viện kiểm thử của Rust sẽ thu giữ mọi
+thứ được in ra đầu ra chuẩn (*standard output*). Chẳng hạn, nếu ta gọi
+`println!` trong một bài test và bài test đó đạt, ta sẽ không thấy kết quả của
+`println!` trên terminal; ta chỉ thấy dòng báo rằng bài test đã đạt. Nếu một
+bài test thất bại, ta sẽ thấy mọi thứ đã được in ra đầu ra chuẩn kèm với phần
+còn lại của thông báo thất bại.
 
-<Listing number="11-10" file-name="src/lib.rs" caption="Tests for a function that calls `println!`">
+Làm ví dụ, Listing 11-10 có một hàm đơn giản in ra giá trị tham số của nó và
+trả về 10, cùng một bài test đạt và một bài test thất bại.
+
+<Listing number="11-10" file-name="src/lib.rs" caption="Các bài test cho một hàm có gọi `println!`">
 
 ```rust,panics,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-10/src/lib.rs}}
@@ -69,42 +75,46 @@ parameter and returns 10, as well as a test that passes and a test that fails.
 
 </Listing>
 
-When we run these tests with `cargo test`, we’ll see the following output:
+Khi chạy các bài test này bằng `cargo test`, chúng ta sẽ thấy đầu ra như sau:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-10/output.txt}}
 ```
 
-Note that nowhere in this output do we see `I got the value 4`, which is
-printed when the test that passes runs. That output has been captured. The
-output from the test that failed, `I got the value 8`, appears in the section
-of the test summary output, which also shows the cause of the test failure.
+Lưu ý rằng không có chỗ nào trong đầu ra này hiển thị `I got the value 4`, vốn
+được in ra khi bài test đạt chạy. Đầu ra đó đã bị thu giữ. Đầu ra từ bài test
+thất bại, `I got the value 8`, xuất hiện trong phần tóm tắt đầu ra của bài
+test, nơi cũng hiển thị nguyên nhân khiến bài test thất bại.
 
-If we want to see printed values for passing tests as well, we can tell Rust to
-also show the output of successful tests with `--show-output`:
+Nếu muốn xem các giá trị được in ra ngay cả với các bài test đạt, chúng ta có
+thể bảo Rust hiển thị thêm đầu ra của các bài test thành công bằng cờ
+`--show-output`:
 
 ```console
 $ cargo test -- --show-output
 ```
 
-When we run the tests in Listing 11-10 again with the `--show-output` flag, we
-see the following output:
+Khi chạy lại các bài test trong Listing 11-10 với cờ `--show-output`, ta thấy
+đầu ra sau:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-01-show-output/output.txt}}
 ```
 
-### Running a Subset of Tests by Name
+<a id="running-a-subset-of-tests-by-name"></a>
 
-Running a full test suite can sometimes take a long time. If you’re working on
-code in a particular area, you might want to run only the tests pertaining to
-that code. You can choose which tests to run by passing `cargo test` the name
-or names of the test(s) you want to run as an argument.
+### Chạy một tập con các bài test theo tên
 
-To demonstrate how to run a subset of tests, we’ll first create three tests for
-our `add_two` function, as shown in Listing 11-11, and choose which ones to run.
+Chạy toàn bộ bộ test (*test suite*) đôi khi có thể mất rất nhiều thời gian. Nếu
+bạn đang làm việc trên code ở một khu vực cụ thể, có thể bạn chỉ muốn chạy các
+bài test liên quan đến phần code đó. Bạn có thể chọn những bài test nào sẽ chạy
+bằng cách truyền tên bài test bạn muốn chạy làm đối số cho `cargo test`.
 
-<Listing number="11-11" file-name="src/lib.rs" caption="Three tests with three different names">
+Để minh hoạ cách chạy một tập con các bài test, trước tiên ta sẽ tạo ba bài
+test cho hàm `add_two` của chúng ta như trong Listing 11-11, rồi chọn ra những
+bài test cần chạy.
+
+<Listing number="11-11" file-name="src/lib.rs" caption="Ba bài test với ba tên khác nhau">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-11/src/lib.rs}}
@@ -112,54 +122,61 @@ our `add_two` function, as shown in Listing 11-11, and choose which ones to run.
 
 </Listing>
 
-If we run the tests without passing any arguments, as we saw earlier, all the
-tests will run in parallel:
+Nếu ta chạy các bài test mà không truyền đối số nào, như đã thấy trước đó, tất
+cả các bài test sẽ chạy song song:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-11/output.txt}}
 ```
 
-#### Running Single Tests
+<a id="running-single-tests"></a>
 
-We can pass the name of any test function to `cargo test` to run only that test:
+#### Chạy từng bài test đơn lẻ
+
+Chúng ta có thể truyền tên của bất kỳ hàm test nào cho `cargo test` để chỉ chạy
+riêng bài test đó:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-02-single-test/output.txt}}
 ```
 
-Only the test with the name `one_hundred` ran; the other two tests didn’t match
-that name. The test output lets us know we had more tests that didn’t run by
-displaying `2 filtered out` at the end.
+Chỉ có bài test tên `one_hundred` được chạy; hai bài test còn lại không khớp
+với tên đó. Đầu ra test cho ta biết còn những bài test khác không được chạy
+bằng cách hiển thị `2 filtered out` ở cuối.
 
-We can’t specify the names of multiple tests in this way; only the first value
-given to `cargo test` will be used. But there is a way to run multiple tests.
+Chúng ta không thể chỉ định tên của nhiều bài test riêng lẻ theo cách này; chỉ
+giá trị đầu tiên truyền cho `cargo test` được sử dụng. Nhưng có một cách khác
+để chạy nhiều bài test.
 
-#### Filtering to Run Multiple Tests
+<a id="filtering-to-run-multiple-tests"></a>
 
-We can specify part of a test name, and any test whose name matches that value
-will be run. For example, because two of our tests’ names contain `add`, we can
-run those two by running `cargo test add`:
+#### Lọc để chạy nhiều bài test
+
+Chúng ta có thể chỉ định một phần của tên bài test, và bất kỳ bài test nào có
+tên khớp với giá trị đó đều sẽ được chạy. Ví dụ, vì tên của hai bài test có
+chứa `add`, ta có thể chạy cả hai bài đó bằng lệnh `cargo test add`:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-03-multiple-tests/output.txt}}
 ```
 
-This command ran all tests with `add` in the name and filtered out the test
-named `one_hundred`. Also note that the module in which a test appears becomes
-part of the test’s name, so we can run all the tests in a module by filtering
-on the module’s name.
+Lệnh này chạy tất cả các bài test có `add` trong tên và lọc bỏ bài test tên
+`one_hundred`. Cũng lưu ý rằng tên module chứa bài test trở thành một phần
+trong tên của bài test, nên ta có thể chạy tất cả các bài test trong một
+module bằng cách lọc theo tên của module đó.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ignoring-some-tests-unless-specifically-requested"></a>
+<a id="ignoring-tests-unless-specifically-requested"></a>
 
-### Ignoring Tests Unless Specifically Requested
+### Bỏ qua các bài test trừ khi được yêu cầu cụ thể
 
-Sometimes a few specific tests can be very time-consuming to execute, so you
-might want to exclude them during most runs of `cargo test`. Rather than
-listing as arguments all tests you do want to run, you can instead annotate the
-time-consuming tests using the `ignore` attribute to exclude them, as shown
-here:
+Đôi khi có một vài bài test tốn rất nhiều thời gian để thực thi, nên bạn có thể
+muốn loại trừ chúng trong hầu hết các lần chạy `cargo test`. Thay vì liệt kê
+làm đối số tất cả các bài test bạn muốn chạy, bạn có thể gắn chú thích cho các
+bài test tốn thời gian bằng attribute `ignore` để loại trừ chúng, như minh hoạ
+dưới đây:
 
 <span class="filename">Filename: src/lib.rs</span>
 
@@ -167,22 +184,22 @@ here:
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-11-ignore-a-test/src/lib.rs:here}}
 ```
 
-After `#[test]`, we add the `#[ignore]` line to the test we want to exclude.
-Now when we run our tests, `it_works` runs, but `expensive_test` doesn’t:
+Ngay sau `#[test]`, chúng ta thêm dòng `#[ignore]` vào bài test muốn loại trừ.
+Lúc này khi chạy test, `it_works` sẽ chạy, còn `expensive_test` thì không:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/no-listing-11-ignore-a-test/output.txt}}
 ```
 
-The `expensive_test` function is listed as `ignored`. If we want to run only
-the ignored tests, we can use `cargo test -- --ignored`:
+Hàm `expensive_test` được liệt kê là `ignored`. Nếu ta muốn chỉ chạy những bài
+test bị bỏ qua, ta có thể dùng lệnh `cargo test -- --ignored`:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-04-running-ignored/output.txt}}
 ```
 
-By controlling which tests run, you can make sure your `cargo test` results
-will be returned quickly. When you’re at a point where it makes sense to check
-the results of the `ignored` tests and you have time to wait for the results,
-you can run `cargo test -- --ignored` instead. If you want to run all tests
-whether they’re ignored or not, you can run `cargo test -- --include-ignored`.
+Bằng cách kiểm soát bài test nào được chạy, bạn có thể đảm bảo kết quả `cargo
+test` trả về nhanh chóng. Khi đến lúc thích hợp để kiểm tra kết quả của các
+bài test `ignored` và bạn có thời gian chờ kết quả, bạn có thể chạy `cargo
+test -- --ignored`. Nếu bạn muốn chạy tất cả các bài test bất kể chúng có bị
+gắn `ignore` hay không, bạn có thể chạy `cargo test -- --include-ignored`.

@@ -1,29 +1,30 @@
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="installing-binaries-from-cratesio-with-cargo-install"></a>
+<a id="installing-binaries-with-cargo-install"></a>
 
-## Installing Binaries with `cargo install`
+## Cài đặt các binary bằng `cargo install`
 
-The `cargo install` command allows you to install and use binary crates
-locally. This isn’t intended to replace system packages; it’s meant to be a
-convenient way for Rust developers to install tools that others have shared on
-[crates.io](https://crates.io/)<!-- ignore -->. Note that you can only install
-packages that have binary targets. A _binary target_ is the runnable program
-that is created if the crate has a _src/main.rs_ file or another file specified
-as a binary, as opposed to a library target that isn’t runnable on its own but
-is suitable for including within other programs. Usually, crates have
-information in the README file about whether a crate is a library, has a
-binary target, or both.
+Lệnh `cargo install` cho phép bạn cài đặt và sử dụng các binary crate ở máy cục
+bộ. Lệnh này không nhằm thay thế trình quản lý package của hệ thống; nó được tạo
+ra như một cách thuận tiện để lập trình viên Rust cài đặt các công cụ mà người
+khác đã chia sẻ trên [crates.io](https://crates.io/)<!-- ignore -->. Lưu ý rằng
+bạn chỉ có thể cài đặt các package có binary target. Một _binary target_ là
+chương trình có thể chạy được tạo ra nếu crate có file _src/main.rs_ hoặc một
+file khác được chỉ định là binary, trái ngược với library target vốn không thể
+chạy độc lập mà phù hợp để nhúng vào các chương trình khác. Thông thường, các
+crate đều ghi thông tin trong file README cho biết crate đó là thư viện, có
+binary target, hay cả hai.
 
-All binaries installed with `cargo install` are stored in the installation
-root’s _bin_ folder. If you installed Rust using _rustup.rs_ and don’t have any
-custom configurations, this directory will be *$HOME/.cargo/bin*. Ensure that
-this directory is in your `$PATH` to be able to run programs you’ve installed
-with `cargo install`.
+Tất cả các binary được cài đặt bằng `cargo install` đều được lưu trong thư mục
+_bin_ thuộc thư mục gốc cài đặt. Nếu bạn cài đặt Rust bằng _rustup.rs_ và không
+có cấu hình tuỳ chỉnh nào, thư mục này sẽ là *$HOME/.cargo/bin*. Hãy đảm bảo
+thư mục này nằm trong biến môi trường `$PATH` của bạn để có thể chạy các chương
+trình bạn đã cài đặt bằng `cargo install`.
 
-For example, in Chapter 12 we mentioned that there’s a Rust implementation of
-the `grep` tool called `ripgrep` for searching files. To install `ripgrep`, we
-can run the following:
+Chẳng hạn, trong Chương 12 chúng ta đã nhắc đến một phiên bản Rust của công cụ
+`grep` tên là `ripgrep` dùng để tìm kiếm trong các file. Để cài đặt `ripgrep`,
+chúng ta có thể chạy lệnh sau:
 
 <!-- manual-regeneration
 cargo install something you don't have, copy relevant output below
@@ -42,7 +43,7 @@ $ cargo install ripgrep
    Installed package `ripgrep v14.1.1` (executable `rg`)
 ```
 
-The second-to-last line of the output shows the location and the name of the
-installed binary, which in the case of `ripgrep` is `rg`. As long as the
-installation directory is in your `$PATH`, as mentioned previously, you can
-then run `rg --help` and start using a faster, Rustier tool for searching files!
+Dòng áp chót trong kết quả cho thấy vị trí và tên của binary vừa được cài đặt,
+trong trường hợp của `ripgrep` là `rg`. Miễn là thư mục cài đặt đã nằm trong
+`$PATH` như đã đề cập ở trên, bạn có thể chạy ngay `rg --help` và bắt đầu sử
+dụng một công cụ tìm kiếm file nhanh hơn, chuẩn Rust hơn!

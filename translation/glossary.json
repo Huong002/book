@@ -528,6 +528,80 @@
       "forbidden_calques": [],
       "domain": "cs_general",
       "notes": "Giới thiệu *biểu thức* (*expression*) và *câu lệnh* (*statement*) ở lần đầu tại Chương 3 để phân biệt rõ hai khái niệm."
+    },
+    {
+      "en": "method",
+      "tier": "keep_english",
+      "vi_preferred": "method",
+      "first_occurrence_format": "method (*phương thức*)",
+      "forbidden_calques": [],
+      "domain": "rust_core",
+      "notes": "Giải thích (*phương thức*) ở lần đầu nếu cần, sau đó giữ nguyên `method` nhất quán xuyên suốt Ch 5–21."
+    },
+    {
+      "en": "dependency",
+      "tier": "keep_english",
+      "vi_preferred": "dependency",
+      "first_occurrence_format": "dependency (*thư viện phụ thuộc*)",
+      "forbidden_calques": [],
+      "domain": "tooling",
+      "notes": "Giữ nguyên `dependency` (số nhiều `dependencies`) khi nói về gói phụ thuộc Cargo."
+    },
+    {
+      "en": "unit test / integration test",
+      "tier": "keep_english",
+      "vi_preferred": "unit test / integration test",
+      "first_occurrence_format": "unit test (*kiểm thử đơn vị*) / integration test (*kiểm thử tích hợp*)",
+      "forbidden_calques": [],
+      "domain": "tooling",
+      "notes": "Giải thích ở lần đầu tại Chương 11, sau đó giữ nguyên `unit test` và `integration test`."
+    },
+    {
+      "en": "race condition",
+      "tier": "keep_english",
+      "vi_preferred": "race condition",
+      "first_occurrence_format": "race condition",
+      "forbidden_calques": [
+        "điều kiện đua"
+      ],
+      "domain": "concurrency",
+      "notes": "Giữ nguyên `race condition` trong toàn bộ sách."
+    },
+    {
+      "en": "error handling",
+      "tier": "gloss_first",
+      "vi_preferred": "error handling",
+      "first_occurrence_format": "error handling (*xử lý lỗi*)",
+      "forbidden_calques": [],
+      "domain": "rust_core",
+      "notes": "Giới thiệu `error handling` (*xử lý lỗi*) ở Chương 9; có thể dùng cả `error handling` hoặc \"xử lý lỗi\" tự nhiên theo ngữ cảnh."
+    },
+    {
+      "en": "release profile",
+      "tier": "keep_english",
+      "vi_preferred": "release profile",
+      "first_occurrence_format": "release profile",
+      "forbidden_calques": [],
+      "domain": "tooling",
+      "notes": "Giữ nguyên `release profile`, `debug build`, `release build` khi chỉ cấu hình/chế độ build của Cargo."
+    },
+    {
+      "en": "linker",
+      "tier": "keep_english",
+      "vi_preferred": "linker",
+      "first_occurrence_format": "linker (*trình liên kết*)",
+      "forbidden_calques": [],
+      "domain": "tooling",
+      "notes": "Chú thích (*trình liên kết*) ở lần đầu nếu cần, sau đó giữ nguyên `linker`."
+    },
+    {
+      "en": "runtime",
+      "tier": "keep_english",
+      "vi_preferred": "runtime",
+      "first_occurrence_format": "runtime",
+      "forbidden_calques": [],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `runtime` (thời điểm chạy / async runtime) trong toàn bộ sách."
     }
   ]
 }

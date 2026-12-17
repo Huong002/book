@@ -1,28 +1,34 @@
-## Building a Single-Threaded Web Server
+<a id="building-a-single-threaded-web-server"></a>
 
-We’ll start by getting a single-threaded web server working. Before we begin,
-let’s look at a quick overview of the protocols involved in building web
-servers. The details of these protocols are beyond the scope of this book, but
-a brief overview will give you the information you need.
+## Xây dựng một Web Server đơn luồng
 
-The two main protocols involved in web servers are _Hypertext Transfer
-Protocol_ _(HTTP)_ and _Transmission Control Protocol_ _(TCP)_. Both protocols
-are _request-response_ protocols, meaning a _client_ initiates requests and a
-_server_ listens to the requests and provides a response to the client. The
-contents of those requests and responses are defined by the protocols.
+Chúng ta sẽ bắt đầu bằng việc xây dựng một web server đơn luồng chạy được.
+Trước khi bắt tay vào code, hãy điểm qua nhanh các giao thức liên quan đến
+việc xây dựng web server. Chi tiết sâu về các giao thức này nằm ngoài phạm vi
+cuốn sách, nhưng phần tổng quan ngắn gọn sau sẽ cung cấp cho bạn những thông
+tin cần thiết.
 
-TCP is the lower-level protocol that describes the details of how information
-gets from one server to another but doesn’t specify what that information is.
-HTTP builds on top of TCP by defining the contents of the requests and
-responses. It’s technically possible to use HTTP with other protocols, but in
-the vast majority of cases, HTTP sends its data over TCP. We’ll work with the
-raw bytes of TCP and HTTP requests and responses.
+Hai giao thức chính được dùng trong web server là _Hypertext Transfer Protocol_
+_(HTTP)_ và _Transmission Control Protocol_ _(TCP)_. Cả hai đều là giao thức
+_yêu cầu–phản hồi_ (_request-response_), nghĩa là một _client_ gửi yêu cầu
+(request) và một _server_ lắng nghe các request đó rồi trả về phản hồi
+(response) cho client. Nội dung của các request và response đó được quy định
+bởi các giao thức này.
 
-### Listening to the TCP Connection
+TCP là giao thức tầng thấp hơn, mô tả chi tiết cách thông tin di chuyển từ
+server này sang server khác nhưng không quy định thông tin đó là gì. HTTP xây
+dựng trên nền TCP bằng cách định nghĩa nội dung của request và response. Về mặt
+kỹ thuật, có thể dùng HTTP với các giao thức khác, nhưng trong đại đa số trường
+hợp, HTTP gửi dữ liệu của mình qua TCP. Chúng ta sẽ làm việc trực tiếp với các
+byte thô của TCP cũng như của HTTP request và response.
 
-Our web server needs to listen to a TCP connection, so that’s the first part
-we’ll work on. The standard library offers a `std::net` module that lets us do
-this. Let’s make a new project in the usual fashion:
+<a id="listening-to-the-tcp-connection"></a>
+
+### Lắng nghe kết nối TCP
+
+Web server của chúng ta cần lắng nghe kết nối TCP, nên đó là phần đầu tiên ta
+sẽ thực hiện. Thư viện chuẩn cung cấp module `std::net` cho phép chúng ta làm
+điều này. Hãy tạo một dự án mới theo cách quen thuộc:
 
 ```console
 $ cargo new hello
@@ -30,11 +36,12 @@ $ cargo new hello
 $ cd hello
 ```
 
-Now enter the code in Listing 21-1 in _src/main.rs_ to start. This code will
-listen at the local address `127.0.0.1:7878` for incoming TCP streams. When it
-gets an incoming stream, it will print `Connection established!`.
+Bây giờ, hãy nhập đoạn code trong Listing 21-1 vào file _src/main.rs_ để bắt
+đầu. Đoạn code này sẽ lắng nghe tại địa chỉ cục bộ `127.0.0.1:7878` để đón các
+TCP stream gửi đến. Khi nhận được một stream đến, chương trình sẽ in ra
+`Connection established!`.
 
-<Listing number="21-1" file-name="src/main.rs" caption="Listening for incoming streams and printing a message when we receive a stream">
+<Listing number="21-1" file-name="src/main.rs" caption="Lắng nghe các stream đến và in ra thông báo khi nhận được một stream">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-01/src/main.rs}}
@@ -42,53 +49,50 @@ gets an incoming stream, it will print `Connection established!`.
 
 </Listing>
 
-Using `TcpListener`, we can listen for TCP connections at the address
-`127.0.0.1:7878`. In the address, the section before the colon is an IP address
-representing your computer (this is the same on every computer and doesn’t
-represent the authors’ computer specifically), and `7878` is the port. We’ve
-chosen this port for two reasons: HTTP isn’t normally accepted on this port, so
-our server is unlikely to conflict with any other web server you might have
-running on your machine, and 7878 is _rust_ typed on a telephone.
+Bằng cách sử dụng `TcpListener`, chúng ta có thể lắng nghe các kết nối TCP tại
+địa chỉ `127.0.0.1:7878`. Trong địa chỉ này, phần đứng trước dấu hai chấm là
+địa chỉ IP đại diện cho máy tính của bạn (địa chỉ này giống nhau trên mọi máy
+tính chứ không phải của riêng máy tác giả), còn `7878` là cổng (port). Chúng ta
+chọn cổng này vì hai lý do: thông thường HTTP không dùng cổng này nên server của
+chúng ta khó xung đột với bất kỳ web server nào khác đang chạy trên máy bạn, và
+7878 chính là chữ _rust_ khi bấm trên bàn phím điện thoại.
 
-The `bind` function in this scenario works like the `new` function in that it
-will return a new `TcpListener` instance. The function is called `bind`
-because, in networking, connecting to a port to listen to is known as “binding
-to a port.”
+Trong ngữ cảnh này, hàm `bind` hoạt động tương tự hàm `new` ở chỗ nó sẽ trả về
+một thực thể `TcpListener` mới. Hàm được đặt tên là `bind` vì trong mạng máy
+tính, việc gắn vào một cổng để lắng nghe được gọi là “binding to a port” (*gắn
+vào cổng*).
 
-The `bind` function returns a `Result<T, E>`, which indicates that it’s
-possible for binding to fail, for example, if we ran two instances of our
-program and so had two programs listening to the same port. Because we’re
-writing a basic server just for learning purposes, we won’t worry about
-handling these kinds of errors; instead, we use `unwrap` to stop the program if
-errors happen.
+Hàm `bind` trả về một `Result<T, E>`, cho thấy thao tác bind có thể thất bại—ví
+dụ nếu chúng ta chạy hai thực thể của chương trình cùng lúc khiến hai chương
+trình cùng lắng nghe trên một cổng. Vì ta đang viết một server cơ bản chỉ nhằm
+mục đích học tập nên sẽ không bận tâm xử lý những lỗi kiểu này; thay vào đó, ta
+dùng `unwrap` để dừng chương trình nếu có lỗi xảy ra.
 
-The `incoming` method on `TcpListener` returns an iterator that gives us a
-sequence of streams (more specifically, streams of type `TcpStream`). A single
-_stream_ represents an open connection between the client and the server.
-_Connection_ is the name for the full request and response process in which a
-client connects to the server, the server generates a response, and the server
-closes the connection. As such, we will read from the `TcpStream` to see what
-the client sent and then write our response to the stream to send data back to
-the client. Overall, this `for` loop will process each connection in turn and
-produce a series of streams for us to handle.
+Method `incoming` trên `TcpListener` trả về một iterator cung cấp cho chúng ta
+một chuỗi các stream (cụ thể hơn là các stream có kiểu `TcpStream`). Một
+_stream_ đơn lẻ đại diện cho một kết nối đang mở giữa client và server. _Kết
+nối_ (_connection_) là tên gọi cho toàn bộ quy trình request và response, trong
+đó client kết nối tới server, server tạo response, rồi server đóng kết nối. Do
+đó, chúng ta sẽ đọc từ `TcpStream` để xem client đã gửi gì và sau đó ghi
+response vào stream để gửi dữ liệu lại cho client. Tổng thể, vòng lặp `for` này
+sẽ xử lý lần lượt từng kết nối và tạo ra một chuỗi stream để chúng ta thao tác.
 
-For now, our handling of the stream consists of calling `unwrap` to terminate
-our program if the stream has any errors; if there aren’t any errors, the
-program prints a message. We’ll add more functionality for the success case in
-the next listing. The reason we might receive errors from the `incoming` method
-when a client connects to the server is that we’re not actually iterating over
-connections. Instead, we’re iterating over _connection attempts_. The
-connection might not be successful for a number of reasons, many of them
-operating system specific. For example, many operating systems have a limit to
-the number of simultaneous open connections they can support; new connection
-attempts beyond that number will produce an error until some of the open
-connections are closed.
+Hiện tại, cách chúng ta xử lý stream chỉ đơn giản là gọi `unwrap` để kết thúc
+chương trình nếu stream có bất kỳ lỗi nào; nếu không có lỗi, chương trình sẽ in
+ra một thông báo. Chúng ta sẽ bổ sung thêm chức năng cho trường hợp thành công
+ở listing tiếp theo. Lý do chúng ta có thể nhận lỗi từ method `incoming` khi một
+client kết nối tới server là vì thực chất ta không lặp qua các kết nối đã thiết
+lập. Thay vào đó, ta đang lặp qua các _lượt thử kết nối_ (_connection attempts_).
+Kết nối có thể không thành công vì nhiều lý do, phần lớn phụ thuộc vào hệ điều
+hành. Chẳng hạn, nhiều hệ điều hành giới hạn số lượng kết nối mở đồng thời mà
+chúng hỗ trợ; các lượt thử kết nối vượt quá giới hạn đó sẽ sinh ra lỗi cho đến
+khi một số kết nối đang mở được đóng lại.
 
-Let’s try running this code! Invoke `cargo run` in the terminal and then load
-_127.0.0.1:7878_ in a web browser. The browser should show an error message
-like “Connection reset” because the server isn’t currently sending back any
-data. But when you look at your terminal, you should see several messages that
-were printed when the browser connected to the server!
+Hãy thử chạy đoạn code này! Chạy `cargo run` trong terminal rồi mở địa chỉ
+_127.0.0.1:7878_ trên trình duyệt web. Trình duyệt sẽ hiển thị một thông báo lỗi
+kiểu như “Connection reset” vì server hiện chưa gửi trả bất kỳ dữ liệu nào.
+Nhưng khi nhìn vào terminal, bạn sẽ thấy một vài dòng thông báo được in ra khi
+trình duyệt kết nối tới server!
 
 ```text
      Running `target/debug/hello`
@@ -97,42 +101,41 @@ Connection established!
 Connection established!
 ```
 
-Sometimes you’ll see multiple messages printed for one browser request; the
-reason might be that the browser is making a request for the page as well as a
-request for other resources, like the _favicon.ico_ icon that appears in the
-browser tab.
+Đôi khi bạn sẽ thấy nhiều thông báo được in ra cho chỉ một lần truy cập trên
+trình duyệt; nguyên nhân có thể là trình duyệt đang gửi thêm request lấy trang
+cùng với request lấy các tài nguyên khác, như biểu tượng _favicon.ico_ hiển thị
+trên tab trình duyệt.
 
-It could also be that the browser is trying to connect to the server multiple
-times because the server isn’t responding with any data. When `stream` goes out
-of scope and is dropped at the end of the loop, the connection is closed as
-part of the `drop` implementation. Browsers sometimes deal with closed
-connections by retrying, because the problem might be temporary.
+Cũng có thể trình duyệt đang thử kết nối tới server nhiều lần vì server không
+trả về bất kỳ dữ liệu nào. Khi `stream` ra khỏi scope và bị drop ở cuối vòng
+lặp, kết nối sẽ bị đóng như một phần của triển khai `drop`. Trình duyệt đôi khi
+xử lý các kết nối bị đóng bằng cách thử lại, vì sự cố có thể chỉ là tạm thời.
 
-Browsers also sometimes open multiple connections to the server without sending
-any requests so that if they *do* later send requests, those requests can
-happen more quickly. When this occurs, our server will see each connection,
-regardless of whether there are any requests over that connection. Many
-versions of Chrome-based browsers do this, for example; you can disable that
-optimization by using private browsing mode or using a different browser.
+Ngoài ra, đôi khi trình duyệt mở sẵn nhiều kết nối tới server mà chưa gửi ngay
+request nào, để nếu sau đó nó *có* gửi request thì các request ấy có thể diễn ra
+nhanh hơn. Khi điều này xảy ra, server của chúng ta sẽ nhìn thấy từng kết nối,
+bất kể trên kết nối đó có gửi request nào hay không. Chẳng hạn, nhiều phiên bản
+trình duyệt dựa trên Chrome làm điều này; bạn có thể tắt cơ chế tối ưu đó bằng
+cách dùng chế độ duyệt web riêng tư hoặc dùng một trình duyệt khác.
 
-The important factor is that we’ve successfully gotten a handle to a TCP
-connection!
+Điều quan trọng là chúng ta đã nắm được handle tới một kết nối TCP thành công!
 
-Remember to stop the program by pressing <kbd>ctrl</kbd>-<kbd>C</kbd> when
-you’re done running a particular version of the code. Then, restart the program
-by invoking the `cargo run` command after you’ve made each set of code changes
-to make sure you’re running the newest code.
+Hãy nhớ dừng chương trình bằng cách nhấn <kbd>ctrl</kbd>-<kbd>C</kbd> khi bạn
+đã chạy xong một phiên bản code. Sau đó, khởi động lại chương trình bằng lệnh
+`cargo run` mỗi khi bạn thực hiện xong một loạt thay đổi trong code để đảm bảo
+mình đang chạy phần code mới nhất.
 
-### Reading the Request
+<a id="reading-the-request"></a>
 
-Let’s implement the functionality to read the request from the browser! To
-separate the concerns of first getting a connection and then taking some action
-with the connection, we’ll start a new function for processing connections. In
-this new `handle_connection` function, we’ll read data from the TCP stream and
-print it so that we can see the data being sent from the browser. Change the
-code to look like Listing 21-2.
+### Đọc Request
 
-<Listing number="21-2" file-name="src/main.rs" caption="Reading from the `TcpStream` and printing the data">
+Hãy triển khai chức năng đọc request từ trình duyệt! Để tách biệt hai mối quan
+tâm là thiết lập kết nối và thực hiện thao tác với kết nối đó, chúng ta sẽ tạo
+một hàm mới để xử lý kết nối. Trong hàm `handle_connection` mới này, ta sẽ đọc
+dữ liệu từ TCP stream rồi in ra để xem trình duyệt đang gửi dữ liệu gì. Hãy sửa
+code lại như Listing 21-2.
+
+<Listing number="21-2" file-name="src/main.rs" caption="Đọc dữ liệu từ `TcpStream` và in ra màn hình">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-02/src/main.rs}}
@@ -140,38 +143,38 @@ code to look like Listing 21-2.
 
 </Listing>
 
-We bring `std::io::BufReader` and `std::io::prelude` into scope to get access
-to traits and types that let us read from and write to the stream. In the `for`
-loop in the `main` function, instead of printing a message that says we made a
-connection, we now call the new `handle_connection` function and pass the
-`stream` to it.
+Chúng ta đưa `std::io::BufReader` và `std::io::prelude` vào scope để dùng được
+các trait và kiểu dữ liệu cho phép đọc từ stream và ghi vào stream. Trong vòng
+lặp `for` ở hàm `main`, thay vì in thông báo đã tạo kết nối, giờ đây ta gọi hàm
+`handle_connection` mới và truyền `stream` vào đó.
 
-In the `handle_connection` function, we create a new `BufReader` instance that
-wraps a reference to the `stream`. The `BufReader` adds buffering by managing
-calls to the `std::io::Read` trait methods for us.
+Trong hàm `handle_connection`, chúng ta tạo một thực thể `BufReader` mới bọc
+lấy một reference tới `stream`. `BufReader` bổ sung bộ đệm (buffering) bằng
+cách tự động quản lý các lời gọi tới các method của trait `std::io::Read` giúp
+chúng ta.
 
-We create a variable named `http_request` to collect the lines of the request
-the browser sends to our server. We indicate that we want to collect these
-lines in a vector by adding the `Vec<_>` type annotation.
+Chúng ta tạo một biến tên là `http_request` để thu thập các dòng của request mà
+trình duyệt gửi đến server. Ta chỉ định muốn thu thập các dòng này vào một
+vector bằng cách thêm chú thích kiểu `Vec<_>`.
 
-`BufReader` implements the `std::io::BufRead` trait, which provides the `lines`
-method. The `lines` method returns an iterator of `Result<String,
-std::io::Error>` by splitting the stream of data whenever it sees a newline
-byte. To get each `String`, we `map` and `unwrap` each `Result`. The `Result`
-might be an error if the data isn’t valid UTF-8 or if there was a problem
-reading from the stream. Again, a production program should handle these errors
-more gracefully, but we’re choosing to stop the program in the error case for
-simplicity.
+`BufReader` triển khai trait `std::io::BufRead`, trait này cung cấp method
+`lines`. Method `lines` trả về một iterator gồm các `Result<String,
+std::io::Error>` bằng cách tách luồng dữ liệu mỗi khi gặp byte xuống dòng. Để
+lấy từng `String`, chúng ta `map` và `unwrap` từng `Result`. `Result` có thể
+là lỗi nếu dữ liệu không phải UTF-8 hợp lệ hoặc nếu có sự cố khi đọc từ stream.
+Một lần nữa, chương trình chạy trong thực tế nên xử lý các lỗi này khéo léo hơn,
+nhưng ở đây ta chọn dừng chương trình khi gặp lỗi để mọi thứ thật đơn giản.
 
-The browser signals the end of an HTTP request by sending two newline
-characters in a row, so to get one request from the stream, we take lines until
-we get a line that is the empty string. Once we’ve collected the lines into the
-vector, we’re printing them out using pretty debug formatting so that we can
-take a look at the instructions the web browser is sending to our server.
+Trình duyệt báo hiệu kết thúc một HTTP request bằng cách gửi hai ký tự xuống
+dòng liên tiếp, nên để lấy trọn vẹn một request từ stream, chúng ta lấy từng
+dòng cho tới khi gặp một dòng là chuỗi rỗng. Sau khi đã thu thập các dòng vào
+vector, ta in chúng ra bằng định dạng debug đẹp mắt (`{:#?}`) để xem các chỉ dẫn
+mà trình duyệt web gửi tới server của mình.
 
-Let’s try this code! Start the program and make a request in a web browser
-again. Note that we’ll still get an error page in the browser, but our
-program’s output in the terminal will now look similar to this:
+Hãy chạy thử đoạn code này! Khởi động chương trình và gửi lại một request từ
+trình duyệt web. Lưu ý rằng ta vẫn sẽ nhận được trang lỗi trên trình duyệt,
+nhưng kết quả in ra trong terminal của chương trình lúc này sẽ trông tương tự
+như sau:
 
 <!-- manual-regeneration
 cd listings/ch21-web-server/listing-21-02
@@ -203,24 +206,26 @@ Request: [
 ]
 ```
 
-Depending on your browser, you might get slightly different output. Now that
-we’re printing the request data, we can see why we get multiple connections
-from one browser request by looking at the path after `GET` in the first line
-of the request. If the repeated connections are all requesting _/_, we know the
-browser is trying to fetch _/_ repeatedly because it’s not getting a response
-from our program.
+Tuỳ vào trình duyệt bạn dùng, kết quả đầu ra có thể hơi khác một chút. Giờ đây,
+khi đã in được dữ liệu request, chúng ta có thể nhìn đường dẫn sau chữ `GET` ở
+dòng đầu tiên của request để biết vì sao một thao tác trên trình duyệt lại tạo
+ra nhiều kết nối. Nếu các kết nối lặp lại đều đang yêu cầu _/_, ta biết rằng
+trình duyệt đang cố tải _/_ nhiều lần do không nhận được phản hồi từ chương
+trình của chúng ta.
 
-Let’s break down this request data to understand what the browser is asking of
-our program.
+Hãy cùng phân tích dữ liệu request này để hiểu trình duyệt đang yêu cầu gì từ
+chương trình của chúng ta.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-closer-look-at-an-http-request"></a>
 <a id="looking-closer-at-an-http-request"></a>
+<a id="looking-more-closely-at-an-http-request"></a>
 
-### Looking More Closely at an HTTP Request
+### Quan sát kỹ hơn một HTTP Request
 
-HTTP is a text-based protocol, and a request takes this format:
+HTTP là một giao thức dựa trên văn bản (text-based), và một request có định
+dạng như sau:
 
 ```text
 Method Request-URI HTTP-Version CRLF
@@ -228,41 +233,43 @@ headers CRLF
 message-body
 ```
 
-The first line is the _request line_ that holds information about what the
-client is requesting. The first part of the request line indicates the method
-being used, such as `GET` or `POST`, which describes how the client is making
-this request. Our client used a `GET` request, which means it is asking for
-information.
+Dòng đầu tiên là _dòng request_ (_request line_) chứa thông tin về thứ mà
+client đang yêu cầu. Phần đầu tiên của dòng request chỉ ra method đang được sử
+dụng, chẳng hạn như `GET` hoặc `POST`, mô tả cách client thực hiện request này.
+Client của chúng ta đã dùng request `GET`, nghĩa là nó đang yêu cầu lấy thông
+tin.
 
-The next part of the request line is _/_, which indicates the _uniform resource
-identifier_ _(URI)_ the client is requesting: A URI is almost, but not quite,
-the same as a _uniform resource locator_ _(URL)_. The difference between URIs
-and URLs isn’t important for our purposes in this chapter, but the HTTP spec
-uses the term _URI_, so we can just mentally substitute _URL_ for _URI_ here.
+Phần tiếp theo của dòng request là _/_, chỉ ra _uniform resource identifier_
+_(URI)_ mà client đang yêu cầu: URI gần giống, nhưng không hoàn toàn giống hệt
+với _uniform resource locator_ _(URL)_. Sự khác biệt giữa URI và URL không quan
+trọng đối với mục đích của chúng ta trong chương này, nhưng đặc tả HTTP dùng
+thuật ngữ _URI_, nên ở đây ta có thể tạm ngầm thay _URL_ cho _URI_.
 
-The last part is the HTTP version the client uses, and then the request line
-ends in a CRLF sequence. (_CRLF_ stands for _carriage return_ and _line feed_,
-which are terms from the typewriter days!) The CRLF sequence can also be
-written as `\r\n`, where `\r` is a carriage return and `\n` is a line feed. The
-_CRLF sequence_ separates the request line from the rest of the request data.
-Note that when the CRLF is printed, we see a new line start rather than `\r\n`.
+Phần cuối cùng là phiên bản HTTP mà client sử dụng, và sau đó dòng request kết
+thúc bằng một chuỗi CRLF. (_CRLF_ là viết tắt của _carriage return_ và _line
+feed_, những thuật ngữ bắt nguồn từ thời máy đánh chữ!) Chuỗi CRLF cũng có thể
+được viết là `\r\n`, trong đó `\r` là carriage return và `\n` là line feed.
+_Chuỗi CRLF_ phân tách dòng request với phần dữ liệu còn lại của request. Lưu ý
+rằng khi CRLF được in ra, chúng ta thấy nó bắt đầu một dòng mới chứ không hiển
+thị thành `\r\n`.
 
-Looking at the request line data we received from running our program so far,
-we see that `GET` is the method, _/_ is the request URI, and `HTTP/1.1` is the
-version.
+Nhìn vào dữ liệu dòng request nhận được khi chạy chương trình vừa rồi, ta thấy
+`GET` là method, _/_ là request URI, và `HTTP/1.1` là phiên bản.
 
-After the request line, the remaining lines starting from `Host:` onward are
-headers. `GET` requests have no body.
+Sau dòng request, các dòng còn lại bắt đầu từ `Host:` trở đi là các header. Các
+request `GET` không có phần thân (body).
 
-Try making a request from a different browser or asking for a different
-address, such as _127.0.0.1:7878/test_, to see how the request data changes.
+Hãy thử gửi request từ một trình duyệt khác hoặc truy cập một địa chỉ khác,
+chẳng hạn như _127.0.0.1:7878/test_, để xem dữ liệu request thay đổi ra sao.
 
-Now that we know what the browser is asking for, let’s send back some data!
+Giờ chúng ta đã biết trình duyệt đang yêu cầu gì, hãy gửi trả dữ liệu cho nó!
 
-### Writing a Response
+<a id="writing-a-response"></a>
 
-We’re going to implement sending data in response to a client request.
-Responses have the following format:
+### Ghi Response
+
+Chúng ta sẽ triển khai việc gửi dữ liệu để phản hồi lại request của client. Một
+response có định dạng như sau:
 
 ```text
 HTTP-Version Status-Code Reason-Phrase CRLF
@@ -270,26 +277,26 @@ headers CRLF
 message-body
 ```
 
-The first line is a _status line_ that contains the HTTP version used in the
-response, a numeric status code that summarizes the result of the request, and
-a reason phrase that provides a text description of the status code. After the
-CRLF sequence are any headers, another CRLF sequence, and the body of the
+Dòng đầu tiên là _dòng trạng thái_ (_status line_) chứa phiên bản HTTP được dùng
+trong response, một mã trạng thái dạng số tóm tắt kết quả của request, và một
+cụm từ lý do (reason phrase) mô tả bằng chữ cho mã trạng thái đó. Sau chuỗi
+CRLF là các header (nếu có), một chuỗi CRLF nữa, rồi đến phần thân của
 response.
 
-Here is an example response that uses HTTP version 1.1 and has a status code of
-200, an OK reason phrase, no headers, and no body:
+Dưới đây là ví dụ về một response dùng HTTP phiên bản 1.1, có mã trạng thái
+200, cụm từ lý do OK, không có header và không có phần thân:
 
 ```text
 HTTP/1.1 200 OK\r\n\r\n
 ```
 
-The status code 200 is the standard success response. The text is a tiny
-successful HTTP response. Let’s write this to the stream as our response to a
-successful request! From the `handle_connection` function, remove the
-`println!` that was printing the request data and replace it with the code in
-Listing 21-3.
+Mã trạng thái 200 là phản hồi thành công tiêu chuẩn. Đoạn văn bản trên là một
+HTTP response thành công cực kỳ gọn nhẹ. Hãy ghi nội dung này vào stream để làm
+response cho một request thành công! Trong hàm `handle_connection`, hãy xoá câu
+lệnh `println!` dùng để in dữ liệu request và thay bằng đoạn code trong Listing
+21-3.
 
-<Listing number="21-3" file-name="src/main.rs" caption="Writing a tiny successful HTTP response to the stream">
+<Listing number="21-3" file-name="src/main.rs" caption="Ghi một HTTP response thành công tối giản vào stream">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-03/src/main.rs:here}}
@@ -297,27 +304,29 @@ Listing 21-3.
 
 </Listing>
 
-The first new line defines the `response` variable that holds the success
-message’s data. Then, we call `as_bytes` on our `response` to convert the
-string data to bytes. The `write_all` method on `stream` takes a `&[u8]` and
-sends those bytes directly down the connection. Because the `write_all`
-operation could fail, we use `unwrap` on any error result as before. Again, in
-a real application, you would add error handling here.
+Dòng mới đầu tiên định nghĩa biến `response` chứa dữ liệu của thông báo thành
+công. Tiếp theo, ta gọi `as_bytes` trên `response` để chuyển dữ liệu chuỗi sang
+dạng byte. Method `write_all` trên `stream` nhận một `&[u8]` và gửi trực tiếp
+các byte đó xuống kết nối. Vì thao tác `write_all` có thể thất bại, ta lại
+dùng `unwrap` trên mọi kết quả lỗi như trước. Một lần nữa, trong một ứng dụng
+thực tế, bạn sẽ cần bổ sung phần xử lý lỗi (error handling) tại đây.
 
-With these changes, let’s run our code and make a request. We’re no longer
-printing any data to the terminal, so we won’t see any output other than the
-output from Cargo. When you load _127.0.0.1:7878_ in a web browser, you should
-get a blank page instead of an error. You’ve just handcoded receiving an HTTP
-request and sending a response!
+Với những thay đổi này, hãy chạy code và gửi một request. Vì chúng ta không còn
+in dữ liệu gì ra terminal nữa nên sẽ không thấy dòng output nào ngoài thông báo
+của Cargo. Khi bạn mở _127.0.0.1:7878_ trên trình duyệt web, bạn sẽ nhận được
+một trang trắng thay vì trang báo lỗi. Bạn vừa tự tay viết code nhận một HTTP
+request và gửi lại một response đấy!
 
-### Returning Real HTML
+<a id="returning-real-html"></a>
 
-Let’s implement the functionality for returning more than a blank page. Create
-the new file _hello.html_ in the root of your project directory, not in the
-_src_ directory. You can input any HTML you want; Listing 21-4 shows one
-possibility.
+### Trả về HTML thực sự
 
-<Listing number="21-4" file-name="hello.html" caption="A sample HTML file to return in a response">
+Hãy triển khai chức năng trả về nội dung phong phú hơn một trang trắng. Tạo file
+mới tên _hello.html_ ở thư mục gốc của dự án, chứ không phải trong thư mục
+_src_. Bạn có thể viết bất kỳ nội dung HTML nào mình muốn; Listing 21-4 là một
+gợi ý.
+
+<Listing number="21-4" file-name="hello.html" caption="Một file HTML mẫu để trả về trong response">
 
 ```html
 {{#include ../listings/ch21-web-server/listing-21-05/hello.html}}
@@ -325,12 +334,12 @@ possibility.
 
 </Listing>
 
-This is a minimal HTML5 document with a heading and some text. To return this
-from the server when a request is received, we’ll modify `handle_connection` as
-shown in Listing 21-5 to read the HTML file, add it to the response as a body,
-and send it.
+Đây là một tài liệu HTML5 tối giản gồm một tiêu đề và một đoạn chữ. Để server
+trả về nội dung này khi nhận được request, chúng ta sẽ sửa `handle_connection`
+như trong Listing 21-5 để đọc file HTML, gắn nó vào làm phần thân của
+response rồi gửi đi.
 
-<Listing number="21-5" file-name="src/main.rs" caption="Sending the contents of *hello.html* as the body of the response">
+<Listing number="21-5" file-name="src/main.rs" caption="Gửi nội dung của *hello.html* làm phần thân của response">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-05/src/main.rs:here}}
@@ -338,38 +347,40 @@ and send it.
 
 </Listing>
 
-We’ve added `fs` to the `use` statement to bring the standard library’s
-filesystem module into scope. The code for reading the contents of a file to a
-string should look familiar; we used it when we read the contents of a file for
-our I/O project in Listing 12-4.
+Chúng ta đã thêm `fs` vào câu lệnh `use` để đưa module hệ thống tập tin
+(filesystem) của thư viện chuẩn vào scope. Đoạn code đọc nội dung một file thành
+chuỗi hẳn trông rất quen thuộc; chúng ta đã dùng nó khi đọc nội dung file cho
+dự án I/O ở Listing 12-4.
 
-Next, we use `format!` to add the file’s contents as the body of the success
-response. To ensure a valid HTTP response, we add the `Content-Length` header,
-which is set to the size of our response body—in this case, the size of
-`hello.html`.
+Tiếp theo, ta dùng `format!` để đưa nội dung file vào làm phần thân của response
+thành công. Để đảm bảo có một HTTP response hợp lệ, ta thêm header
+`Content-Length`, đặt giá trị bằng kích thước của phần thân response—trong
+trường hợp này là kích thước của `hello.html`.
 
-Run this code with `cargo run` and load _127.0.0.1:7878_ in your browser; you
-should see your HTML rendered!
+Hãy chạy đoạn code này bằng `cargo run` và mở _127.0.0.1:7878_ trên trình duyệt;
+bạn sẽ thấy trang HTML của mình được hiển thị!
 
-Currently, we’re ignoring the request data in `http_request` and just sending
-back the contents of the HTML file unconditionally. That means if you try
-requesting _127.0.0.1:7878/something-else_ in your browser, you’ll still get
-back this same HTML response. At the moment, our server is very limited and
-does not do what most web servers do. We want to customize our responses
-depending on the request and only send back the HTML file for a well-formed
-request to _/_.
+Hiện tại, chúng ta đang bỏ qua dữ liệu request trong `http_request` và lúc nào
+cũng gửi trả nội dung của file HTML một cách vô điều kiện. Điều đó có nghĩa là
+nếu bạn thử truy cập _127.0.0.1:7878/something-else_ trên trình duyệt, bạn vẫn
+sẽ nhận lại đúng HTTP response HTML này. Lúc này server của chúng ta còn rất
+hạn chế và chưa hoạt động giống đa số các web server khác. Chúng ta muốn tuỳ
+biến response dựa trên từng request và chỉ gửi trả file HTML khi nhận được một
+request hợp lệ tới _/_.
 
-### Validating the Request and Selectively Responding
+<a id="validating-the-request-and-selectively-responding"></a>
 
-Right now, our web server will return the HTML in the file no matter what the
-client requested. Let’s add functionality to check that the browser is
-requesting _/_ before returning the HTML file and to return an error if the
-browser requests anything else. For this we need to modify `handle_connection`,
-as shown in Listing 21-6. This new code checks the content of the request
-received against what we know a request for _/_ looks like and adds `if` and
-`else` blocks to treat requests differently.
+### Kiểm tra Request và phản hồi có chọn lọc
 
-<Listing number="21-6" file-name="src/main.rs" caption="Handling requests to */* differently from other requests">
+Hiện tại, web server của chúng ta sẽ trả về nội dung HTML trong file bất kể
+client đã yêu cầu gì. Hãy bổ sung chức năng kiểm tra xem trình duyệt có đang yêu
+cầu _/_ hay không trước khi trả về file HTML, và trả về lỗi nếu trình duyệt yêu
+cầu bất kỳ đường dẫn nào khác. Để làm vậy, ta cần sửa `handle_connection` như
+trong Listing 21-6. Đoạn code mới này kiểm tra nội dung request nhận được với
+định dạng của một request tới _/_ mà ta đã biết, đồng thời thêm các khối `if`
+và `else` để xử lý các request khác nhau theo những cách khác nhau.
+
+<Listing number="21-6" file-name="src/main.rs" caption="Xử lý các request tới */* khác với các request khác">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-06/src/main.rs:here}}
@@ -377,32 +388,31 @@ received against what we know a request for _/_ looks like and adds `if` and
 
 </Listing>
 
-We’re only going to be looking at the first line of the HTTP request, so rather
-than reading the entire request into a vector, we’re calling `next` to get the
-first item from the iterator. The first `unwrap` takes care of the `Option` and
-stops the program if the iterator has no items. The second `unwrap` handles the
-`Result` and has the same effect as the `unwrap` that was in the `map` added in
-Listing 21-2.
+Vì ta chỉ quan tâm tới dòng đầu tiên của HTTP request, nên thay vì đọc toàn bộ
+request vào một vector, ta gọi `next` để lấy phần tử đầu tiên từ iterator. Lời
+gọi `unwrap` thứ nhất xử lý `Option` và dừng chương trình nếu iterator không có
+phần tử nào. Lời gọi `unwrap` thứ hai xử lý `Result` và có tác dụng tương tự
+như `unwrap` bên trong `map` đã thêm ở Listing 21-2.
 
-Next, we check the `request_line` to see if it equals the request line of a GET
-request to the _/_ path. If it does, the `if` block returns the contents of our
-HTML file.
+Tiếp theo, chúng ta kiểm tra xem `request_line` có khớp với dòng request của
+một GET request tới đường dẫn _/_ hay không. Nếu đúng, khối `if` sẽ trả về nội
+dung file HTML của chúng ta.
 
-If the `request_line` does _not_ equal the GET request to the _/_ path, it
-means we’ve received some other request. We’ll add code to the `else` block in
-a moment to respond to all other requests.
+Nếu `request_line` _không_ khớp với GET request tới đường dẫn _/_, nghĩa là ta
+đã nhận được một request khác. Chúng ta sẽ thêm code vào khối `else` ngay sau
+đây để phản hồi mọi request khác.
 
-Run this code now and request _127.0.0.1:7878_; you should get the HTML in
-_hello.html_. If you make any other request, such as
-_127.0.0.1:7878/something-else_, you’ll get a connection error like those you
-saw when running the code in Listing 21-1 and Listing 21-2.
+Hãy chạy thử đoạn code này ngay và truy cập _127.0.0.1:7878_; bạn sẽ nhận được
+trang HTML trong _hello.html_. Nếu bạn gửi bất kỳ request nào khác, chẳng hạn
+_127.0.0.1:7878/something-else_, bạn sẽ gặp lỗi kết nối giống như khi chạy code
+ở Listing 21-1 và Listing 21-2.
 
-Now let’s add the code in Listing 21-7 to the `else` block to return a response
-with the status code 404, which signals that the content for the request was
-not found. We’ll also return some HTML for a page to render in the browser
-indicating the response to the end user.
+Giờ hãy thêm đoạn code ở Listing 21-7 vào khối `else` để trả về response với
+mã trạng thái 404, báo hiệu rằng không tìm thấy nội dung cho request đó. Ta
+cũng sẽ trả về một đoạn HTML để trình duyệt hiển thị trang thông báo lỗi cho
+người dùng cuối.
 
-<Listing number="21-7" file-name="src/main.rs" caption="Responding with status code 404 and an error page if anything other than */* was requested">
+<Listing number="21-7" file-name="src/main.rs" caption="Phản hồi với mã trạng thái 404 và một trang lỗi nếu client yêu cầu bất kỳ đường dẫn nào khác */*">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-07/src/main.rs:here}}
@@ -410,13 +420,13 @@ indicating the response to the end user.
 
 </Listing>
 
-Here, our response has a status line with status code 404 and the reason phrase
-`NOT FOUND`. The body of the response will be the HTML in the file _404.html_.
-You’ll need to create a _404.html_ file next to _hello.html_ for the error
-page; again, feel free to use any HTML you want, or use the example HTML in
-Listing 21-8.
+Ở đây, response của chúng ta có dòng trạng thái với mã trạng thái 404 và cụm từ
+lý do `NOT FOUND`. Phần thân của response sẽ là đoạn HTML trong file _404.html_.
+Bạn cần tạo file _404.html_ nằm cùng cấp với _hello.html_ cho trang lỗi này;
+một lần nữa, bạn cứ thoải mái viết bất kỳ nội dung HTML nào mình thích, hoặc
+dùng mẫu HTML trong Listing 21-8.
 
-<Listing number="21-8" file-name="404.html" caption="Sample content for the page to send back with any 404 response">
+<Listing number="21-8" file-name="404.html" caption="Nội dung mẫu cho trang được gửi kèm mọi response 404">
 
 ```html
 {{#include ../listings/ch21-web-server/listing-21-07/404.html}}
@@ -424,26 +434,27 @@ Listing 21-8.
 
 </Listing>
 
-With these changes, run your server again. Requesting _127.0.0.1:7878_ should
-return the contents of _hello.html_, and any other request, like
-_127.0.0.1:7878/foo_, should return the error HTML from _404.html_.
+Sau khi thực hiện các thay đổi này, hãy chạy lại server. Truy cập
+_127.0.0.1:7878_ sẽ trả về nội dung của _hello.html_, còn bất kỳ request nào
+khác, chẳng hạn như _127.0.0.1:7878/foo_, sẽ trả về trang HTML báo lỗi từ
+_404.html_.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-touch-of-refactoring"></a>
+<a id="refactoring"></a>
 
 ### Refactoring
 
-At the moment, the `if` and `else` blocks have a lot of repetition: They’re
-both reading files and writing the contents of the files to the stream. The
-only differences are the status line and the filename. Let’s make the code more
-concise by pulling out those differences into separate `if` and `else` lines
-that will assign the values of the status line and the filename to variables;
-we can then use those variables unconditionally in the code to read the file
-and write the response. Listing 21-9 shows the resultant code after replacing
-the large `if` and `else` blocks.
+Hiện tại, hai khối `if` và `else` có nhiều phần lặp lại: cả hai đều đọc file và
+ghi nội dung file vào stream. Điểm khác biệt duy nhất nằm ở dòng trạng thái và
+tên file. Hãy làm cho code gọn gàng hơn bằng cách tách những điểm khác biệt đó
+ra thành các dòng `if` và `else` ngắn gọn chỉ gán giá trị cho dòng trạng thái
+và tên file vào các biến; sau đó ta có thể dùng các biến đó một cách vô điều
+kiện trong phần code đọc file và ghi response. Listing 21-9 cho thấy kết quả
+sau khi thay thế hai khối `if` và `else` dài dòng trước đó.
 
-<Listing number="21-9" file-name="src/main.rs" caption="Refactoring the `if` and `else` blocks to contain only the code that differs between the two cases">
+<Listing number="21-9" file-name="src/main.rs" caption="Refactor các khối `if` và `else` để chỉ giữ lại phần code khác nhau giữa hai trường hợp">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-09/src/main.rs:here}}
@@ -451,23 +462,22 @@ the large `if` and `else` blocks.
 
 </Listing>
 
-Now the `if` and `else` blocks only return the appropriate values for the
-status line and filename in a tuple; we then use destructuring to assign these
-two values to `status_line` and `filename` using a pattern in the `let`
-statement, as discussed in Chapter 19.
+Giờ đây, các khối `if` và `else` chỉ trả về giá trị tương ứng cho dòng trạng
+thái và tên file trong một tuple; sau đó ta dùng kỹ thuật phân rã
+(destructuring) để gán hai giá trị này vào `status_line` và `filename` thông qua
+một pattern trong câu lệnh `let`, như đã bàn ở Chương 19.
 
-The previously duplicated code is now outside the `if` and `else` blocks and
-uses the `status_line` and `filename` variables. This makes it easier to see
-the difference between the two cases, and it means we have only one place to
-update the code if we want to change how the file reading and response writing
-work. The behavior of the code in Listing 21-9 will be the same as that in
-Listing 21-7.
+Phần code từng bị lặp trước đây giờ nằm bên ngoài các khối `if` và `else` và
+sử dụng hai biến `status_line` và `filename`. Điều này giúp ta dễ nhận ra sự
+khác biệt giữa hai trường hợp hơn, đồng thời nghĩa là ta chỉ cần sửa tại một
+nơi duy nhất nếu muốn thay đổi cách đọc file và ghi response. Hành vi của đoạn
+code trong Listing 21-9 hoàn toàn giống với Listing 21-7.
 
-Awesome! We now have a simple web server in approximately 40 lines of Rust code
-that responds to one request with a page of content and responds to all other
-requests with a 404 response.
+Tuyệt vời! Chúng ta vừa có một web server đơn giản chỉ trong khoảng 40 dòng code
+Rust, biết phản hồi một request bằng một trang nội dung và phản hồi tất cả các
+request khác bằng mã 404.
 
-Currently, our server runs in a single thread, meaning it can only serve one
-request at a time. Let’s examine how that can be a problem by simulating some
-slow requests. Then, we’ll fix it so that our server can handle multiple
-requests at once.
+Hiện tại, server của chúng ta chạy trên một thread duy nhất, nghĩa là tại một
+thời điểm nó chỉ phục vụ được một request. Hãy xem điều đó có thể trở thành vấn
+đề ra sao bằng cách mô phỏng một số request chậm. Sau đó, chúng ta sẽ khắc phục
+để server có thể xử lý nhiều request cùng lúc.

@@ -1,11 +1,6 @@
-# Enums and Pattern Matching
+<a id="enums-and-pattern-matching"></a>
 
-In this chapter, we’ll look at enumerations, also referred to as _enums_.
-Enums allow you to define a type by enumerating its possible variants. First
-we’ll define and use an enum to show how an enum can encode meaning along with
-data. Next, we’ll explore a particularly useful enum, called `Option`, which
-expresses that a value can be either something or nothing. Then, we’ll look at
-how pattern matching in the `match` expression makes it easy to run different
-code for different values of an enum. Finally, we’ll cover how the `if let`
-construct is another convenient and concise idiom available to handle enums in
-your code.
+# Enum và Pattern Matching
+
+Trong chương này, chúng ta sẽ tìm hiểu về enumeration, thường được gọi tắt là _enum_.
+Enum cho phép bạn định nghĩa một kiểu dữ liệu bằng cách kể ra toàn bộ các variant có thể có của kiểu đó. Trước hết, chúng ta sẽ định nghĩa và sử dụng một enum để thấy cách enum có thể mã hoá cả ngữ nghĩa lẫn dữ liệu. Tiếp theo, chúng ta sẽ khám phá một enum đặc biệt hữu ích có tên là `Option`, dùng để biểu diễn việc một giá trị có thể là một thứ gì đó hoặc không có gì cả. Sau đó, chúng ta sẽ xem cách pattern matching (*so khớp mẫu*) trong biểu thức `match` giúp bạn dễ dàng chạy những đoạn code khác nhau cho từng giá trị khác nhau của enum. Cuối cùng, chúng ta sẽ tìm hiểu cấu trúc `if let`—một cách viết tiện lợi và gọn gàng khác để xử lý enum trong code của bạn.

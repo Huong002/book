@@ -1,24 +1,9 @@
-# Error Handling
+<a id="error-handling"></a>
 
-Errors are a fact of life in software, so Rust has a number of features for
-handling situations in which something goes wrong. In many cases, Rust requires
-you to acknowledge the possibility of an error and take some action before your
-code will compile. This requirement makes your program more robust by ensuring
-that you’ll discover errors and handle them appropriately before deploying your
-code to production!
+# Xử lý lỗi
 
-Rust groups errors into two major categories: recoverable and unrecoverable
-errors. For a _recoverable error_, such as a _file not found_ error, we most
-likely just want to report the problem to the user and retry the operation.
-_Unrecoverable errors_ are always symptoms of bugs, such as trying to access a
-location beyond the end of an array, and so we want to immediately stop the
-program.
+Lỗi là một phần tất yếu trong phần mềm, vì vậy Rust cung cấp nhiều tính năng phục vụ error handling (*xử lý lỗi*) cho những tình huống có sự cố xảy ra. Trong nhiều trường hợp, Rust yêu cầu bạn phải thừa nhận khả năng xảy ra lỗi và có hành động xử lý trước khi mã nguồn có thể biên dịch. Yêu cầu này giúp chương trình của bạn vững chắc hơn nhờ đảm bảo rằng bạn sẽ phát hiện lỗi và xử lý chúng phù hợp trước khi triển khai mã nguồn lên production!
 
-Most languages don’t distinguish between these two kinds of errors and handle
-both in the same way, using mechanisms such as exceptions. Rust doesn’t have
-exceptions. Instead, it has the type `Result<T, E>` for recoverable errors and
-the `panic!` macro that stops execution when the program encounters an
-unrecoverable error. This chapter covers calling `panic!` first and then talks
-about returning `Result<T, E>` values. Additionally, we’ll explore
-considerations when deciding whether to try to recover from an error or to stop
-execution.
+Rust chia lỗi thành hai nhóm chính: lỗi có thể phục hồi và lỗi không thể phục hồi. Với một _lỗi có thể phục hồi_ (_recoverable error_), chẳng hạn như lỗi _không tìm thấy file_, thông thường ta chỉ muốn báo lại sự cố cho người dùng và thử lại thao tác. Còn _lỗi không thể phục hồi_ (_unrecoverable error_) luôn là dấu hiệu của bug, chẳng hạn như cố truy cập vào vị trí vượt quá cuối một array, vì vậy ta muốn dừng chương trình ngay lập tức.
+
+Phần lớn các ngôn ngữ lập trình không phân biệt giữa hai loại lỗi này và xử lý cả hai theo cùng một cách, thông qua những cơ chế như exception. Rust không có exception. Thay vào đó, Rust có kiểu `Result<T, E>` dành cho các lỗi có thể phục hồi và macro `panic!` giúp dừng thực thi khi chương trình gặp một lỗi không thể phục hồi. Chương này sẽ đề cập đến việc gọi `panic!` trước, rồi mới nói đến việc trả về các giá trị `Result<T, E>`. Ngoài ra, chúng ta cũng sẽ xem xét các yếu tố cần cân nhắc khi quyết định nên cố gắng phục hồi từ một lỗi hay dừng hẳn quá trình thực thi.

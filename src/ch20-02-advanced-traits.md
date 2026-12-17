@@ -1,36 +1,25 @@
-## Advanced Traits
+<a id="advanced-traits"></a>
 
-We first covered traits in the [“Defining Shared Behavior with
-Traits”][traits]<!-- ignore --> section in Chapter 10, but we didn’t discuss
-the more advanced details. Now that you know more about Rust, we can get into
-the nitty-gritty.
+## Trait nâng cao
+
+Chúng ta lần đầu làm quen với trait trong mục [“Định nghĩa hành vi dùng chung với Trait”][traits]<!-- ignore --> ở Chương 10, nhưng khi đó chưa đi sâu vào các chi tiết nâng cao. Giờ bạn đã có nhiều kiến thức hơn về Rust, chúng ta có thể đào sâu vào những phần tinh tế hơn này.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="specifying-placeholder-types-in-trait-definitions-with-associated-types"></a>
 <a id="associated-types"></a>
 
-### Defining Traits with Associated Types
+<a id="defining-traits-with-associated-types"></a>
 
-_Associated types_ connect a type placeholder with a trait such that the trait
-method definitions can use these placeholder types in their signatures. The
-implementor of a trait will specify the concrete type to be used instead of the
-placeholder type for the particular implementation. That way, we can define a
-trait that uses some types without needing to know exactly what those types are
-until the trait is implemented.
+### Định nghĩa Trait với Associated Type
 
-We’ve described most of the advanced features in this chapter as being rarely
-needed. Associated types are somewhere in the middle: They’re used more rarely
-than features explained in the rest of the book but more commonly than many of
-the other features discussed in this chapter.
+_Associated type_ (*kiểu liên kết*) gắn một kiểu giữ chỗ (*type placeholder*) với một trait sao cho phần định nghĩa method của trait có thể dùng các kiểu giữ chỗ đó ngay trong chữ ký của chúng. Bên triển khai trait sẽ chỉ định kiểu cụ thể thay thế cho kiểu giữ chỗ đó đối với từng phần triển khai riêng. Nhờ vậy, ta có thể định nghĩa một trait sử dụng một số kiểu mà chưa cần biết chính xác chúng là kiểu nào cho đến khi trait được triển khai.
 
-One example of a trait with an associated type is the `Iterator` trait that the
-standard library provides. The associated type is named `Item` and stands in
-for the type of the values the type implementing the `Iterator` trait is
-iterating over. The definition of the `Iterator` trait is as shown in Listing
-20-13.
+Chúng ta đã mô tả phần lớn các tính năng nâng cao trong chương này là hiếm khi cần dùng. Associated type nằm ở khoảng giữa: chúng ít gặp hơn các tính năng được giải thích ở phần còn lại của cuốn sách, nhưng lại phổ biến hơn nhiều so với đa số các tính năng khác trong chương này.
 
-<Listing number="20-13" caption="The definition of the `Iterator` trait that has an associated type `Item`">
+Một ví dụ về trait có associated type là trait `Iterator` do thư viện chuẩn cung cấp. Associated type của nó tên là `Item` và đại diện cho kiểu của các giá trị mà kiểu triển khai trait `Iterator` đang duyệt qua. Định nghĩa của trait `Iterator` được trình bày trong Listing 20-13.
+
+<Listing number="20-13" caption="Định nghĩa của trait `Iterator` có associated type `Item`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-13/src/lib.rs}}
@@ -38,16 +27,9 @@ iterating over. The definition of the `Iterator` trait is as shown in Listing
 
 </Listing>
 
-The type `Item` is a placeholder, and the `next` method’s definition shows that
-it will return values of type `Option<Self::Item>`. Implementors of the
-`Iterator` trait will specify the concrete type for `Item`, and the `next`
-method will return an `Option` containing a value of that concrete type.
+Kiểu `Item` là một placeholder, và định nghĩa của method `next` cho thấy nó sẽ trả về các giá trị có kiểu `Option<Self::Item>`. Những kiểu triển khai trait `Iterator` sẽ chỉ định kiểu cụ thể cho `Item`, và method `next` sẽ trả về một `Option` chứa giá trị thuộc kiểu cụ thể đó.
 
-Associated types might seem like a similar concept to generics, in that the
-latter allow us to define a function without specifying what types it can
-handle. To examine the difference between the two concepts, we’ll look at an
-implementation of the `Iterator` trait on a type named `Counter` that specifies
-the `Item` type is `u32`:
+Associated type thoạt nhìn có vẻ giống với generic, ở chỗ generic cũng cho phép ta định nghĩa một hàm mà không cần chỉ định trước các kiểu mà hàm có thể xử lý. Để thấy rõ sự khác biệt giữa hai khái niệm, hãy xem phần triển khai trait `Iterator` trên một kiểu tên là `Counter`, trong đó chỉ định kiểu `Item` là `u32`:
 
 <Listing file-name="src/lib.rs">
 
@@ -57,10 +39,9 @@ the `Item` type is `u32`:
 
 </Listing>
 
-This syntax seems comparable to that of generics. So, why not just define the
-`Iterator` trait with generics, as shown in Listing 20-14?
+Cú pháp này trông khá tương đồng với generic. Vậy tại sao không định nghĩa luôn trait `Iterator` bằng generic, như trong Listing 20-14?
 
-<Listing number="20-14" caption="A hypothetical definition of the `Iterator` trait using generics">
+<Listing number="20-14" caption="Một định nghĩa giả định của trait `Iterator` sử dụng generic">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-14/src/lib.rs}}
@@ -68,50 +49,27 @@ This syntax seems comparable to that of generics. So, why not just define the
 
 </Listing>
 
-The difference is that when using generics, as in Listing 20-14, we must
-annotate the types in each implementation; because we can also implement
-`Iterator<String> for Counter` or any other type, we could have multiple
-implementations of `Iterator` for `Counter`. In other words, when a trait has a
-generic parameter, it can be implemented for a type multiple times, changing
-the concrete types of the generic type parameters each time. When we use the
-`next` method on `Counter`, we would have to provide type annotations to
-indicate which implementation of `Iterator` we want to use.
+Khác biệt nằm ở chỗ khi dùng generic như trong Listing 20-14, ta phải chú thích kiểu ở mỗi lần triển khai; bởi vì ta hoàn toàn có thể triển khai thêm `Iterator<String> for Counter` hoặc bất kỳ kiểu nào khác, tức là có thể có nhiều phần triển khai `Iterator` cho cùng một kiểu `Counter`. Nói cách khác, khi một trait có tham số generic, nó có thể được triển khai cho một kiểu nhiều lần, mỗi lần thay đổi các kiểu cụ thể của tham số kiểu generic đó. Khi dùng method `next` trên `Counter`, ta sẽ phải cung cấp chú thích kiểu để chỉ rõ mình muốn dùng phần triển khai `Iterator` nào.
 
-With associated types, we don’t need to annotate types, because we can’t
-implement a trait on a type multiple times. In Listing 20-13 with the
-definition that uses associated types, we can choose what the type of `Item`
-will be only once because there can be only one `impl Iterator for Counter`. We
-don’t have to specify that we want an iterator of `u32` values everywhere we
-call `next` on `Counter`.
+Với associated type, ta không cần chú thích kiểu như vậy, vì ta không thể triển khai cùng một trait cho một kiểu nhiều lần. Ở Listing 20-13 với định nghĩa dùng associated type, ta chỉ có thể chọn kiểu cho `Item` đúng một lần bởi chỉ tồn tại duy nhất một `impl Iterator for Counter`. Ta không phải lặp lại việc chỉ định rằng mình muốn một iterator các giá trị `u32` ở mọi nơi gọi `next` trên `Counter`.
 
-Associated types also become part of the trait’s contract: Implementors of the
-trait must provide a type to stand in for the associated type placeholder.
-Associated types often have a name that describes how the type will be used,
-and documenting the associated type in the API documentation is a good practice.
+Associated type cũng trở thành một phần trong giao ước (*contract*) của trait: bên triển khai trait bắt buộc phải cung cấp một kiểu thay thế cho placeholder của associated type đó. Associated type thường được đặt tên mô tả cách kiểu sẽ được sử dụng, và việc ghi tài liệu cho associated type trong tài liệu API là một thói quen tốt.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="default-generic-type-parameters-and-operator-overloading"></a>
 
-### Using Default Generic Parameters and Operator Overloading
+<a id="using-default-generic-parameters-and-operator-overloading"></a>
 
-When we use generic type parameters, we can specify a default concrete type for
-the generic type. This eliminates the need for implementors of the trait to
-specify a concrete type if the default type works. You specify a default type
-when declaring a generic type with the `<PlaceholderType=ConcreteType>` syntax.
+### Sử dụng tham số Generic mặc định và nạp chồng toán tử
 
-A great example of a situation where this technique is useful is with _operator
-overloading_, in which you customize the behavior of an operator (such as `+`)
-in particular situations.
+Khi dùng tham số kiểu generic, ta có thể chỉ định một kiểu cụ thể mặc định cho kiểu generic đó. Việc này giúp bên triển khai trait không cần phải chỉ định kiểu cụ thể nếu kiểu mặc định đã phù hợp. Bạn khai báo kiểu mặc định cho một kiểu generic bằng cú pháp `<PlaceholderType=ConcreteType>`.
 
-Rust doesn’t allow you to create your own operators or overload arbitrary
-operators. But you can overload the operations and corresponding traits listed
-in `std::ops` by implementing the traits associated with the operator. For
-example, in Listing 20-15, we overload the `+` operator to add two `Point`
-instances together. We do this by implementing the `Add` trait on a `Point`
-struct.
+Một ví dụ tuyệt vời cho tình huống kỹ thuật này phát huy tác dụng là _nạp chồng toán tử_ (*operator overloading*), trong đó bạn tuỳ chỉnh hành vi của một toán tử (như `+`) trong những ngữ cảnh cụ thể.
 
-<Listing number="20-15" file-name="src/main.rs" caption="Implementing the `Add` trait to overload the `+` operator for `Point` instances">
+Rust không cho phép bạn tự tạo toán tử mới hay nạp chồng tuỳ ý mọi toán tử. Tuy nhiên, bạn có thể nạp chồng các phép toán và trait tương ứng được liệt kê trong `std::ops` bằng cách triển khai những trait gắn với toán tử đó. Chẳng hạn, trong Listing 20-15, ta nạp chồng toán tử `+` để cộng hai instance `Point` lại với nhau. Ta làm điều này bằng cách triển khai trait `Add` trên struct `Point`.
+
+<Listing number="20-15" file-name="src/main.rs" caption="Triển khai trait `Add` để nạp chồng toán tử `+` cho các instance `Point`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-15/src/main.rs}}
@@ -119,13 +77,9 @@ struct.
 
 </Listing>
 
-The `add` method adds the `x` values of two `Point` instances and the `y`
-values of two `Point` instances to create a new `Point`. The `Add` trait has an
-associated type named `Output` that determines the type returned from the `add`
-method.
+Method `add` cộng các giá trị `x` của hai instance `Point` và các giá trị `y` của hai instance `Point` để tạo ra một `Point` mới. Trait `Add` có một associated type tên `Output` dùng để xác định kiểu trả về từ method `add`.
 
-The default generic type in this code is within the `Add` trait. Here is its
-definition:
+Kiểu generic mặc định trong đoạn code này nằm ở phần định nghĩa của trait `Add`. Đây là định nghĩa của nó:
 
 ```rust
 trait Add<Rhs=Self> {
@@ -135,28 +89,13 @@ trait Add<Rhs=Self> {
 }
 ```
 
-This code should look generally familiar: a trait with one method and an
-associated type. The new part is `Rhs=Self`: This syntax is called _default
-type parameters_. The `Rhs` generic type parameter (short for “right-hand
-side”) defines the type of the `rhs` parameter in the `add` method. If we don’t
-specify a concrete type for `Rhs` when we implement the `Add` trait, the type
-of `Rhs` will default to `Self`, which will be the type we’re implementing
-`Add` on.
+Đoạn code này trông hẳn rất quen thuộc: một trait với một method và một associated type. Điểm mới là `Rhs=Self`: cú pháp này gọi là _tham số kiểu mặc định_ (*default type parameters*). Tham số kiểu generic `Rhs` (viết tắt của “right-hand side”, tức vế phải) xác định kiểu của tham số `rhs` trong method `add`. Nếu ta không chỉ định kiểu cụ thể cho `Rhs` khi triển khai trait `Add`, kiểu của `Rhs` sẽ mặc định là `Self`, chính là kiểu mà ta đang triển khai `Add` lên đó.
 
-When we implemented `Add` for `Point`, we used the default for `Rhs` because we
-wanted to add two `Point` instances. Let’s look at an example of implementing
-the `Add` trait where we want to customize the `Rhs` type rather than using the
-default.
+Khi triển khai `Add` cho `Point`, ta đã dùng giá trị mặc định cho `Rhs` vì ta muốn cộng hai instance `Point`. Hãy xem một ví dụ triển khai trait `Add` khác khi ta muốn tuỳ chỉnh kiểu `Rhs` thay vì dùng mặc định.
 
-We have two structs, `Millimeters` and `Meters`, holding values in different
-units. This thin wrapping of an existing type in another struct is known as the
-_newtype pattern_, which we describe in more detail in the [“Implementing
-External Traits with the Newtype Pattern”][newtype]<!-- ignore --> section. We
-want to add values in millimeters to values in meters and have the
-implementation of `Add` do the conversion correctly. We can implement `Add` for
-`Millimeters` with `Meters` as the `Rhs`, as shown in Listing 20-16.
+Giả sử ta có hai struct `Millimeters` và `Meters` lưu giá trị theo hai đơn vị khác nhau. Cách bọc mỏng một kiểu sẵn có bên trong một struct khác như thế này được gọi là _newtype pattern_, thứ mà ta sẽ mô tả kỹ hơn ở mục [“Triển khai Trait bên ngoài với Newtype Pattern”][newtype]<!-- ignore -->. Ta muốn cộng các giá trị milimet với các giá trị mét và để phần triển khai `Add` tự thực hiện phép quy đổi cho đúng. Ta có thể triển khai `Add` cho `Millimeters` với `Meters` làm `Rhs`, như trong Listing 20-16.
 
-<Listing number="20-16" file-name="src/lib.rs" caption="Implementing the `Add` trait on `Millimeters` to add `Millimeters` and `Meters`">
+<Listing number="20-16" file-name="src/lib.rs" caption="Triển khai trait `Add` trên `Millimeters` để cộng `Millimeters` và `Meters`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-16/src/lib.rs}}
@@ -164,45 +103,31 @@ implementation of `Add` do the conversion correctly. We can implement `Add` for
 
 </Listing>
 
-To add `Millimeters` and `Meters`, we specify `impl Add<Meters>` to set the
-value of the `Rhs` type parameter instead of using the default of `Self`.
+Để cộng `Millimeters` và `Meters`, ta chỉ định `impl Add<Meters>` nhằm thiết lập giá trị cho tham số kiểu `Rhs` thay vì dùng mặc định `Self`.
 
-You’ll use default type parameters in two main ways:
+Bạn sẽ dùng tham số kiểu mặc định theo hai cách chính:
 
-1. To extend a type without breaking existing code
-2. To allow customization in specific cases most users won’t need
+1. Để mở rộng một kiểu mà không làm hỏng code hiện có
+2. Để cho phép tuỳ chỉnh trong những trường hợp đặc thù mà đa số người dùng không cần đến
 
-The standard library’s `Add` trait is an example of the second purpose:
-Usually, you’ll add two like types, but the `Add` trait provides the ability to
-customize beyond that. Using a default type parameter in the `Add` trait
-definition means you don’t have to specify the extra parameter most of the
-time. In other words, a bit of implementation boilerplate isn’t needed, making
-it easier to use the trait.
+Trait `Add` trong thư viện chuẩn là ví dụ cho mục đích thứ hai: thông thường, bạn sẽ cộng hai kiểu giống nhau, nhưng trait `Add` vẫn cung cấp khả năng tuỳ chỉnh vượt ra ngoài phạm vi đó. Dùng tham số kiểu mặc định trong định nghĩa trait `Add` đồng nghĩa với việc hầu hết thời gian bạn không cần phải chỉ định thêm tham số. Nói cách khác, giảm bớt được một phần code khuôn mẫu khi triển khai, giúp việc dùng trait dễ dàng hơn.
 
-The first purpose is similar to the second but in reverse: If you want to add a
-type parameter to an existing trait, you can give it a default to allow
-extension of the functionality of the trait without breaking the existing
-implementation code.
+Mục đích thứ nhất tương tự mục đích thứ hai nhưng theo chiều ngược lại: nếu bạn muốn thêm một tham số kiểu vào một trait đã tồn tại, bạn có thể gán cho nó một kiểu mặc định để mở rộng tính năng của trait mà không phá vỡ code triển khai sẵn có.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="fully-qualified-syntax-for-disambiguation-calling-methods-with-the-same-name"></a>
 <a id="disambiguating-between-methods-with-the-same-name"></a>
 
-### Disambiguating Between Identically Named Methods
+<a id="disambiguating-between-identically-named-methods"></a>
 
-Nothing in Rust prevents a trait from having a method with the same name as
-another trait’s method, nor does Rust prevent you from implementing both traits
-on one type. It’s also possible to implement a method directly on the type with
-the same name as methods from traits.
+### Phân biệt giữa các Method trùng tên
 
-When calling methods with the same name, you’ll need to tell Rust which one you
-want to use. Consider the code in Listing 20-17 where we’ve defined two traits,
-`Pilot` and `Wizard`, that both have a method called `fly`. We then implement
-both traits on a type `Human` that already has a method named `fly` implemented
-on it. Each `fly` method does something different.
+Rust không hề ngăn cản một trait có method trùng tên với method của trait khác, cũng không cấm bạn triển khai cả hai trait đó trên cùng một kiểu. Thậm chí bạn còn có thể triển khai trực tiếp trên chính kiểu đó một method trùng tên với các method từ trait.
 
-<Listing number="20-17" file-name="src/main.rs" caption="Two traits are defined to have a `fly` method and are implemented on the `Human` type, and a `fly` method is implemented on `Human` directly.">
+Khi gọi các method có cùng tên như vậy, bạn sẽ cần nói rõ cho Rust biết bạn muốn gọi method nào. Hãy xét đoạn code trong Listing 20-17, nơi ta định nghĩa hai trait `Pilot` và `Wizard` đều có method tên `fly`. Sau đó ta triển khai cả hai trait lên kiểu `Human`, kiểu mà vốn đã có một method tên `fly` được triển khai trực tiếp trên nó. Mỗi method `fly` thực hiện một hành động khác nhau.
+
+<Listing number="20-17" file-name="src/main.rs" caption="Hai trait đều định nghĩa method `fly` và được triển khai trên kiểu `Human`, đồng thời `Human` cũng có method `fly` triển khai trực tiếp.">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-17/src/main.rs:here}}
@@ -210,10 +135,9 @@ on it. Each `fly` method does something different.
 
 </Listing>
 
-When we call `fly` on an instance of `Human`, the compiler defaults to calling
-the method that is directly implemented on the type, as shown in Listing 20-18.
+Khi gọi `fly` trên một instance của `Human`, compiler mặc định sẽ gọi method được triển khai trực tiếp trên kiểu đó, như minh hoạ ở Listing 20-18.
 
-<Listing number="20-18" file-name="src/main.rs" caption="Calling `fly` on an instance of `Human`">
+<Listing number="20-18" file-name="src/main.rs" caption="Gọi `fly` trên một instance của `Human`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-18/src/main.rs:here}}
@@ -221,14 +145,11 @@ the method that is directly implemented on the type, as shown in Listing 20-18.
 
 </Listing>
 
-Running this code will print `*waving arms furiously*`, showing that Rust
-called the `fly` method implemented on `Human` directly.
+Chạy đoạn code này sẽ in ra `*waving arms furiously*`, cho thấy Rust đã gọi method `fly` được triển khai trực tiếp trên `Human`.
 
-To call the `fly` methods from either the `Pilot` trait or the `Wizard` trait,
-we need to use more explicit syntax to specify which `fly` method we mean.
-Listing 20-19 demonstrates this syntax.
+Để gọi các method `fly` từ trait `Pilot` hoặc trait `Wizard`, ta cần dùng cú pháp tường minh hơn nhằm chỉ rõ mình muốn gọi method `fly` nào. Listing 20-19 minh hoạ cú pháp này.
 
-<Listing number="20-19" file-name="src/main.rs" caption="Specifying which trait’s `fly` method we want to call">
+<Listing number="20-19" file-name="src/main.rs" caption="Chỉ định rõ muốn gọi method `fly` của trait nào">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-19/src/main.rs:here}}
@@ -236,32 +157,19 @@ Listing 20-19 demonstrates this syntax.
 
 </Listing>
 
-Specifying the trait name before the method name clarifies to Rust which
-implementation of `fly` we want to call. We could also write
-`Human::fly(&person)`, which is equivalent to the `person.fly()` that we used
-in Listing 20-19, but this is a bit longer to write if we don’t need to
-disambiguate.
+Việc ghi rõ tên trait trước tên method giúp Rust hiểu chính xác ta muốn gọi phần triển khai `fly` nào. Ta cũng có thể viết `Human::fly(&person)`, tương đương với `person.fly()` đã dùng ở Listing 20-19, nhưng viết vậy sẽ hơi dài dòng nếu không cần phân biệt trùng tên.
 
-Running this code prints the following:
+Chạy đoạn code này sẽ in ra kết quả sau:
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-19/output.txt}}
 ```
 
-Because the `fly` method takes a `self` parameter, if we had two _types_ that
-both implement one _trait_, Rust could figure out which implementation of a
-trait to use based on the type of `self`.
+Bởi vì method `fly` có nhận tham số `self`, nên nếu ta có hai _kiểu_ cùng triển khai một _trait_, Rust vẫn có thể tự suy ra cần dùng phần triển khai nào của trait dựa trên kiểu của `self`.
 
-However, associated functions that are not methods don’t have a `self`
-parameter. When there are multiple types or traits that define non-method
-functions with the same function name, Rust doesn’t always know which type you
-mean unless you use fully qualified syntax. For example, in Listing 20-20, we
-create a trait for an animal shelter that wants to name all baby dogs Spot. We
-make an `Animal` trait with an associated non-method function `baby_name`. The
-`Animal` trait is implemented for the struct `Dog`, on which we also provide an
-associated non-method function `baby_name` directly.
+Tuy nhiên, các associated function không phải method lại không có tham số `self`. Khi có nhiều kiểu hoặc nhiều trait cùng định nghĩa các hàm không phải method mang tên giống nhau, Rust không phải lúc nào cũng biết bạn muốn nhắm tới kiểu nào, trừ phi bạn sử dụng cú pháp đầy đủ (*fully qualified syntax*). Chẳng hạn, trong Listing 20-20, ta tạo một trait cho một trại cứu hộ động vật muốn đặt tên mọi chú chó con là Spot. Ta tạo trait `Animal` với associated function không phải method là `baby_name`. Trait `Animal` được triển khai cho struct `Dog`, và trên `Dog` ta cũng cung cấp trực tiếp một associated function không phải method tên là `baby_name`.
 
-<Listing number="20-20" file-name="src/main.rs" caption="A trait with an associated function and a type with an associated function of the same name that also implements the trait">
+<Listing number="20-20" file-name="src/main.rs" caption="Một trait có associated function và một kiểu có associated function trùng tên đồng thời triển khai trait đó">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-20/src/main.rs}}
@@ -269,26 +177,17 @@ associated non-method function `baby_name` directly.
 
 </Listing>
 
-We implement the code for naming all puppies Spot in the `baby_name` associated
-function that is defined on `Dog`. The `Dog` type also implements the trait
-`Animal`, which describes characteristics that all animals have. Baby dogs are
-called puppies, and that is expressed in the implementation of the `Animal`
-trait on `Dog` in the `baby_name` function associated with the `Animal` trait.
+Ta viết phần code đặt tên mọi chú chó con là Spot trong associated function `baby_name` định nghĩa trực tiếp trên `Dog`. Kiểu `Dog` cũng triển khai trait `Animal`, trait mô tả những đặc trưng chung của mọi loài động vật. Chó con trong tiếng Anh được gọi là puppy, và điều đó được thể hiện trong phần triển khai trait `Animal` trên `Dog` ở hàm `baby_name` gắn với trait `Animal`.
 
-In `main`, we call the `Dog::baby_name` function, which calls the associated
-function defined on `Dog` directly. This code prints the following:
+Trong `main`, ta gọi hàm `Dog::baby_name`, lệnh này gọi trực tiếp associated function định nghĩa trên `Dog`. Đoạn code in ra kết quả sau:
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-20/output.txt}}
 ```
 
-This output isn’t what we wanted. We want to call the `baby_name` function that
-is part of the `Animal` trait that we implemented on `Dog` so that the code
-prints `A baby dog is called a puppy`. The technique of specifying the trait
-name that we used in Listing 20-19 doesn’t help here; if we change `main` to
-the code in Listing 20-21, we’ll get a compilation error.
+Kết quả này không phải thứ ta muốn. Ta muốn gọi hàm `baby_name` thuộc trait `Animal` đã triển khai trên `Dog` để chương trình in ra `A baby dog is called a puppy`. Kỹ thuật ghi rõ tên trait như ta đã dùng ở Listing 20-19 không giúp ích được ở đây; nếu đổi `main` thành đoạn code trong Listing 20-21, ta sẽ gặp lỗi biên dịch.
 
-<Listing number="20-21" file-name="src/main.rs" caption="Attempting to call the `baby_name` function from the `Animal` trait, but Rust doesn’t know which implementation to use">
+<Listing number="20-21" file-name="src/main.rs" caption="Thử gọi hàm `baby_name` từ trait `Animal`, nhưng Rust không biết phải dùng phần triển khai nào">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-21/src/main.rs:here}}
@@ -296,20 +195,15 @@ the code in Listing 20-21, we’ll get a compilation error.
 
 </Listing>
 
-Because `Animal::baby_name` doesn’t have a `self` parameter, and there could be
-other types that implement the `Animal` trait, Rust can’t figure out which
-implementation of `Animal::baby_name` we want. We’ll get this compiler error:
+Vì `Animal::baby_name` không có tham số `self`, và có thể có nhiều kiểu khác cũng triển khai trait `Animal`, Rust không thể đoán được ta muốn gọi phần triển khai `Animal::baby_name` nào. Ta sẽ nhận được lỗi compiler sau:
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-21/output.txt}}
 ```
 
-To disambiguate and tell Rust that we want to use the implementation of
-`Animal` for `Dog` as opposed to the implementation of `Animal` for some other
-type, we need to use fully qualified syntax. Listing 20-22 demonstrates how to
-use fully qualified syntax.
+Để phân biệt rạch ròi và chỉ cho Rust biết ta muốn dùng phần triển khai `Animal` cho `Dog` thay vì phần triển khai `Animal` cho một kiểu nào khác, ta cần dùng cú pháp đầy đủ. Listing 20-22 minh hoạ cách dùng cú pháp đầy đủ.
 
-<Listing number="20-22" file-name="src/main.rs" caption="Using fully qualified syntax to specify that we want to call the `baby_name` function from the `Animal` trait as implemented on `Dog`">
+<Listing number="20-22" file-name="src/main.rs" caption="Dùng cú pháp đầy đủ để chỉ rõ muốn gọi hàm `baby_name` từ trait `Animal` được triển khai trên `Dog`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-22/src/main.rs:here}}
@@ -317,47 +211,31 @@ use fully qualified syntax.
 
 </Listing>
 
-We’re providing Rust with a type annotation within the angle brackets, which
-indicates we want to call the `baby_name` method from the `Animal` trait as
-implemented on `Dog` by saying that we want to treat the `Dog` type as an
-`Animal` for this function call. This code will now print what we want:
+Ta cung cấp cho Rust một chú thích kiểu nằm trong cặp ngoặc nhọn, qua đó báo rằng ta muốn gọi method `baby_name` từ trait `Animal` triển khai trên `Dog` bằng cách xem kiểu `Dog` như một `Animal` cho lời gọi hàm này. Đoạn code giờ sẽ in ra đúng kết quả mong muốn:
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-22/output.txt}}
 ```
 
-In general, fully qualified syntax is defined as follows:
+Nhìn chung, cú pháp đầy đủ có dạng như sau:
 
 ```rust,ignore
 <Type as Trait>::function(receiver_if_method, next_arg, ...);
 ```
 
-For associated functions that aren’t methods, there would not be a `receiver`:
-There would only be the list of other arguments. You could use fully qualified
-syntax everywhere that you call functions or methods. However, you’re allowed
-to omit any part of this syntax that Rust can figure out from other information
-in the program. You only need to use this more verbose syntax in cases where
-there are multiple implementations that use the same name and Rust needs help
-to identify which implementation you want to call.
+Đối với các associated function không phải method, sẽ không có `receiver`: chỉ có danh sách các đối số còn lại. Bạn có thể dùng cú pháp đầy đủ ở bất cứ đâu bạn gọi hàm hoặc method. Tuy nhiên, bạn được phép lược bỏ bất kỳ phần nào của cú pháp này mà Rust có thể tự suy ra từ các thông tin khác trong chương trình. Bạn chỉ cần dùng đến cú pháp dài dòng này trong những trường hợp có nhiều phần triển khai trùng tên và Rust cần được trợ giúp để xác định chính xác phần triển khai bạn muốn gọi.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-supertraits-to-require-one-traits-functionality-within-another-trait"></a>
 
-### Using Supertraits
+<a id="using-supertraits"></a>
 
-Sometimes you might write a trait definition that depends on another trait: For
-a type to implement the first trait, you want to require that type to also
-implement the second trait. You would do this so that your trait definition can
-make use of the associated items of the second trait. The trait your trait
-definition is relying on is called a _supertrait_ of your trait.
+### Sử dụng Supertrait
 
-For example, let’s say we want to make an `OutlinePrint` trait with an
-`outline_print` method that will print a given value formatted so that it’s
-framed in asterisks. That is, given a `Point` struct that implements the
-standard library trait `Display` to result in `(x, y)`, when we call
-`outline_print` on a `Point` instance that has `1` for `x` and `3` for `y`, it
-should print the following:
+Đôi khi bạn viết một định nghĩa trait mà lại phụ thuộc vào một trait khác: để một kiểu triển khai được trait thứ nhất, bạn muốn yêu cầu kiểu đó cũng phải triển khai trait thứ hai. Bạn làm vậy để phần định nghĩa trait của mình có thể sử dụng các item liên kết của trait thứ hai. Trait mà định nghĩa trait của bạn dựa vào được gọi là _supertrait_ của trait đó.
+
+Ví dụ, giả sử ta muốn tạo trait `OutlinePrint` có method `outline_print` giúp in một giá trị ra màn hình được đóng khung bằng các dấu hoa thị. Nghĩa là với một struct `Point` triển khai trait `Display` của thư viện chuẩn để hiển thị dạng `(x, y)`, khi ta gọi `outline_print` trên một instance `Point` có `x` là `1` và `y` là `3`, nó sẽ in ra như sau:
 
 ```text
 **********
@@ -367,15 +245,9 @@ should print the following:
 **********
 ```
 
-In the implementation of the `outline_print` method, we want to use the
-`Display` trait’s functionality. Therefore, we need to specify that the
-`OutlinePrint` trait will work only for types that also implement `Display` and
-provide the functionality that `OutlinePrint` needs. We can do that in the
-trait definition by specifying `OutlinePrint: Display`. This technique is
-similar to adding a trait bound to the trait. Listing 20-23 shows an
-implementation of the `OutlinePrint` trait.
+Trong phần triển khai method `outline_print`, ta muốn dùng chức năng của trait `Display`. Do đó, ta cần quy định rằng trait `OutlinePrint` chỉ hoạt động với những kiểu cũng triển khai `Display` và cung cấp tính năng mà `OutlinePrint` cần. Ta có thể làm điều đó ngay trong định nghĩa trait bằng cách viết `OutlinePrint: Display`. Kỹ thuật này tương tự như thêm một trait bound vào cho chính trait đó. Listing 20-23 trình bày phần triển khai của trait `OutlinePrint`.
 
-<Listing number="20-23" file-name="src/main.rs" caption="Implementing the `OutlinePrint` trait that requires the functionality from `Display`">
+<Listing number="20-23" file-name="src/main.rs" caption="Triển khai trait `OutlinePrint` có yêu cầu chức năng từ `Display`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-23/src/main.rs:here}}
@@ -383,15 +255,9 @@ implementation of the `OutlinePrint` trait.
 
 </Listing>
 
-Because we’ve specified that `OutlinePrint` requires the `Display` trait, we
-can use the `to_string` function that is automatically implemented for any type
-that implements `Display`. If we tried to use `to_string` without adding a
-colon and specifying the `Display` trait after the trait name, we’d get an
-error saying that no method named `to_string` was found for the type `&Self` in
-the current scope.
+Vì đã chỉ định rằng `OutlinePrint` đòi hỏi trait `Display`, ta có thể dùng hàm `to_string` vốn được tự động triển khai cho mọi kiểu có triển khai `Display`. Nếu ta thử dùng `to_string` mà không thêm dấu hai chấm và tên trait `Display` sau tên trait, ta sẽ gặp lỗi báo rằng không tìm thấy method nào tên `to_string` cho kiểu `&Self` trong scope hiện tại.
 
-Let’s see what happens when we try to implement `OutlinePrint` on a type that
-doesn’t implement `Display`, such as the `Point` struct:
+Hãy xem chuyện gì xảy ra khi ta thử triển khai `OutlinePrint` trên một kiểu chưa triển khai `Display`, chẳng hạn struct `Point`:
 
 <Listing file-name="src/main.rs">
 
@@ -401,14 +267,13 @@ doesn’t implement `Display`, such as the `Point` struct:
 
 </Listing>
 
-We get an error saying that `Display` is required but not implemented:
+Ta nhận được lỗi báo rằng `Display` là bắt buộc nhưng chưa được triển khai:
 
 ```console
 {{#include ../listings/ch20-advanced-features/no-listing-02-impl-outlineprint-for-point/output.txt}}
 ```
 
-To fix this, we implement `Display` on `Point` and satisfy the constraint that
-`OutlinePrint` requires, like so:
+Để khắc phục, ta triển khai `Display` cho `Point` nhằm đáp ứng ràng buộc mà `OutlinePrint` đòi hỏi, như sau:
 
 <Listing file-name="src/main.rs">
 
@@ -418,37 +283,23 @@ To fix this, we implement `Display` on `Point` and satisfy the constraint that
 
 </Listing>
 
-Then, implementing the `OutlinePrint` trait on `Point` will compile
-successfully, and we can call `outline_print` on a `Point` instance to display
-it within an outline of asterisks.
+Khi đó, việc triển khai trait `OutlinePrint` cho `Point` sẽ biên dịch thành công, và ta có thể gọi `outline_print` trên một instance `Point` để hiển thị nó bên trong khung viền dấu hoa thị.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-the-newtype-pattern-to-implement-external-traits-on-external-types"></a>
 <a id="using-the-newtype-pattern-to-implement-external-traits"></a>
 
-### Implementing External Traits with the Newtype Pattern
+<a id="implementing-external-traits-with-the-newtype-pattern"></a>
 
-In the [“Implementing a Trait on a Type”][implementing-a-trait-on-a-type]<!--
-ignore --> section in Chapter 10, we mentioned the orphan rule that states
-we’re only allowed to implement a trait on a type if either the trait or the
-type, or both, are local to our crate. It’s possible to get around this
-restriction using the newtype pattern, which involves creating a new type in a
-tuple struct. (We covered tuple structs in the [“Creating Different Types with
-Tuple Structs”][tuple-structs]<!-- ignore --> section in Chapter 5.) The tuple
-struct will have one field and be a thin wrapper around the type for which we
-want to implement a trait. Then, the wrapper type is local to our crate, and we
-can implement the trait on the wrapper. _Newtype_ is a term that originates
-from the Haskell programming language. There is no runtime performance penalty
-for using this pattern, and the wrapper type is elided at compile time.
+### Triển khai Trait bên ngoài với Newtype Pattern
 
-As an example, let’s say we want to implement `Display` on `Vec<T>`, which the
-orphan rule prevents us from doing directly because the `Display` trait and the
-`Vec<T>` type are defined outside our crate. We can make a `Wrapper` struct
-that holds an instance of `Vec<T>`; then, we can implement `Display` on
-`Wrapper` and use the `Vec<T>` value, as shown in Listing 20-24.
+Ở mục [“Triển khai một Trait trên một kiểu”][implementing-a-trait-on-a-type]<!--
+ignore --> trong Chương 10, chúng ta đã nhắc tới quy tắc mồ côi (*orphan rule*) quy định rằng ta chỉ được phép triển khai một trait cho một kiểu nếu ít nhất trait đó hoặc kiểu đó, hoặc cả hai, nằm cục bộ trong crate của ta. Có thể đi vòng qua hạn chế này bằng cách dùng newtype pattern—tức tạo một kiểu mới thông qua tuple struct. (Chúng ta đã học về tuple struct ở mục [“Tạo các kiểu khác nhau với Tuple Struct”][tuple-structs]<!-- ignore --> trong Chương 5.) Tuple struct này sẽ có một trường duy nhất và đóng vai trò như một lớp vỏ bọc mỏng quanh kiểu mà ta muốn triển khai trait cho nó. Khi đó, kiểu vỏ bọc là cục bộ trong crate của ta, nên ta có thể triển khai trait lên lớp vỏ bọc đó. _Newtype_ là một thuật ngữ bắt nguồn từ ngôn ngữ lập trình Haskell. Không hề có chi phí hiệu năng nào tại runtime khi dùng pattern này, và kiểu vỏ bọc sẽ bị lược bỏ tại thời điểm biên dịch.
 
-<Listing number="20-24" file-name="src/main.rs" caption="Creating a `Wrapper` type around `Vec<String>` to implement `Display`">
+Ví dụ, giả sử ta muốn triển khai `Display` cho `Vec<T>`, điều mà orphan rule ngăn không cho làm trực tiếp vì cả trait `Display` lẫn kiểu `Vec<T>` đều được định nghĩa bên ngoài crate của ta. Ta có thể tạo một struct `Wrapper` chứa một instance của `Vec<T>`; sau đó, ta triển khai `Display` cho `Wrapper` và dùng giá trị `Vec<T>` bên trong, như minh hoạ ở Listing 20-24.
+
+<Listing number="20-24" file-name="src/main.rs" caption="Tạo kiểu `Wrapper` bọc quanh `Vec<String>` để triển khai `Display`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-24/src/main.rs}}
@@ -456,24 +307,11 @@ that holds an instance of `Vec<T>`; then, we can implement `Display` on
 
 </Listing>
 
-The implementation of `Display` uses `self.0` to access the inner `Vec<T>`
-because `Wrapper` is a tuple struct and `Vec<T>` is the item at index 0 in the
-tuple. Then, we can use the functionality of the `Display` trait on `Wrapper`.
+Phần triển khai `Display` sử dụng `self.0` để truy cập `Vec<T>` bên trong vì `Wrapper` là một tuple struct và `Vec<T>` nằm ở chỉ mục 0 của tuple. Sau đó, ta có thể dùng chức năng của trait `Display` trên `Wrapper`.
 
-The downside of using this technique is that `Wrapper` is a new type, so it
-doesn’t have the methods of the value it’s holding. We would have to implement
-all the methods of `Vec<T>` directly on `Wrapper` such that the methods
-delegate to `self.0`, which would allow us to treat `Wrapper` exactly like a
-`Vec<T>`. If we wanted the new type to have every method the inner type has,
-implementing the `Deref` trait on the `Wrapper` to return the inner type would
-be a solution (we discussed implementing the `Deref` trait in the [“Treating
-Smart Pointers Like Regular References”][smart-pointer-deref]<!-- ignore -->
-section in Chapter 15). If we didn’t want the `Wrapper` type to have all the
-methods of the inner type—for example, to restrict the `Wrapper` type’s
-behavior—we would have to implement just the methods we do want manually.
+Nhược điểm của kỹ thuật này là `Wrapper` là một kiểu mới, nên nó không có sẵn các method của giá trị mà nó đang bọc. Ta sẽ phải tự triển khai trực tiếp trên `Wrapper` tất cả các method của `Vec<T>` sao cho chúng uỷ quyền xử lý sang `self.0`, nhờ vậy mới có thể dùng `Wrapper` hệt như một `Vec<T>`. Nếu muốn kiểu mới có mọi method của kiểu bên trong, triển khai trait `Deref` trên `Wrapper` để trả về kiểu bên trong sẽ là một giải pháp (ta đã thảo luận việc triển khai trait `Deref` ở mục [“Đối xử với Smart Pointer như Reference thông thường”][smart-pointer-deref]<!-- ignore --> trong Chương 15). Còn nếu không muốn kiểu `Wrapper` sở hữu toàn bộ method của kiểu bên trong—chẳng hạn để giới hạn hành vi của `Wrapper`—thì ta chỉ cần triển khai thủ công đúng những method mình muốn.
 
-This newtype pattern is also useful even when traits are not involved. Let’s
-switch focus and look at some advanced ways to interact with Rust’s type system.
+Newtype pattern này cũng rất hữu ích ngay cả khi không liên quan tới trait. Hãy chuyển sang mục tiếp theo để xem một số cách tương tác nâng cao với hệ thống kiểu của Rust.
 
 [newtype]: ch20-02-advanced-traits.html#implementing-external-traits-with-the-newtype-pattern
 [implementing-a-trait-on-a-type]: ch10-02-traits.html#implementing-a-trait-on-a-type

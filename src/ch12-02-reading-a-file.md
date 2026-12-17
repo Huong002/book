@@ -1,13 +1,14 @@
-## Reading a File
+<a id="reading-a-file"></a>
 
-Now we’ll add functionality to read the file specified in the `file_path`
-argument. First, we need a sample file to test it with: We’ll use a file with a
-small amount of text over multiple lines with some repeated words. Listing 12-3
-has an Emily Dickinson poem that will work well! Create a file called
-_poem.txt_ at the root level of your project, and enter the poem “I’m Nobody!
-Who are you?”
+## Đọc một file
 
-<Listing number="12-3" file-name="poem.txt" caption="A poem by Emily Dickinson makes a good test case.">
+Giờ chúng ta sẽ thêm chức năng đọc file được chỉ định trong đối số `file_path`.
+Trước hết, chúng ta cần một file mẫu để thử nghiệm: hãy dùng một file có lượng
+văn bản nhỏ trải qua nhiều dòng với một số từ lặp lại. Listing 12-3 có một bài
+thơ của Emily Dickinson rất phù hợp! Hãy tạo một file tên là _poem.txt_ ở thư
+mục gốc của dự án và nhập bài thơ “I’m Nobody! Who are you?” vào đó.
+
+<Listing number="12-3" file-name="poem.txt" caption="Một bài thơ của Emily Dickinson là dữ liệu kiểm thử rất phù hợp.">
 
 ```text
 {{#include ../listings/ch12-an-io-project/listing-12-03/poem.txt}}
@@ -15,10 +16,10 @@ Who are you?”
 
 </Listing>
 
-With the text in place, edit _src/main.rs_ and add code to read the file, as
-shown in Listing 12-4.
+Khi đã có sẵn văn bản mẫu, hãy chỉnh sửa _src/main.rs_ và thêm đoạn code đọc
+file như trong Listing 12-4.
 
-<Listing number="12-4" file-name="src/main.rs" caption="Reading the contents of the file specified by the second argument">
+<Listing number="12-4" file-name="src/main.rs" caption="Đọc nội dung của file được chỉ định bởi đối số thứ hai">
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-04/src/main.rs:here}}
@@ -26,31 +27,29 @@ shown in Listing 12-4.
 
 </Listing>
 
-First, we bring in a relevant part of the standard library with a `use`
-statement: We need `std::fs` to handle files.
+Đầu tiên, chúng ta đưa phần liên quan của thư viện chuẩn vào scope bằng câu
+lệnh `use`: ta cần `std::fs` để làm việc với file.
 
-In `main`, the new statement `fs::read_to_string` takes the `file_path`, opens
-that file, and returns a value of type `std::io::Result<String>` that contains
-the file’s contents.
+Trong `main`, câu lệnh mới `fs::read_to_string` nhận `file_path`, mở file đó và
+trả về một giá trị kiểu `std::io::Result<String>` chứa nội dung của file.
 
-After that, we again add a temporary `println!` statement that prints the value
-of `contents` after the file is read so that we can check that the program is
-working so far.
+Sau đó, chúng ta lại thêm một câu lệnh `println!` tạm thời để in giá trị của
+`contents` sau khi đọc file nhằm kiểm tra xem chương trình đến bước này đã hoạt
+động chưa.
 
-Let’s run this code with any string as the first command line argument (because
-we haven’t implemented the searching part yet) and the _poem.txt_ file as the
-second argument:
+Hãy chạy đoạn code này với một chuỗi bất kỳ làm đối số dòng lệnh đầu tiên (vì
+chúng ta chưa cài đặt phần tìm kiếm) và file _poem.txt_ làm đối số thứ hai:
 
 ```console
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-04/output.txt}}
 ```
 
-Great! The code read and then printed the contents of the file. But the code
-has a few flaws. At the moment, the `main` function has multiple
-responsibilities: Generally, functions are clearer and easier to maintain if
-each function is responsible for only one idea. The other problem is that we’re
-not handling errors as well as we could. The program is still small, so these
-flaws aren’t a big problem, but as the program grows, it will be harder to fix
-them cleanly. It’s a good practice to begin refactoring early on when
-developing a program because it’s much easier to refactor smaller amounts of
-code. We’ll do that next.
+Tuyệt! Code đã đọc rồi in ra nội dung của file. Tuy nhiên, đoạn code này vẫn
+còn vài hạn chế. Hiện tại, hàm `main` đang đảm nhiệm nhiều trách nhiệm: nhìn
+chung, các hàm sẽ rõ ràng và dễ bảo trì hơn nếu mỗi hàm chỉ chịu trách nhiệm cho
+một ý tưởng duy nhất. Vấn đề khác là chúng ta chưa xử lý lỗi tốt như mong muốn.
+Chương trình vẫn còn nhỏ nên những thiếu sót này chưa phải vấn đề lớn, nhưng khi
+chương trình phình to ra, việc sửa chúng một cách gọn gàng sẽ khó khăn hơn nhiều.
+Một thói quen tốt là bắt đầu tái cấu trúc sớm khi phát triển chương trình, vì
+tái cấu trúc trên lượng code nhỏ dễ hơn rất nhiều. Chúng ta sẽ làm điều đó ngay
+tiếp theo.

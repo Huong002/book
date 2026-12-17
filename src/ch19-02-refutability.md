@@ -1,33 +1,16 @@
-## Refutability: Whether a Pattern Might Fail to Match
+<a id="refutability-whether-a-pattern-might-fail-to-match"></a>
 
-Patterns come in two forms: refutable and irrefutable. Patterns that will match
-for any possible value passed are _irrefutable_. An example would be `x` in the
-statement `let x = 5;` because `x` matches anything and therefore cannot fail
-to match. Patterns that can fail to match for some possible value are
-_refutable_. An example would be `Some(x)` in the expression `if let Some(x) =
-a_value` because if the value in the `a_value` variable is `None` rather than
-`Some`, the `Some(x)` pattern will not match.
+## Refutability: Liệu một Pattern có thể không khớp
 
-Function parameters, `let` statements, and `for` loops can only accept
-irrefutable patterns because the program cannot do anything meaningful when
-values don’t match. The `if let` and `while let` expressions and the
-`let...else` statement accept refutable and irrefutable patterns, but the
-compiler warns against irrefutable patterns because, by definition, they’re
-intended to handle possible failure: The functionality of a conditional is in
-its ability to perform differently depending on success or failure.
+Pattern có hai dạng: refutable và irrefutable. Những pattern sẽ khớp với mọi giá trị có thể được truyền vào là _irrefutable_ (*luôn khớp / bất khả bác bỏ*). Một ví dụ là `x` trong câu lệnh `let x = 5;` vì `x` khớp với bất cứ thứ gì và do đó không thể không khớp. Những pattern có thể không khớp với một số giá trị nào đó là _refutable_ (*có thể không khớp / có thể bác bỏ*). Một ví dụ là `Some(x)` trong biểu thức `if let Some(x) = a_value` vì nếu giá trị trong biến `a_value` là `None` thay vì `Some`, pattern `Some(x)` sẽ không khớp.
 
-In general, you shouldn’t have to worry about the distinction between refutable
-and irrefutable patterns; however, you do need to be familiar with the concept
-of refutability so that you can respond when you see it in an error message. In
-those cases, you’ll need to change either the pattern or the construct you’re
-using the pattern with, depending on the intended behavior of the code.
+Tham số hàm, câu lệnh `let`, và vòng lặp `for` chỉ có thể chấp nhận các pattern irrefutable bởi vì chương trình không thể làm gì có nghĩa khi giá trị không khớp. Các biểu thức `if let` và `while let` cùng câu lệnh `let...else` chấp nhận cả pattern refutable lẫn irrefutable, nhưng compiler sẽ cảnh báo đối với pattern irrefutable vì về bản chất, chúng được thiết kế để xử lý khả năng thất bại: công dụng của một cấu trúc điều kiện nằm ở khả năng thực hiện các hành động khác nhau tuỳ thuộc vào việc khớp thành công hay thất bại.
 
-Let’s look at an example of what happens when we try to use a refutable pattern
-where Rust requires an irrefutable pattern and vice versa. Listing 19-8 shows a
-`let` statement, but for the pattern, we’ve specified `Some(x)`, a refutable
-pattern. As you might expect, this code will not compile.
+Nói chung, bạn không cần phải bận tâm quá nhiều về sự phân biệt giữa pattern refutable và irrefutable; tuy nhiên, bạn cần nắm được khái niệm refutability để có thể xử lý khi gặp nó trong thông báo lỗi. Trong những trường hợp đó, bạn sẽ cần thay đổi pattern hoặc cấu trúc đang dùng với pattern đó, tuỳ thuộc vào hành vi mong muốn của đoạn code.
 
-<Listing number="19-8" caption="Attempting to use a refutable pattern with `let`">
+Hãy xem một ví dụ về chuyện gì xảy ra khi ta cố dùng một pattern refutable ở nơi Rust đòi hỏi một pattern irrefutable và ngược lại. Listing 19-8 trình bày một câu lệnh `let`, nhưng ở vị trí pattern, chúng ta lại chỉ định `Some(x)`—một pattern refutable. Như bạn có thể đoán, đoạn code này sẽ không biên dịch được.
+
+<Listing number="19-8" caption="Thử dùng một pattern refutable với `let`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-08/src/main.rs:here}}
@@ -35,26 +18,17 @@ pattern. As you might expect, this code will not compile.
 
 </Listing>
 
-If `some_option_value` were a `None` value, it would fail to match the pattern
-`Some(x)`, meaning the pattern is refutable. However, the `let` statement can
-only accept an irrefutable pattern because there is nothing valid the code can
-do with a `None` value. At compile time, Rust will complain that we’ve tried to
-use a refutable pattern where an irrefutable pattern is required:
+Nếu `some_option_value` mang giá trị `None`, nó sẽ không khớp với pattern `Some(x)`, nghĩa là pattern này là refutable. Tuy nhiên, câu lệnh `let` chỉ có thể nhận một pattern irrefutable vì không có hành động hợp lệ nào mà code có thể làm với giá trị `None`. Tại thời điểm biên dịch, Rust sẽ phàn nàn rằng chúng ta đã cố dùng một pattern refutable ở nơi yêu cầu pattern irrefutable:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-08/output.txt}}
 ```
 
-Because we didn’t cover (and couldn’t cover!) every valid value with the
-pattern `Some(x)`, Rust rightfully produces a compiler error.
+Vì chúng ta đã không bao phủ (và không thể bao phủ!) mọi giá trị hợp lệ bằng pattern `Some(x)`, Rust hoàn toàn có lý khi báo lỗi compiler.
 
-If we have a refutable pattern where an irrefutable pattern is needed, we can
-fix it by changing the code that uses the pattern: Instead of using `let`, we
-can use `let...else`. Then, if the pattern doesn’t match, the code in the curly
-brackets will handle the value. Listing 19-9 shows how to fix the code in
-Listing 19-8.
+Nếu chúng ta có một pattern refutable ở nơi cần một pattern irrefutable, ta có thể sửa bằng cách thay đổi cấu trúc code dùng pattern đó: thay vì dùng `let`, ta có thể dùng `let...else`. Khi đó, nếu pattern không khớp, đoạn code trong cặp ngoặc nhọn sẽ xử lý giá trị. Listing 19-9 chỉ ra cách sửa đoạn code trong Listing 19-8.
 
-<Listing number="19-9" caption="Using `let...else` and a block with refutable patterns instead of `let`">
+<Listing number="19-9" caption="Sử dụng `let...else` và một khối code với các pattern refutable thay cho `let`">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-09/src/main.rs:here}}
@@ -62,12 +36,9 @@ Listing 19-8.
 
 </Listing>
 
-We’ve given the code an out! This code is perfectly valid, although it means we
-cannot use an irrefutable pattern without receiving a warning. If we give
-`let...else` a pattern that will always match, such as `x`, as shown in Listing
-19-10, the compiler will give a warning.
+Chúng ta đã mở ra một lối thoát cho đoạn code! Đoạn code này hoàn toàn hợp lệ, mặc dù điều đó đồng nghĩa ta không thể dùng một pattern irrefutable mà không nhận cảnh báo. Nếu ta đưa cho `let...else` một pattern luôn khớp, chẳng hạn `x`, như minh hoạ trong Listing 19-10, compiler sẽ đưa ra một cảnh báo.
 
-<Listing number="19-10" caption="Attempting to use an irrefutable pattern with `let...else`">
+<Listing number="19-10" caption="Thử dùng một pattern irrefutable với `let...else`">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-10/src/main.rs:here}}
@@ -75,19 +46,12 @@ cannot use an irrefutable pattern without receiving a warning. If we give
 
 </Listing>
 
-Rust complains that it doesn’t make sense to use `let...else` with an
-irrefutable pattern because the `else` will never be reached:
+Rust phàn nàn rằng việc dùng `let...else` với một pattern irrefutable là vô nghĩa bởi vì nhánh `else` sẽ không bao giờ chạy tới:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-10/output.txt}}
 ```
 
-For this reason, match arms must use refutable patterns, except for the last
-arm, which should match any remaining values with an irrefutable pattern. Rust
-allows us to use an irrefutable pattern in a `match` with only one arm, but
-this syntax isn’t particularly useful and could be replaced with a simpler
-`let` statement.
+Vì lý do này, các nhánh `match` phải sử dụng pattern refutable, ngoại trừ nhánh cuối cùng, vốn nên khớp với mọi giá trị còn lại bằng một pattern irrefutable. Rust cho phép chúng ta dùng một pattern irrefutable trong một `match` chỉ có một nhánh, nhưng cú pháp này không mấy hữu ích và có thể được thay thế bằng một câu lệnh `let` đơn giản hơn.
 
-Now that you know where to use patterns and the difference between refutable
-and irrefutable patterns, let’s cover all the syntax we can use to create
-patterns.
+Giờ khi bạn đã biết nơi sử dụng pattern và sự khác biệt giữa pattern refutable và irrefutable, hãy cùng điểm qua toàn bộ cú pháp mà chúng ta có thể dùng để tạo pattern.

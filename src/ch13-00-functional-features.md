@@ -1,24 +1,27 @@
-# Functional Language Features: Iterators and Closures
+<a id="functional-language-features-iterators-and-closures"></a>
 
-Rust’s design has taken inspiration from many existing languages and
-techniques, and one significant influence is _functional programming_.
-Programming in a functional style often includes using functions as values by
-passing them in arguments, returning them from other functions, assigning them
-to variables for later execution, and so forth.
+# Các tính năng ngôn ngữ hàm: Iterator và Closure
 
-In this chapter, we won’t debate the issue of what functional programming is or
-isn’t but will instead discuss some features of Rust that are similar to
-features in many languages often referred to as functional.
+Thiết kế của Rust lấy cảm hứng từ nhiều ngôn ngữ và kỹ thuật hiện có, và một
+trong những ảnh hưởng đáng kể đó là _lập trình hàm_ (_functional programming_).
+Lập trình theo phong cách hàm thường bao gồm việc sử dụng hàm như các giá trị
+bằng cách truyền chúng làm đối số, trả về chúng từ các hàm khác, gán chúng vào
+biến để thực thi sau, v.v.
 
-More specifically, we’ll cover:
+Trong chương này, chúng ta sẽ không tranh luận về việc thế nào là lập trình hàm
+hay không phải lập trình hàm, mà thay vào đó sẽ thảo luận một số tính năng của
+Rust tương đồng với các tính năng trong nhiều ngôn ngữ thường được gọi là ngôn
+ngữ hàm.
 
-- _Closures_, a function-like construct you can store in a variable
-- _Iterators_, a way of processing a series of elements
-- How to use closures and iterators to improve the I/O project in Chapter 12
-- The performance of closures and iterators (spoiler alert: They’re faster than
-  you might think!)
+Cụ thể hơn, chúng ta sẽ tìm hiểu:
 
-We’ve already covered some other Rust features, such as pattern matching and
-enums, that are also influenced by the functional style. Because mastering
-closures and iterators is an important part of writing fast, idiomatic, Rust
-code, we’ll devote this entire chapter to them.
+- _Closure_, một cấu trúc giống hàm mà bạn có thể lưu vào một biến
+- _Iterator_, một cách để xử lý một chuỗi các phần tử
+- Cách sử dụng closure và iterator để cải tiến dự án I/O ở Chương 12
+- Hiệu năng của closure và iterator (bật mí trước: chúng nhanh hơn bạn nghĩ
+  đấy!)
+
+Chúng ta đã tìm hiểu một số tính năng khác của Rust, chẳng hạn như pattern
+matching và enum, cũng chịu ảnh hưởng từ phong cách hàm. Vì việc làm chủ
+closure và iterator là một phần quan trọng để viết code Rust nhanh và chuẩn
+mực, chúng ta sẽ dành trọn chương này cho chúng.

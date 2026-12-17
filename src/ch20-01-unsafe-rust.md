@@ -1,100 +1,58 @@
+<a id="unsafe-rust"></a>
+
 ## Unsafe Rust
 
-All the code we’ve discussed so far has had Rust’s memory safety guarantees
-enforced at compile time. However, Rust has a second language hidden inside it
-that doesn’t enforce these memory safety guarantees: It’s called _unsafe Rust_
-and works just like regular Rust but gives us extra superpowers.
+Toàn bộ đoạn code chúng ta đã thảo luận từ đầu sách đến giờ đều được Rust đảm bảo an toàn bộ nhớ ngay tại thời điểm biên dịch. Tuy nhiên, ẩn bên trong Rust còn có một ngôn ngữ thứ hai không áp đặt những đảm bảo an toàn bộ nhớ đó: nó được gọi là _unsafe Rust_, hoạt động y hệt như Rust thông thường nhưng trao thêm cho chúng ta những siêu năng lực đặc biệt.
 
-Unsafe Rust exists because, by nature, static analysis is conservative. When
-the compiler tries to determine whether or not code upholds the guarantees,
-it’s better for it to reject some valid programs than to accept some invalid
-programs. Although the code _might_ be okay, if the Rust compiler doesn’t have
-enough information to be confident, it will reject the code. In these cases,
-you can use unsafe code to tell the compiler, “Trust me, I know what I’m
-doing.” Be warned, however, that you use unsafe Rust at your own risk: If you
-use unsafe code incorrectly, problems can occur due to memory unsafety, such as
-null pointer dereferencing.
+Sở dĩ unsafe Rust tồn tại là vì, xét về bản chất, phân tích tĩnh (*static analysis*) luôn mang tính thận trọng. Khi compiler cố gắng xác định liệu một đoạn code có tuân thủ các quy tắc đảm bảo hay không, thà nó từ chối một số chương trình hợp lệ còn hơn để lọt một số chương trình lỗi. Dù đoạn code _có thể_ hoàn toàn ổn, nhưng nếu trình biên dịch Rust không có đủ thông tin để chắc chắn, nó sẽ từ chối biên dịch. Trong những trường hợp đó, bạn có thể dùng code `unsafe` để nói với compiler rằng: “Tin tôi đi, tôi biết mình đang làm gì.” Tuy nhiên, hãy nhớ rằng bạn tự chịu rủi ro khi dùng unsafe Rust: nếu viết code `unsafe` sai cách, các vấn đề do mất an toàn bộ nhớ có thể xảy ra, chẳng hạn như giải tham chiếu pointer (*con trỏ*) null.
 
-Another reason Rust has an unsafe alter ego is that the underlying computer
-hardware is inherently unsafe. If Rust didn’t let you do unsafe operations, you
-couldn’t do certain tasks. Rust needs to allow you to do low-level systems
-programming, such as directly interacting with the operating system or even
-writing your own operating system. Working with low-level systems programming
-is one of the goals of the language. Let’s explore what we can do with unsafe
-Rust and how to do it.
+Một lý do nữa khiến Rust có phiên bản `unsafe` song hành là vì phần cứng máy tính bên dưới vốn không tự đảm bảo an toàn. Nếu Rust không cho phép thực hiện các thao tác ở mức đó, bạn sẽ không thể làm được một số tác vụ nhất định. Rust cần cho phép bạn lập trình hệ thống cấp thấp, chẳng hạn như tương tác trực tiếp với hệ điều hành hay thậm chí tự viết hệ điều hành của riêng mình. Hỗ trợ lập trình hệ thống cấp thấp là một trong những mục tiêu của ngôn ngữ. Hãy cùng khám phá xem chúng ta có thể làm gì với unsafe Rust và cách sử dụng nó.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="unsafe-superpowers"></a>
 
-### Performing Unsafe Superpowers
+<a id="performing-unsafe-superpowers"></a>
 
-To switch to unsafe Rust, use the `unsafe` keyword and then start a new block
-that holds the unsafe code. You can take five actions in unsafe Rust that you
-can’t in safe Rust, which we call _unsafe superpowers_. Those superpowers
-include the ability to:
+### Thực thi các siêu năng lực của Unsafe
 
-1. Dereference a raw pointer.
-1. Call an unsafe function or method.
-1. Access or modify a mutable static variable.
-1. Implement an unsafe trait.
-1. Access fields of `union`s.
+Để chuyển sang unsafe Rust, bạn dùng từ khoá `unsafe` rồi mở một khối mới chứa đoạn code `unsafe` đó. Trong unsafe Rust, bạn có thể thực hiện năm hành động mà trong safe Rust không được phép, được chúng ta gọi là _các siêu năng lực của unsafe_. Năm siêu năng lực đó bao gồm khả năng:
 
-It’s important to understand that `unsafe` doesn’t turn off the borrow checker
-or disable any of Rust’s other safety checks: If you use a reference in unsafe
-code, it will still be checked. The `unsafe` keyword only gives you access to
-these five features that are then not checked by the compiler for memory
-safety. You’ll still get some degree of safety inside an unsafe block.
+1. Giải tham chiếu (*dereference*) một raw pointer.
+1. Gọi một hàm hoặc method `unsafe`.
+1. Truy cập hoặc thay đổi một biến static mutable.
+1. Triển khai một trait `unsafe`.
+1. Truy cập các trường của `union`.
 
-In addition, `unsafe` does not mean the code inside the block is necessarily
-dangerous or that it will definitely have memory safety problems: The intent is
-that as the programmer, you’ll ensure that the code inside an `unsafe` block
-will access memory in a valid way.
+Điều quan trọng cần hiểu là `unsafe` không tắt borrow checker hay vô hiệu hoá bất kỳ cơ chế kiểm tra an toàn nào khác của Rust: nếu bạn dùng một reference bên trong code `unsafe`, nó vẫn sẽ được kiểm tra bình thường. Từ khoá `unsafe` chỉ mở quyền truy cập vào năm tính năng kể trên—những thứ mà compiler sẽ không tự kiểm tra tính an toàn bộ nhớ nữa. Bạn vẫn nhận được một mức độ an toàn nhất định ngay bên trong một khối `unsafe`.
 
-People are fallible and mistakes will happen, but by requiring these five
-unsafe operations to be inside blocks annotated with `unsafe`, you’ll know that
-any errors related to memory safety must be within an `unsafe` block. Keep
-`unsafe` blocks small; you’ll be thankful later when you investigate memory
-bugs.
+Thêm vào đó, `unsafe` không có nghĩa là code bên trong khối chắc chắn nguy hiểm hoặc nhất định sẽ gặp vấn đề về an toàn bộ nhớ: chủ đích ở đây là với tư cách lập trình viên, bạn sẽ tự đảm bảo rằng code trong khối `unsafe` truy cập bộ nhớ một cách hợp lệ.
 
-To isolate unsafe code as much as possible, it’s best to enclose such code
-within a safe abstraction and provide a safe API, which we’ll discuss later in
-the chapter when we examine unsafe functions and methods. Parts of the standard
-library are implemented as safe abstractions over unsafe code that has been
-audited. Wrapping unsafe code in a safe abstraction prevents uses of `unsafe`
-from leaking out into all the places that you or your users might want to use
-the functionality implemented with `unsafe` code, because using a safe
-abstraction is safe.
+Con người khó tránh khỏi sai sót và lỗi vẫn có thể xảy ra, nhưng bằng cách yêu cầu năm thao tác này phải nằm gọn trong các khối được gắn nhãn `unsafe`, bạn sẽ biết ngay rằng mọi lỗi liên quan đến an toàn bộ nhớ chắc chắn phải nằm trong một khối `unsafe` nào đó. Hãy giữ các khối `unsafe` thật nhỏ gọn; sau này khi cần truy tìm bug bộ nhớ, bạn sẽ thấy biết ơn điều đó.
 
-Let’s look at each of the five unsafe superpowers in turn. We’ll also look at
-some abstractions that provide a safe interface to unsafe code.
+Để cô lập code `unsafe` tối đa có thể, tốt nhất là bọc đoạn code đó trong một lớp trừu tượng an toàn (*safe abstraction*) và cung cấp một API an toàn—điều mà chúng ta sẽ bàn kỹ hơn ở phần sau của chương khi xét đến các hàm và method `unsafe`. Nhiều phần của thư viện chuẩn được triển khai dưới dạng các lớp trừu tượng an toàn bọc bên ngoài code `unsafe` đã được kiểm toán kỹ lưỡng. Việc gói code `unsafe` trong một lớp trừu tượng an toàn giúp ngăn việc dùng `unsafe` lan ra mọi nơi mà bạn hoặc người dùng thư viện muốn sử dụng tính năng đó, vì gọi thông qua một lớp trừu tượng an toàn thì hoàn toàn an toàn.
 
-### Dereferencing a Raw Pointer
+Hãy lần lượt xem xét từng siêu năng lực trong năm siêu năng lực của `unsafe`, cũng như một số lớp trừu tượng cung cấp giao diện an toàn cho code `unsafe`.
 
-In Chapter 4, in the [“Dangling References”][dangling-references]<!-- ignore
---> section, we mentioned that the compiler ensures that references are always
-valid. Unsafe Rust has two new types called _raw pointers_ that are similar to
-references. As with references, raw pointers can be immutable or mutable and
-are written as `*const T` and `*mut T`, respectively. The asterisk isn’t the
-dereference operator; it’s part of the type name. In the context of raw
-pointers, _immutable_ means that the pointer can’t be directly assigned to
-after being dereferenced.
+<a id="dereferencing-a-raw-pointer"></a>
 
-Different from references and smart pointers, raw pointers:
+### Giải tham chiếu Raw Pointer
 
-- Are allowed to ignore the borrowing rules by having both immutable and
-  mutable pointers or multiple mutable pointers to the same location
-- Aren’t guaranteed to point to valid memory
-- Are allowed to be null
-- Don’t implement any automatic cleanup
+Ở Chương 4, trong mục [“Dangling Reference”][dangling-references]<!-- ignore
+-->, chúng ta đã đề cập rằng compiler luôn đảm bảo các reference là hợp lệ. Unsafe Rust có thêm hai kiểu mới gọi là _raw pointer_, khá tương đồng với reference. Giống như reference, raw pointer có thể là immutable hoặc mutable và được viết lần lượt là `*const T` và `*mut T`. Dấu hoa thị ở đây không phải toán tử giải tham chiếu; nó là một phần của tên kiểu. Trong ngữ cảnh của raw pointer, _immutable_ có nghĩa là không thể gán giá trị trực tiếp cho pointer sau khi giải tham chiếu nó.
 
-By opting out of having Rust enforce these guarantees, you can give up
-guaranteed safety in exchange for greater performance or the ability to
-interface with another language or hardware where Rust’s guarantees don’t apply.
+Khác với reference và smart pointer, raw pointer:
 
-Listing 20-1 shows how to create an immutable and a mutable raw pointer.
+- Được phép bỏ qua các quy tắc borrowing bằng cách tồn tại đồng thời cả immutable pointer và mutable pointer, hoặc nhiều mutable pointer cùng trỏ tới một vị trí bộ nhớ
+- Không được đảm bảo là luôn trỏ tới vùng nhớ hợp lệ
+- Được phép mang giá trị null
+- Không tự động dọn dẹp bộ nhớ khi ra khỏi scope
 
-<Listing number="20-1" caption="Creating raw pointers with the raw borrow operators">
+Khi chủ động từ bỏ việc để Rust áp đặt các đảm bảo này, bạn đánh đổi sự an toàn được bảo chứng để lấy hiệu năng cao hơn hoặc khả năng giao tiếp với ngôn ngữ khác hay phần cứng nơi các quy tắc của Rust không áp dụng.
+
+Listing 20-1 minh hoạ cách tạo một raw pointer immutable và một raw pointer mutable.
+
+<Listing number="20-1" caption="Tạo các raw pointer bằng toán tử raw borrow">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-01/src/main.rs:here}}
@@ -102,27 +60,13 @@ Listing 20-1 shows how to create an immutable and a mutable raw pointer.
 
 </Listing>
 
-Notice that we don’t include the `unsafe` keyword in this code. We can create
-raw pointers in safe code; we just can’t dereference raw pointers outside an
-unsafe block, as you’ll see in a bit.
+Hãy để ý rằng chúng ta không hề dùng từ khoá `unsafe` trong đoạn code này. Chúng ta hoàn toàn có thể tạo raw pointer ngay trong code an toàn; ta chỉ không thể giải tham chiếu raw pointer bên ngoài khối `unsafe`, như bạn sẽ thấy ngay sau đây.
 
-We’ve created raw pointers by using the raw borrow operators: `&raw const num`
-creates a `*const i32` immutable raw pointer, and `&raw mut num` creates a `*mut
-i32` mutable raw pointer. Because we created them directly from a local
-variable, we know these particular raw pointers are valid, but we can’t make
-that assumption about just any raw pointer.
+Chúng ta đã tạo ra các raw pointer bằng cách sử dụng các toán tử raw borrow: `&raw const num` tạo ra một raw pointer immutable có kiểu `*const i32`, còn `&raw mut num` tạo ra một raw pointer mutable có kiểu `*mut i32`. Vì chúng ta tạo trực tiếp chúng từ một biến cục bộ nên biết chắc các raw pointer này là hợp lệ, nhưng ta không thể mặc định giả sử như vậy với mọi raw pointer bất kỳ.
 
-To demonstrate this, next we’ll create a raw pointer whose validity we can’t be
-so certain of, using the keyword `as` to cast a value instead of using the raw
-borrow operator. Listing 20-2 shows how to create a raw pointer to an arbitrary
-location in memory. Trying to use arbitrary memory is undefined: There might be
-data at that address or there might not, the compiler might optimize the code
-so that there is no memory access, or the program might terminate with a
-segmentation fault. Usually, there is no good reason to write code like this,
-especially in cases where you can use a raw borrow operator instead, but it is
-possible.
+Để minh hoạ điều này, tiếp theo ta sẽ tạo một raw pointer mà ta không thể chắc chắn về tính hợp lệ của nó, bằng cách dùng từ khoá `as` để ép kiểu một giá trị thay vì dùng toán tử raw borrow. Listing 20-2 cho thấy cách tạo một raw pointer trỏ tới một địa chỉ tuỳ ý trong bộ nhớ. Việc cố sử dụng một vùng nhớ tuỳ ý là hành vi không xác định (*undefined behavior*): tại địa chỉ đó có thể có dữ liệu hoặc không, compiler có thể tối ưu hoá đoạn code sao cho không còn thao tác truy cập bộ nhớ nào, hoặc chương trình có thể bị ngắt với lỗi segmentation fault. Thông thường không có lý do chính đáng nào để viết code kiểu này, nhất là khi bạn có thể dùng toán tử raw borrow để thay thế, nhưng ngôn ngữ vẫn cho phép làm vậy.
 
-<Listing number="20-2" caption="Creating a raw pointer to an arbitrary memory address">
+<Listing number="20-2" caption="Tạo một raw pointer trỏ tới một địa chỉ bộ nhớ tuỳ ý">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-02/src/main.rs:here}}
@@ -130,11 +74,9 @@ possible.
 
 </Listing>
 
-Recall that we can create raw pointers in safe code, but we can’t dereference
-raw pointers and read the data being pointed to. In Listing 20-3, we use the
-dereference operator `*` on a raw pointer that requires an `unsafe` block.
+Nhắc lại rằng chúng ta có thể tạo raw pointer trong code an toàn, nhưng không thể giải tham chiếu raw pointer và đọc dữ liệu mà nó trỏ tới. Trong Listing 20-3, chúng ta dùng toán tử giải tham chiếu `*` lên một raw pointer, thao tác đòi hỏi một khối `unsafe`.
 
-<Listing number="20-3" caption="Dereferencing raw pointers within an `unsafe` block">
+<Listing number="20-3" caption="Giải tham chiếu các raw pointer bên trong một khối `unsafe`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-03/src/main.rs:here}}
@@ -142,70 +84,41 @@ dereference operator `*` on a raw pointer that requires an `unsafe` block.
 
 </Listing>
 
-Creating a pointer does no harm; it’s only when we try to access the value that
-it points at that we might end up dealing with an invalid value.
+Chỉ riêng việc tạo ra một pointer thì vô hại; chỉ khi chúng ta cố gắng truy cập giá trị mà nó trỏ tới, ta mới có nguy cơ đụng phải một giá trị không hợp lệ.
 
-Note also that in Listings 20-1 and 20-3, we created `*const i32` and `*mut
-i32` raw pointers that both pointed to the same memory location, where `num` is
-stored. If we instead tried to create an immutable and a mutable reference to
-`num`, the code would not have compiled because Rust’s ownership rules don’t
-allow a mutable reference at the same time as any immutable references. With
-raw pointers, we can create a mutable pointer and an immutable pointer to the
-same location and change data through the mutable pointer, potentially creating
-a data race. Be careful!
+Cũng cần lưu ý rằng trong Listing 20-1 và Listing 20-3, chúng ta đã tạo ra các raw pointer `*const i32` và `*mut i32` cùng trỏ tới một vị trí bộ nhớ, nơi lưu trữ biến `num`. Nếu thay vào đó chúng ta thử tạo một immutable reference và một mutable reference tới `num`, đoạn code sẽ không thể biên dịch được vì quy tắc ownership của Rust không cho phép một mutable reference tồn tại cùng lúc với bất kỳ immutable reference nào. Với raw pointer, ta có thể tạo cả mutable pointer lẫn immutable pointer cùng trỏ tới một vị trí và thay đổi dữ liệu thông qua mutable pointer, điều này tiềm ẩn nguy cơ gây ra data race. Hãy cẩn trọng!
 
-With all of these dangers, why would you ever use raw pointers? One major use
-case is when interfacing with C code, as you’ll see in the next section.
-Another case is when building up safe abstractions that the borrow checker
-doesn’t understand. We’ll introduce unsafe functions and then look at an
-example of a safe abstraction that uses unsafe code.
+Với chừng ấy rủi ro, tại sao bạn lại cần dùng tới raw pointer? Một trường hợp sử dụng chính là khi giao tiếp với code C, như bạn sẽ thấy ở mục tiếp theo. Một trường hợp khác là khi xây dựng các lớp trừu tượng an toàn mà borrow checker không thể tự hiểu được. Chúng ta sẽ giới thiệu hàm `unsafe` trước, rồi cùng xem một ví dụ về lớp trừu tượng an toàn sử dụng code `unsafe`.
 
-### Calling an Unsafe Function or Method
+<a id="calling-an-unsafe-function-or-method"></a>
 
-The second type of operation you can perform in an unsafe block is calling
-unsafe functions. Unsafe functions and methods look exactly like regular
-functions and methods, but they have an extra `unsafe` before the rest of the
-definition. The `unsafe` keyword in this context indicates the function has
-requirements we need to uphold when we call this function, because Rust can’t
-guarantee we’ve met these requirements. By calling an unsafe function within an
-`unsafe` block, we’re saying that we’ve read this function’s documentation and
-we take responsibility for upholding the function’s contracts.
+### Gọi hàm hoặc Method `unsafe`
 
-Here is an unsafe function named `dangerous` that doesn’t do anything in its
-body:
+Loại thao tác thứ hai bạn có thể thực hiện trong một khối `unsafe` là gọi các hàm `unsafe`. Các hàm và method `unsafe` trông y hệt hàm và method thông thường, chỉ khác là có thêm từ khoá `unsafe` đứng trước phần còn lại của định nghĩa. Từ khoá `unsafe` trong ngữ cảnh này cho biết hàm có những điều kiện ràng buộc mà ta cần đảm bảo khi gọi nó, vì Rust không thể tự xác minh rằng ta đã đáp ứng đủ các điều kiện đó. Khi gọi một hàm `unsafe` bên trong một khối `unsafe`, ta đang khẳng định rằng mình đã đọc tài liệu của hàm và chịu trách nhiệm giữ đúng các giao ước (*contract*) của hàm đó.
+
+Dưới đây là một hàm `unsafe` tên `dangerous` không làm gì trong phần thân của nó:
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-01-unsafe-fn/src/main.rs:here}}
 ```
 
-We must call the `dangerous` function within a separate `unsafe` block. If we
-try to call `dangerous` without the `unsafe` block, we’ll get an error:
+Chúng ta bắt buộc phải gọi hàm `dangerous` bên trong một khối `unsafe` riêng. Nếu thử gọi `dangerous` mà không có khối `unsafe`, ta sẽ gặp lỗi:
 
 ```console
 {{#include ../listings/ch20-advanced-features/output-only-01-missing-unsafe/output.txt}}
 ```
 
-With the `unsafe` block, we’re asserting to Rust that we’ve read the function’s
-documentation, we understand how to use it properly, and we’ve verified that
-we’re fulfilling the contract of the function.
+Với khối `unsafe`, chúng ta khẳng định với Rust rằng mình đã đọc tài liệu của hàm, hiểu cách dùng đúng đắn, và đã kiểm tra để chắc chắn mình đang tuân thủ giao ước của hàm.
 
-To perform unsafe operations in the body of an `unsafe` function, you still
-need to use an `unsafe` block, just as within a regular function, and the
-compiler will warn you if you forget. This helps us keep `unsafe` blocks as
-small as possible, as unsafe operations may not be needed across the whole
-function body.
+Để thực hiện các thao tác `unsafe` ngay trong phần thân của một hàm `unsafe`, bạn vẫn cần dùng một khối `unsafe`, tương tự như bên trong một hàm thông thường, và compiler sẽ cảnh báo nếu bạn quên. Điều này giúp chúng ta giữ các khối `unsafe` nhỏ gọn nhất có thể, vì thao tác `unsafe` có thể không cần thiết trên toàn bộ phần thân hàm.
 
-#### Creating a Safe Abstraction over Unsafe Code
+<a id="creating-a-safe-abstraction-over-unsafe-code"></a>
 
-Just because a function contains unsafe code doesn’t mean we need to mark the
-entire function as unsafe. In fact, wrapping unsafe code in a safe function is
-a common abstraction. As an example, let’s study the `split_at_mut` function
-from the standard library, which requires some unsafe code. We’ll explore how
-we might implement it. This safe method is defined on mutable slices: It takes
-one slice and makes it two by splitting the slice at the index given as an
-argument. Listing 20-4 shows how to use `split_at_mut`.
+#### Tạo lớp trừu tượng an toàn bọc quanh code `unsafe`
 
-<Listing number="20-4" caption="Using the safe `split_at_mut` function">
+Việc một hàm có chứa code `unsafe` bên trong không có nghĩa là ta phải đánh dấu cả hàm đó là `unsafe`. Thực tế, bọc code `unsafe` trong một hàm an toàn là một kỹ thuật trừu tượng hoá rất phổ biến. Lấy ví dụ, hãy cùng tìm hiểu hàm `split_at_mut` trong thư viện chuẩn, một hàm cần tới một chút code `unsafe`. Ta sẽ khám phá cách tự triển khai nó. Method an toàn này được định nghĩa trên các slice mutable: nó nhận vào một slice và tách thành hai slice tại vị trí chỉ mục được truyền làm đối số. Listing 20-4 minh hoạ cách dùng `split_at_mut`.
+
+<Listing number="20-4" caption="Sử dụng hàm `split_at_mut` an toàn">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-04/src/main.rs:here}}
@@ -213,12 +126,9 @@ argument. Listing 20-4 shows how to use `split_at_mut`.
 
 </Listing>
 
-We can’t implement this function using only safe Rust. An attempt might look
-something like Listing 20-5, which won’t compile. For simplicity, we’ll
-implement `split_at_mut` as a function rather than a method and only for slices
-of `i32` values rather than for a generic type `T`.
+Chúng ta không thể triển khai hàm này chỉ bằng safe Rust. Một nỗ lực thử viết bằng safe Rust có thể trông giống Listing 20-5, nhưng nó sẽ không biên dịch được. Để đơn giản, ta sẽ triển khai `split_at_mut` dưới dạng một hàm tự do thay vì method, và chỉ dành riêng cho các slice chứa giá trị `i32` thay vì cho một kiểu generic `T`.
 
-<Listing number="20-5" caption="An attempted implementation of `split_at_mut` using only safe Rust">
+<Listing number="20-5" caption="Một nỗ lực triển khai `split_at_mut` chỉ sử dụng safe Rust">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-05/src/main.rs:here}}
@@ -226,32 +136,21 @@ of `i32` values rather than for a generic type `T`.
 
 </Listing>
 
-This function first gets the total length of the slice. Then, it asserts that
-the index given as a parameter is within the slice by checking whether it’s
-less than or equal to the length. The assertion means that if we pass an index
-that is greater than the length to split the slice at, the function will panic
-before it attempts to use that index.
+Hàm này trước tiên lấy tổng độ dài của slice. Sau đó, nó dùng `assert!` để kiểm tra chỉ mục truyền vào làm tham số nằm trong phạm vi slice, bằng cách đối chiếu xem chỉ mục đó có nhỏ hơn hoặc bằng độ dài hay không. Lệnh khẳng định này đảm bảo rằng nếu ta truyền vào một chỉ mục lớn hơn độ dài để tách slice, hàm sẽ panic trước khi kịp sử dụng chỉ mục đó.
 
-Then, we return two mutable slices in a tuple: one from the start of the
-original slice to the `mid` index and another from `mid` to the end of the
-slice.
+Tiếp theo, ta trả về hai slice mutable trong một tuple: một phần từ đầu slice gốc đến chỉ mục `mid`, và phần còn lại từ `mid` đến hết slice.
 
-When we try to compile the code in Listing 20-5, we’ll get an error:
+Khi thử biên dịch đoạn code trong Listing 20-5, chúng ta sẽ nhận được lỗi sau:
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-05/output.txt}}
 ```
 
-Rust’s borrow checker can’t understand that we’re borrowing different parts of
-the slice; it only knows that we’re borrowing from the same slice twice.
-Borrowing different parts of a slice is fundamentally okay because the two
-slices aren’t overlapping, but Rust isn’t smart enough to know this. When we
-know code is okay, but Rust doesn’t, it’s time to reach for unsafe code.
+Borrow checker của Rust không thể hiểu được rằng ta đang mượn hai phần khác nhau của slice; nó chỉ biết ta đang mượn từ cùng một slice hai lần. Việc mượn các phần tách biệt của một slice về bản chất là hoàn toàn hợp lệ vì hai slice này không chồng lấn lên nhau, nhưng Rust không đủ thông minh để nhận ra điều đó. Khi chúng ta biết chắc code là ổn còn Rust thì không, đó chính là lúc cần tìm đến code `unsafe`.
 
-Listing 20-6 shows how to use an `unsafe` block, a raw pointer, and some calls
-to unsafe functions to make the implementation of `split_at_mut` work.
+Listing 20-6 trình bày cách dùng một khối `unsafe`, một raw pointer, và vài lời gọi tới các hàm `unsafe` để phần triển khai `split_at_mut` hoạt động được.
 
-<Listing number="20-6" caption="Using unsafe code in the implementation of the `split_at_mut` function">
+<Listing number="20-6" caption="Sử dụng code `unsafe` trong phần triển khai của hàm `split_at_mut`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-06/src/main.rs:here}}
@@ -259,42 +158,17 @@ to unsafe functions to make the implementation of `split_at_mut` work.
 
 </Listing>
 
-Recall from [“The Slice Type”][the-slice-type]<!-- ignore --> section in
-Chapter 4 that a slice is a pointer to some data and the length of the slice.
-We use the `len` method to get the length of a slice and the `as_mut_ptr`
-method to access the raw pointer of a slice. In this case, because we have a
-mutable slice to `i32` values, `as_mut_ptr` returns a raw pointer with the type
-`*mut i32`, which we’ve stored in the variable `ptr`.
+Nhớ lại từ mục [“Kiểu Slice”][the-slice-type]<!-- ignore --> ở Chương 4 rằng một slice gồm một pointer trỏ tới dữ liệu và độ dài của slice đó. Chúng ta dùng method `len` để lấy độ dài của slice và method `as_mut_ptr` để lấy raw pointer của slice. Trong trường hợp này, vì ta đang có một slice mutable gồm các giá trị `i32`, `as_mut_ptr` trả về một raw pointer kiểu `*mut i32`, được lưu vào biến `ptr`.
 
-We keep the assertion that the `mid` index is within the slice. Then, we get to
-the unsafe code: The `slice::from_raw_parts_mut` function takes a raw pointer
-and a length, and it creates a slice. We use this function to create a slice
-that starts from `ptr` and is `mid` items long. Then, we call the `add` method
-on `ptr` with `mid` as an argument to get a raw pointer that starts at `mid`,
-and we create a slice using that pointer and the remaining number of items
-after `mid` as the length.
+Chúng ta vẫn giữ nguyên phép kiểm tra khẳng định rằng chỉ mục `mid` nằm trong slice. Sau đó mới tới phần code `unsafe`: hàm `slice::from_raw_parts_mut` nhận vào một raw pointer cùng một độ dài và tạo ra một slice. Ta dùng hàm này để tạo slice bắt đầu từ `ptr` và dài `mid` phần tử. Tiếp đến, ta gọi method `add` trên `ptr` với đối số `mid` để thu được raw pointer bắt đầu tại vị trí `mid`, rồi tạo slice thứ hai từ pointer đó với độ dài là số phần tử còn lại sau `mid`.
 
-The function `slice::from_raw_parts_mut` is unsafe because it takes a raw
-pointer and must trust that this pointer is valid. The `add` method on raw
-pointers is also unsafe because it must trust that the offset location is also
-a valid pointer. Therefore, we had to put an `unsafe` block around our calls to
-`slice::from_raw_parts_mut` and `add` so that we could call them. By looking at
-the code and by adding the assertion that `mid` must be less than or equal to
-`len`, we can tell that all the raw pointers used within the `unsafe` block
-will be valid pointers to data within the slice. This is an acceptable and
-appropriate use of `unsafe`.
+Hàm `slice::from_raw_parts_mut` là `unsafe` vì nó nhận vào một raw pointer và phải tin tưởng rằng pointer đó hợp lệ. Method `add` trên raw pointer cũng là `unsafe` vì nó phải tin rằng vị trí sau khi dịch chuyển cũng là một pointer hợp lệ. Do đó, ta phải đặt một khối `unsafe` bao quanh các lời gọi tới `slice::from_raw_parts_mut` và `add` thì mới gọi được chúng. Bằng cách xem xét đoạn code và giữ lại phép kiểm tra `mid` phải nhỏ hơn hoặc bằng `len`, ta có thể chắc chắn mọi raw pointer dùng trong khối `unsafe` đều là pointer hợp lệ trỏ vào dữ liệu bên trong slice. Đây là một cách sử dụng `unsafe` hoàn toàn hợp lý và đúng đắn.
 
-Note that we don’t need to mark the resultant `split_at_mut` function as
-`unsafe`, and we can call this function from safe Rust. We’ve created a safe
-abstraction to the unsafe code with an implementation of the function that uses
-`unsafe` code in a safe way, because it creates only valid pointers from the
-data this function has access to.
+Lưu ý rằng ta không cần gắn nhãn `unsafe` cho hàm `split_at_mut` kết quả, và có thể gọi hàm này từ safe Rust. Chúng ta đã tạo ra một lớp trừu tượng an toàn bọc lấy code `unsafe`, với phần triển khai sử dụng code `unsafe` một cách an toàn vì nó chỉ tạo ra các pointer hợp lệ từ dữ liệu mà hàm này được phép truy cập.
 
-In contrast, the use of `slice::from_raw_parts_mut` in Listing 20-7 would
-likely crash when the slice is used. This code takes an arbitrary memory
-location and creates a slice 10,000 items long.
+Ngược lại, cách dùng `slice::from_raw_parts_mut` trong Listing 20-7 gần như chắc chắn sẽ gây sập chương trình khi slice được sử dụng. Đoạn code này lấy một địa chỉ bộ nhớ tuỳ ý và tạo ra một slice dài 10.000 phần tử.
 
-<Listing number="20-7" caption="Creating a slice from an arbitrary memory location">
+<Listing number="20-7" caption="Tạo một slice từ một địa chỉ bộ nhớ tuỳ ý">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-07/src/main.rs:here}}
@@ -302,26 +176,17 @@ location and creates a slice 10,000 items long.
 
 </Listing>
 
-We don’t own the memory at this arbitrary location, and there is no guarantee
-that the slice this code creates contains valid `i32` values. Attempting to use
-`values` as though it’s a valid slice results in undefined behavior.
+Chúng ta không sở hữu vùng nhớ tại địa chỉ tuỳ ý này, và chẳng có gì đảm bảo slice mà đoạn code tạo ra chứa các giá trị `i32` hợp lệ. Cố gắng dùng `values` như thể nó là một slice hợp lệ sẽ dẫn đến hành vi không xác định (*undefined behavior*).
 
-#### Using `extern` Functions to Call External Code
+<a id="using-extern-functions-to-call-external-code"></a>
 
-Sometimes your Rust code might need to interact with code written in another
-language. For this, Rust has the keyword `extern` that facilitates the creation
-and use of a _Foreign Function Interface (FFI)_, which is a way for a
-programming language to define functions and enable a different (foreign)
-programming language to call those functions.
+#### Dùng hàm `extern` để gọi code bên ngoài
 
-Listing 20-8 demonstrates how to set up an integration with the `abs` function
-from the C standard library. Functions declared within `extern` blocks are
-generally unsafe to call from Rust code, so `extern` blocks must also be marked
-`unsafe`. The reason is that other languages don’t enforce Rust’s rules and
-guarantees, and Rust can’t check them, so responsibility falls on the
-programmer to ensure safety.
+Đôi khi code Rust của bạn có thể cần tương tác với code được viết bằng ngôn ngữ khác. Để làm điều đó, Rust cung cấp từ khoá `extern` nhằm hỗ trợ tạo và sử dụng một _Foreign Function Interface (FFI)_—cơ chế cho phép một ngôn ngữ lập trình định nghĩa các hàm để một ngôn ngữ lập trình khác (ngôn ngữ ngoại lai) có thể gọi tới.
 
-<Listing number="20-8" file-name="src/main.rs" caption="Declaring and calling an `extern` function defined in another language">
+Listing 20-8 minh hoạ cách thiết lập tích hợp với hàm `abs` từ thư viện chuẩn của C. Các hàm được khai báo trong khối `extern` nhìn chung đều là `unsafe` khi gọi từ code Rust, vì vậy bản thân các khối `extern` cũng phải được đánh dấu `unsafe`. Lý do là các ngôn ngữ khác không áp đặt các quy tắc và đảm bảo của Rust, và Rust cũng không thể kiểm tra chúng, nên trách nhiệm đảm bảo an toàn thuộc về lập trình viên.
+
+<Listing number="20-8" file-name="src/main.rs" caption="Khai báo và gọi một hàm `extern` được định nghĩa trong ngôn ngữ khác">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-08/src/main.rs}}
@@ -329,22 +194,11 @@ programmer to ensure safety.
 
 </Listing>
 
-Within the `unsafe extern "C"` block, we list the names and signatures of
-external functions from another language we want to call. The `"C"` part
-defines which _application binary interface (ABI)_ the external function uses:
-The ABI defines how to call the function at the assembly level. The `"C"` ABI
-is the most common and follows the C programming language’s ABI. Information
-about all the ABIs Rust supports is available in [the Rust Reference][ABI].
+Bên trong khối `unsafe extern "C"`, chúng ta liệt kê tên và chữ ký của các hàm bên ngoài từ ngôn ngữ khác mà ta muốn gọi. Phần `"C"` xác định _application binary interface (ABI)_ mà hàm bên ngoài đó sử dụng: ABI quy định cách gọi hàm ở cấp độ hợp ngữ (*assembly*). `"C"` ABI là phổ biến nhất và tuân theo ABI của ngôn ngữ lập trình C. Bạn có thể xem thông tin về toàn bộ các ABI mà Rust hỗ trợ trong [tài liệu Rust Reference][ABI].
 
-Every item declared within an `unsafe extern` block is implicitly unsafe.
-However, some FFI functions *are* safe to call. For example, the `abs` function
-from C’s standard library does not have any memory safety considerations, and we
-know it can be called with any `i32`. In cases like this, we can use the `safe`
-keyword to say that this specific function is safe to call even though it is in
-an `unsafe extern` block. Once we make that change, calling it no longer
-requires an `unsafe` block, as shown in Listing 20-9.
+Mọi mục khai báo bên trong một khối `unsafe extern` mặc định đều là `unsafe`. Tuy nhiên, một số hàm FFI *thực sự* an toàn để gọi. Ví dụ, hàm `abs` từ thư viện chuẩn của C không có vấn đề gì về an toàn bộ nhớ, và ta biết chắc nó có thể được gọi với bất kỳ giá trị `i32` nào. Trong những trường hợp như thế, ta có thể dùng từ khoá `safe` để chỉ định rằng riêng hàm này là an toàn để gọi dù nằm trong khối `unsafe extern`. Sau khi sửa như vậy, việc gọi hàm này sẽ không còn cần khối `unsafe` nữa, như minh hoạ ở Listing 20-9.
 
-<Listing number="20-9" file-name="src/main.rs" caption="Explicitly marking a function as `safe` within an `unsafe extern` block and calling it safely">
+<Listing number="20-9" file-name="src/main.rs" caption="Đánh dấu tường minh một hàm là `safe` bên trong khối `unsafe extern` và gọi nó một cách an toàn">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-09/src/main.rs}}
@@ -352,28 +206,15 @@ requires an `unsafe` block, as shown in Listing 20-9.
 
 </Listing>
 
-Marking a function as `safe` does not inherently make it safe! Instead, it is
-like a promise you are making to Rust that it is safe. It is still your
-responsibility to make sure that promise is kept!
+Việc đánh dấu một hàm là `safe` không tự biến nó thành an toàn! Thay vào đó, nó giống như một lời hứa của bạn với Rust rằng hàm đó an toàn. Trách nhiệm giữ đúng lời hứa đó vẫn thuộc về bạn!
 
-#### Calling Rust Functions from Other Languages
+<a id="calling-rust-functions-from-other-languages"></a>
 
-We can also use `extern` to create an interface that allows other languages to
-call Rust functions. Instead of creating a whole `extern` block, we add the
-`extern` keyword and specify the ABI to use just before the `fn` keyword for
-the relevant function. We also need to add an `#[unsafe(no_mangle)]` annotation
-to tell the Rust compiler not to mangle the name of this function. _Mangling_
-is when a compiler changes the name we’ve given a function to a different name
-that contains more information for other parts of the compilation process to
-consume but is less human readable. Every programming language compiler mangles
-names slightly differently, so for a Rust function to be nameable by other
-languages, we must disable the Rust compiler’s name mangling. This is unsafe
-because there might be name collisions across libraries without the built-in
-mangling, so it is our responsibility to make sure the name we choose is safe
-to export without mangling.
+#### Gọi hàm Rust từ các ngôn ngữ khác
 
-In the following example, we make the `call_from_c` function accessible from C
-code, after it’s compiled to a shared library and linked from C:
+Chúng ta cũng có thể dùng `extern` để tạo một giao diện cho phép các ngôn ngữ khác gọi hàm Rust. Thay vì tạo cả một khối `extern`, ta thêm từ khoá `extern` và chỉ định ABI muốn dùng ngay trước từ khoá `fn` của hàm tương ứng. Ta cũng cần gắn thêm thuộc tính `#[unsafe(no_mangle)]` để yêu cầu trình biên dịch Rust không biến đổi (*mangle*) tên của hàm này. _Mangling_ là quá trình compiler đổi tên hàm mà ta đặt thành một cái tên khác chứa thêm thông tin cho các công đoạn biên dịch sau sử dụng, nhưng khó đọc đối với con người. Trình biên dịch của mỗi ngôn ngữ lập trình lại thực hiện name mangling hơi khác nhau, nên để một hàm Rust có thể được gọi đúng tên từ ngôn ngữ khác, ta phải tắt tính năng name mangling của trình biên dịch Rust. Thao tác này là `unsafe` vì nếu không có cơ chế mangling tích hợp sẵn, có thể xảy ra xung đột tên giữa các thư viện, nên bạn phải tự chịu trách nhiệm đảm bảo tên hàm mình chọn là an toàn để xuất ra mà không bị mangle.
+
+Trong ví dụ dưới đây, chúng ta cho phép gọi hàm `call_from_c` từ code C, sau khi biên dịch nó thành thư viện dùng chung (*shared library*) và liên kết từ phía C:
 
 ```
 #[unsafe(no_mangle)]
@@ -382,21 +223,17 @@ pub extern "C" fn call_from_c() {
 }
 ```
 
-This usage of `extern` requires `unsafe` only in the attribute, not on the
-`extern` block.
+Cách sử dụng `extern` này chỉ cần `unsafe` ở trong attribute, chứ không cần trên một khối `extern`.
 
-### Accessing or Modifying a Mutable Static Variable
+<a id="accessing-or-modifying-a-mutable-static-variable"></a>
 
-In this book, we’ve not yet talked about global variables, which Rust does
-support but which can be problematic with Rust’s ownership rules. If two
-threads are accessing the same mutable global variable, it can cause a data
-race.
+### Truy cập hoặc thay đổi biến Static Mutable
 
-In Rust, global variables are called _static_ variables. Listing 20-10 shows an
-example declaration and use of a static variable with a string slice as a
-value.
+Trong cuốn sách này, chúng ta chưa bàn đến biến toàn cục (*global variable*), thứ mà Rust có hỗ trợ nhưng có thể gây rắc rối với các quy tắc ownership của Rust. Nếu hai thread cùng truy cập một biến toàn cục mutable, điều đó có thể gây ra data race.
 
-<Listing number="20-10" file-name="src/main.rs" caption="Defining and using an immutable static variable">
+Trong Rust, biến toàn cục được gọi là biến _static_. Listing 20-10 minh hoạ cách khai báo và sử dụng một biến static mang giá trị là một string slice.
+
+<Listing number="20-10" file-name="src/main.rs" caption="Định nghĩa và sử dụng một biến static immutable">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-10/src/main.rs}}
@@ -404,22 +241,11 @@ value.
 
 </Listing>
 
-Static variables are similar to constants, which we discussed in the
-[“Declaring Constants”][constants]<!-- ignore --> section in Chapter 3. The
-names of static variables are in `SCREAMING_SNAKE_CASE` by convention. Static
-variables can only store references with the `'static` lifetime, which means
-the Rust compiler can figure out the lifetime and we aren’t required to
-annotate it explicitly. Accessing an immutable static variable is safe.
+Biến static khá giống hằng số (*constant*), chủ đề chúng ta đã thảo luận ở mục [“Khai báo hằng số”][constants]<!-- ignore --> trong Chương 3. Theo quy ước, tên biến static được viết theo kiểu `SCREAMING_SNAKE_CASE`. Biến static chỉ có thể lưu các reference có lifetime `'static`, điều đó có nghĩa là trình biên dịch Rust có thể tự suy ra lifetime và ta không bắt buộc phải chú thích tường minh. Việc truy cập một biến static immutable là hoàn toàn an toàn.
 
-A subtle difference between constants and immutable static variables is that
-values in a static variable have a fixed address in memory. Using the value
-will always access the same data. Constants, on the other hand, are allowed to
-duplicate their data whenever they’re used. Another difference is that static
-variables can be mutable. Accessing and modifying mutable static variables is
-_unsafe_. Listing 20-11 shows how to declare, access, and modify a mutable
-static variable named `COUNTER`.
+Một khác biệt tinh tế giữa hằng số và biến static immutable là giá trị trong biến static có một địa chỉ cố định trong bộ nhớ. Mỗi lần sử dụng giá trị đó đều sẽ truy cập vào cùng một vùng dữ liệu. Ngược lại, hằng số được phép nhân bản dữ liệu của chúng ở bất cứ nơi nào chúng được dùng. Một khác biệt nữa là biến static có thể là mutable. Việc truy cập và thay đổi các biến static mutable là _unsafe_. Listing 20-11 cho thấy cách khai báo, truy cập và thay đổi một biến static mutable tên là `COUNTER`.
 
-<Listing number="20-11" file-name="src/main.rs" caption="Reading from or writing to a mutable static variable is unsafe.">
+<Listing number="20-11" file-name="src/main.rs" caption="Đọc hoặc ghi vào một biến static mutable là `unsafe`.">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-11/src/main.rs}}
@@ -427,46 +253,21 @@ static variable named `COUNTER`.
 
 </Listing>
 
-As with regular variables, we specify mutability using the `mut` keyword. Any
-code that reads or writes from `COUNTER` must be within an `unsafe` block. The
-code in Listing 20-11 compiles and prints `COUNTER: 3` as we would expect
-because it’s single threaded. Having multiple threads access `COUNTER` would
-likely result in data races, so it is undefined behavior. Therefore, we need to
-mark the entire function as `unsafe` and document the safety limitation so that
-anyone calling the function knows what they are and are not allowed to do
-safely.
+Cũng như với các biến thông thường, ta chỉ định khả năng thay đổi giá trị bằng từ khoá `mut`. Mọi đoạn code đọc hoặc ghi vào `COUNTER` đều phải nằm trong một khối `unsafe`. Đoạn code ở Listing 20-11 biên dịch thành công và in ra `COUNTER: 3` đúng như mong đợi vì nó chạy đơn luồng (*single threaded*). Nếu có nhiều thread cùng truy cập `COUNTER`, rất dễ xảy ra data race, tức là rơi vào hành vi không xác định (*undefined behavior*). Do vậy, ta cần đánh dấu toàn bộ hàm là `unsafe` và ghi tài liệu mô tả giới hạn an toàn để bất kỳ ai gọi hàm đều biết những gì được phép và không được phép làm một cách an toàn.
 
-Whenever we write an unsafe function, it is idiomatic to write a comment
-starting with `SAFETY` and explaining what the caller needs to do to call the
-function safely. Likewise, whenever we perform an unsafe operation, it is
-idiomatic to write a comment starting with `SAFETY` to explain how the safety
-rules are upheld.
+Mỗi khi viết một hàm `unsafe`, theo quy chuẩn thông dụng ta nên viết một chú thích bắt đầu bằng `SAFETY` để giải thích người gọi cần làm gì để gọi hàm đó an toàn. Tương tự, mỗi khi thực hiện một thao tác `unsafe`, ta cũng nên viết một chú thích bắt đầu bằng `SAFETY` giải thích vì sao các quy tắc an toàn đã được đảm bảo.
 
-Additionally, the compiler will deny by default any attempt to create
-references to a mutable static variable through a compiler lint. You must
-either explicitly opt out of that lint’s protections by adding an
-`#[allow(static_mut_refs)]` annotation or access the mutable static variable
-via a raw pointer created with one of the raw borrow operators. That includes
-cases where the reference is created invisibly, as when it is used in the
-`println!` in this code listing. Requiring references to static mutable
-variables to be created via raw pointers helps make the safety requirements for
-using them more obvious.
+Ngoài ra, theo mặc định compiler sẽ chặn mọi nỗ lực tạo reference tới một biến static mutable thông qua một lint của compiler. Bạn buộc phải chủ động bỏ qua sự bảo vệ của lint đó bằng cách thêm chú thích `#[allow(static_mut_refs)]`, hoặc truy cập biến static mutable thông qua một raw pointer tạo bằng một trong các toán tử raw borrow. Điều này áp dụng cả cho những trường hợp reference được tạo ra một cách ngầm ẩn, chẳng hạn như khi dùng trong `println!` ở listing trên. Việc yêu cầu các reference tới biến static mutable phải được tạo thông qua raw pointer giúp làm rõ hơn các điều kiện an toàn khi sử dụng chúng.
 
-With mutable data that is globally accessible, it’s difficult to ensure that
-there are no data races, which is why Rust considers mutable static variables
-to be unsafe. Where possible, it’s preferable to use the concurrency techniques
-and thread-safe smart pointers we discussed in Chapter 16 so that the compiler
-checks that data access from different threads is done safely.
+Với dữ liệu mutable có thể truy cập toàn cục, rất khó đảm bảo sẽ không có data race, đó là lý do Rust coi biến static mutable là `unsafe`. Bất cứ khi nào có thể, bạn nên ưu tiên sử dụng các kỹ thuật lập trình đồng thời và các smart pointer an toàn giữa các thread mà ta đã thảo luận ở Chương 16 để compiler kiểm tra giúp việc truy cập dữ liệu từ nhiều thread diễn ra an toàn.
 
-### Implementing an Unsafe Trait
+<a id="implementing-an-unsafe-trait"></a>
 
-We can use `unsafe` to implement an unsafe trait. A trait is unsafe when at
-least one of its methods has some invariant that the compiler can’t verify. We
-declare that a trait is `unsafe` by adding the `unsafe` keyword before `trait`
-and marking the implementation of the trait as `unsafe` too, as shown in
-Listing 20-12.
+### Triển khai một Trait `unsafe`
 
-<Listing number="20-12" caption="Defining and implementing an unsafe trait">
+Chúng ta có thể dùng `unsafe` để triển khai một trait `unsafe`. Một trait là `unsafe` khi ít nhất một trong các method của nó có bất biến (*invariant*) nào đó mà compiler không thể tự kiểm chứng. Ta khai báo một trait là `unsafe` bằng cách thêm từ khoá `unsafe` trước `trait` và đồng thời đánh dấu khối triển khai trait đó là `unsafe`, như minh hoạ trong Listing 20-12.
+
+<Listing number="20-12" caption="Định nghĩa và triển khai một trait `unsafe`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-12/src/main.rs:here}}
@@ -474,91 +275,49 @@ Listing 20-12.
 
 </Listing>
 
-By using `unsafe impl`, we’re promising that we’ll uphold the invariants that
-the compiler can’t verify.
+Khi viết `unsafe impl`, chúng ta đang đảm bảo rằng mình sẽ duy trì các bất biến mà compiler không thể tự kiểm chứng được.
 
-As an example, recall the `Send` and `Sync` marker traits we discussed in the
-[“Extensible Concurrency with `Send` and `Sync`”][send-and-sync]<!-- ignore -->
-section in Chapter 16: The compiler implements these traits automatically if
-our types are composed entirely of other types that implement `Send` and
-`Sync`. If we implement a type that contains a type that does not implement
-`Send` or `Sync`, such as raw pointers, and we want to mark that type as `Send`
-or `Sync`, we must use `unsafe`. Rust can’t verify that our type upholds the
-guarantees that it can be safely sent across threads or accessed from multiple
-threads; therefore, we need to do those checks manually and indicate as such
-with `unsafe`.
+Ví dụ, hãy nhớ lại hai marker trait `Send` và `Sync` mà ta đã thảo luận ở mục [“Lập trình đồng thời có thể mở rộng với `Send` và `Sync`”][send-and-sync]<!-- ignore --> trong Chương 16: compiler tự động triển khai các trait này nếu kiểu dữ liệu của ta được cấu thành hoàn toàn từ các kiểu khác có triển khai `Send` và `Sync`. Nếu ta triển khai một kiểu chứa thành phần không triển khai `Send` hoặc `Sync`, chẳng hạn như raw pointer, và muốn đánh dấu kiểu đó là `Send` hoặc `Sync`, ta bắt buộc phải dùng `unsafe`. Rust không thể tự xác minh rằng kiểu của ta đáp ứng các đảm bảo có thể gửi an toàn qua các thread hay truy cập từ nhiều thread; do đó, ta phải tự kiểm tra bằng tay và ghi nhận điều đó bằng `unsafe`.
 
-### Accessing Fields of a Union
+<a id="accessing-fields-of-a-union"></a>
 
-The final action that works only with `unsafe` is accessing fields of a union.
-A *union* is similar to a `struct`, but only one declared field is used in a
-particular instance at one time. Unions are primarily used to interface with
-unions in C code. Accessing union fields is unsafe because Rust can’t guarantee
-the type of the data currently being stored in the union instance. You can
-learn more about unions in [the Rust Reference][unions].
+### Truy cập các trường của Union
 
-### Using Miri to Check Unsafe Code
+Hành động cuối cùng chỉ thực hiện được với `unsafe` là truy cập các trường của một union. Một *union* khá giống với `struct`, nhưng tại một thời điểm, chỉ có duy nhất một trường đã khai báo được sử dụng trong một instance cụ thể. Union chủ yếu được dùng để giao tiếp với union trong code C. Việc truy cập các trường của union là `unsafe` vì Rust không thể đảm bảo kiểu dữ liệu nào hiện đang được lưu trong instance union đó. Bạn có thể tìm hiểu thêm về union trong [tài liệu Rust Reference][unions].
 
-When writing unsafe code, you might want to check that what you have written
-actually is safe and correct. One of the best ways to do that is to use Miri,
-an official Rust tool for detecting undefined behavior. Whereas the borrow
-checker is a _static_ tool that works at compile time, Miri is a _dynamic_
-tool that works at runtime. It checks your code by running your program, or
-its test suite, and detecting when you violate the rules it understands about
-how Rust should work.
+<a id="using-miri-to-check-unsafe-code"></a>
 
-Using Miri requires a nightly build of Rust (which we talk about more in
-[Appendix G: How Rust is Made and “Nightly Rust”][nightly]<!-- ignore -->). You
-can install both a nightly version of Rust and the Miri tool by typing `rustup
-+nightly component add miri`. This does not change what version of Rust your
-project uses; it only adds the tool to your system so you can use it when you
-want to. You can run Miri on a project by typing `cargo +nightly miri run` or
-`cargo +nightly miri test`.
+### Dùng Miri để kiểm tra code `unsafe`
 
-For an example of how helpful this can be, consider what happens when we run it
-against Listing 20-7.
+Khi viết code `unsafe`, hẳn bạn sẽ muốn kiểm tra xem đoạn code mình viết có thực sự an toàn và đúng đắn hay không. Một trong những cách tốt nhất để làm điều đó là dùng Miri, một công cụ chính thức của Rust giúp phát hiện hành vi không xác định (*undefined behavior*). Trong khi borrow checker là công cụ _tĩnh_ chạy tại thời điểm biên dịch, Miri là công cụ _động_ hoạt động tại runtime. Nó kiểm tra code bằng cách chạy chương trình hoặc bộ test của bạn và phát hiện những thời điểm bạn vi phạm các quy tắc vận hành mà Rust đặt ra.
+
+Để dùng Miri, bạn cần bản nightly của Rust (được nói thêm trong [Phụ lục G: Rust được tạo ra như thế nào và “Nightly Rust”][nightly]<!-- ignore -->). Bạn có thể cài đặt cả phiên bản nightly của Rust lẫn công cụ Miri bằng lệnh `rustup +nightly component add miri`. Thao tác này không làm thay đổi phiên bản Rust mà dự án của bạn đang dùng; nó chỉ cài thêm công cụ vào hệ thống để bạn sử dụng khi cần. Bạn có thể chạy Miri trên một dự án bằng lệnh `cargo +nightly miri run` hoặc `cargo +nightly miri test`.
+
+Để xem công cụ này hữu ích ra sao, hãy thử hình dung điều gì xảy ra khi ta chạy nó với Listing 20-7.
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-07/output.txt}}
 ```
 
-Miri correctly warns us that we’re casting an integer to a pointer, which might
-be a problem, but Miri can’t determine whether a problem exists because it
-doesn’t know how the pointer originated. Then, Miri returns an error where
-Listing 20-7 has undefined behavior because we have a dangling pointer. Thanks
-to Miri, we now know there is a risk of undefined behavior, and we can think
-about how to make the code safe. In some cases, Miri can even make
-recommendations about how to fix errors.
+Miri cảnh báo rất chính xác rằng chúng ta đang ép kiểu một số nguyên thành pointer, việc có thể tiềm ẩn vấn đề, nhưng Miri chưa thể kết luận ngay lỗi có tồn tại hay không vì nó không biết pointer đó bắt nguồn từ đâu. Sau đó, Miri báo lỗi ngay tại vị trí Listing 20-7 xảy ra hành vi không xác định vì chúng ta có một dangling pointer. Nhờ Miri, giờ ta đã biết có nguy cơ xảy ra hành vi không xác định và có thể cân nhắc cách làm cho đoạn code an toàn hơn. Trong một số trường hợp, Miri thậm chí còn đưa ra gợi ý cách sửa lỗi.
 
-Miri doesn’t catch everything you might get wrong when writing unsafe code.
-Miri is a dynamic analysis tool, so it only catches problems with code that
-actually gets run. That means you will need to use it in conjunction with good
-testing techniques to increase your confidence about the unsafe code you have
-written. Miri also does not cover every possible way your code can be unsound.
+Miri không thể phát hiện hết mọi sai sót bạn có thể mắc phải khi viết code `unsafe`. Vì Miri là công cụ phân tích động, nó chỉ bắt được lỗi ở những đoạn code thực sự được chạy. Điều đó có nghĩa là bạn cần kết hợp Miri với các kỹ thuật kiểm thử bài bản để tăng độ tin cậy cho code `unsafe` mình viết. Miri cũng không bao phủ được mọi cách thức mà code của bạn có thể trở nên mất tính đúng đắn (*unsound*).
 
-Put another way: If Miri _does_ catch a problem, you know there’s a bug, but
-just because Miri _doesn’t_ catch a bug doesn’t mean there isn’t a problem. It
-can catch a lot, though. Try running it on the other examples of unsafe code in
-this chapter and see what it says!
+Nói cách khác: nếu Miri _có_ bắt được vấn đề, bạn biết chắc chắn đang có bug, nhưng chỉ vì Miri _không_ bắt được bug nào không có nghĩa là không có vấn đề gì tồn tại. Dù vậy, nó vẫn bắt được rất nhiều lỗi. Hãy thử chạy Miri trên các ví dụ code `unsafe` khác trong chương này xem nó báo gì nhé!
 
-You can learn more about Miri at [its GitHub repository][miri].
+Bạn có thể tìm hiểu thêm về Miri tại [kho lưu trữ GitHub của dự án][miri].
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="when-to-use-unsafe-code"></a>
 
-### Using Unsafe Code Correctly
+<a id="using-unsafe-code-correctly"></a>
 
-Using `unsafe` to use one of the five superpowers just discussed isn’t wrong or
-even frowned upon, but it is trickier to get `unsafe` code correct because the
-compiler can’t help uphold memory safety. When you have a reason to use
-`unsafe` code, you can do so, and having the explicit `unsafe` annotation makes
-it easier to track down the source of problems when they occur. Whenever you
-write unsafe code, you can use Miri to help you be more confident that the code
-you have written upholds Rust’s rules.
+### Sử dụng code `unsafe` đúng cách
 
-For a much deeper exploration of how to work effectively with unsafe Rust, read
-Rust’s official guide for `unsafe`, [The Rustonomicon][nomicon].
+Dùng `unsafe` để tận dụng một trong năm siêu năng lực vừa thảo luận không phải là điều sai trái hay bị bài xích, nhưng viết code `unsafe` sao cho đúng sẽ khó khăn hơn vì compiler không thể hỗ trợ bạn đảm bảo an toàn bộ nhớ. Khi có lý do chính đáng để dùng code `unsafe`, bạn cứ mạnh dạn sử dụng, và việc có chú thích `unsafe` tường minh còn giúp truy vết nguồn gốc vấn đề dễ dàng hơn khi có sự cố. Bất cứ khi nào viết code `unsafe`, bạn đều có thể dùng Miri để tự tin hơn rằng đoạn code mình viết tuân thủ đúng các quy tắc của Rust.
+
+Để đào sâu hơn nữa về cách làm việc hiệu quả với unsafe Rust, hãy đọc tài liệu hướng dẫn chính thức của Rust dành cho `unsafe`: [The Rustonomicon][nomicon].
 
 [dangling-references]: ch04-02-references-and-borrowing.html#dangling-references
 [ABI]: ../reference/items/external-blocks.html#abi

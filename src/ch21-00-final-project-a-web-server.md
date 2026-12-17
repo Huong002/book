@@ -1,41 +1,44 @@
-# Final Project: Building a Multithreaded Web Server
+<a id="final-project-building-a-multithreaded-web-server"></a>
 
-It’s been a long journey, but we’ve reached the end of the book. In this
-chapter, we’ll build one more project together to demonstrate some of the
-concepts we covered in the final chapters, as well as recap some earlier
-lessons.
+# Dự án cuối sách: Xây dựng một Web Server đa luồng
 
-For our final project, we’ll make a web server that says “Hello!” and looks like
-Figure 21-1 in a web browser.
+Hành trình thật dài, nhưng cuối cùng chúng ta cũng đã đi đến chương cuối của
+cuốn sách. Trong chương này, chúng ta sẽ cùng nhau xây dựng thêm một dự án nữa
+để minh hoạ một số khái niệm đã học ở các chương cuối, đồng thời ôn lại những
+bài học trước đó.
 
-Here is our plan for building the web server:
+Với dự án cuối cùng này, chúng ta sẽ tạo một web server hiển thị dòng chữ
+“Hello!” và trông giống Hình 21-1 khi mở trên trình duyệt web.
 
-1. Learn a bit about TCP and HTTP.
-2. Listen for TCP connections on a socket.
-3. Parse a small number of HTTP requests.
-4. Create a proper HTTP response.
-5. Improve the throughput of our server with a thread pool.
+Dưới đây là kế hoạch xây dựng web server của chúng ta:
 
-<img alt="Screenshot of a web browser visiting the address 127.0.0.1:8080 displaying a webpage with the text content “Hello! Hi from Rust”" src="img/trpl21-01.png" class="center" style="width: 50%;" />
+1. Tìm hiểu đôi chút về TCP và HTTP.
+2. Lắng nghe các kết nối TCP trên một socket.
+3. Phân tích (parse) một số lượng nhỏ các HTTP request.
+4. Tạo một HTTP response hợp lệ.
+5. Cải thiện thông lượng (throughput) của server bằng một thread pool.
 
-<span class="caption">Figure 21-1: Our final shared project</span>
+<img alt="Ảnh chụp màn hình trình duyệt web truy cập địa chỉ 127.0.0.1:8080 hiển thị trang web có nội dung chữ “Hello! Hi from Rust”" src="img/trpl21-01.png" class="center" style="width: 50%;" />
 
-Before we get started, we should mention two details. First, the method we’ll
-use won’t be the best way to build a web server with Rust. Community members
-have published a number of production-ready crates available at
-[crates.io](https://crates.io/) that provide more complete web server and
-thread pool implementations than we’ll build. However, our intention in this
-chapter is to help you learn, not to take the easy route. Because Rust is a
-systems programming language, we can choose the level of abstraction we want to
-work with and can go to a lower level than is possible or practical in other
-languages.
+<span class="caption">Hình 21-1: Dự án chung cuối cùng của chúng ta</span>
 
-Second, we will not be using async and await here. Building a thread pool is a
-big enough challenge on its own, without adding in building an async runtime!
-However, we will note how async and await might be applicable to some of the
-same problems we will see in this chapter. Ultimately, as we noted back in
-Chapter 17, many async runtimes use thread pools for managing their work.
+Trước khi bắt đầu, chúng ta cần lưu ý hai điều. Thứ nhất, cách làm mà chúng ta
+sử dụng sẽ không phải là cách tối ưu nhất để xây dựng web server bằng Rust. Cộng
+đồng đã xuất bản nhiều crate sẵn sàng cho môi trường production trên
+[crates.io](https://crates.io/) cung cấp các triển khai web server và thread
+pool hoàn thiện hơn nhiều so với những gì chúng ta sắp viết. Tuy nhiên, mục
+tiêu của chúng ta trong chương này là giúp bạn học và hiểu bản chất, chứ không
+phải đi đường tắt dễ dàng. Vì Rust là một ngôn ngữ lập trình hệ thống, chúng ta
+có thể tự chọn mức độ trừu tượng muốn làm việc và có thể đi sâu xuống tầng thấp
+hơn so với mức khả thi hoặc thực tế ở nhiều ngôn ngữ khác.
 
-We’ll therefore write the basic HTTP server and thread pool manually so that
-you can learn the general ideas and techniques behind the crates you might use
-in the future.
+Thứ hai, chúng ta sẽ không sử dụng `async` và `await` ở đây. Tự xây dựng một
+thread pool đã là một thử thách đủ lớn rồi, chưa kể đến việc phải xây dựng thêm
+một async runtime! Tuy nhiên, chúng ta sẽ ghi chú lại cách `async` và `await`
+có thể áp dụng cho một số bài toán tương tự xuất hiện trong chương này. Sau
+cùng, như đã nhắc ở Chương 17, rất nhiều async runtime cũng dùng thread pool để
+quản lý công việc của chúng.
+
+Do đó, chúng ta sẽ tự tay viết một HTTP server và thread pool cơ bản để bạn nắm
+được các ý tưởng và kỹ thuật tổng quát đằng sau những crate mà sau này bạn có
+thể sử dụng.

@@ -1,25 +1,29 @@
-# Common Collections
+<a id="common-collections"></a>
 
-Rust’s standard library includes a number of very useful data structures called
-_collections_. Most other data types represent one specific value, but
-collections can contain multiple values. Unlike the built-in array and tuple
-types, the data that these collections point to is stored on the heap, which
-means the amount of data does not need to be known at compile time and can grow
-or shrink as the program runs. Each kind of collection has different
-capabilities and costs, and choosing an appropriate one for your current
-situation is a skill you’ll develop over time. In this chapter, we’ll discuss
-three collections that are used very often in Rust programs:
+# Các Collection phổ biến
 
-- A _vector_ allows you to store a variable number of values next to each other.
-- A _string_ is a collection of characters. We’ve mentioned the `String` type
-  previously, but in this chapter, we’ll talk about it in depth.
-- A _hash map_ allows you to associate a value with a specific key. It’s a
-  particular implementation of the more general data structure called a _map_.
+Thư viện chuẩn của Rust bao gồm một số cấu trúc dữ liệu rất hữu ích được gọi là
+_collection_. Phần lớn các kiểu dữ liệu khác chỉ biểu diễn một giá trị cụ thể,
+nhưng collection có thể chứa nhiều giá trị. Khác với các kiểu array và tuple
+tích hợp sẵn, dữ liệu mà các collection này trỏ tới được lưu trên heap, nghĩa là
+lượng dữ liệu không cần phải biết trước tại thời điểm biên dịch và có thể tăng
+hoặc giảm kích thước trong lúc chương trình chạy. Mỗi loại collection có khả
+năng và chi phí riêng, và việc chọn loại phù hợp cho tình huống hiện tại là kỹ
+năng bạn sẽ rèn luyện dần theo thời gian. Trong chương này, chúng ta sẽ tìm hiểu
+ba collection được dùng rất thường xuyên trong các chương trình Rust:
 
-To learn about the other kinds of collections provided by the standard library,
-see [the documentation][collections].
+- _Vector_ cho phép bạn lưu trữ một số lượng giá trị biến thiên nằm liền kề
+  nhau.
+- _Chuỗi_ (*string*) là một collection chứa các ký tự. Trước đây chúng ta đã
+  nhắc tới kiểu `String`, nhưng trong chương này, chúng ta sẽ tìm hiểu sâu hơn
+  về nó.
+- _Hash map_ cho phép bạn liên kết một giá trị với một key cụ thể. Đây là một
+  cài đặt cụ thể của cấu trúc dữ liệu tổng quát hơn gọi là _map_.
 
-We’ll discuss how to create and update vectors, strings, and hash maps, as well
-as what makes each special.
+Để tìm hiểu về các loại collection khác do thư viện chuẩn cung cấp, hãy xem
+[tài liệu thư viện chuẩn][collections].
+
+Chúng ta sẽ thảo luận cách tạo và cập nhật vector, chuỗi và hash map, cũng như
+điểm đặc biệt của từng loại.
 
 [collections]: ../std/collections/index.html

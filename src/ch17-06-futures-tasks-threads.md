@@ -1,68 +1,73 @@
-## Putting It All Together: Futures, Tasks, and Threads
+<a id="putting-it-all-together-futures-tasks-and-threads"></a>
 
-As we saw in [Chapter 16][ch16]<!-- ignore -->, threads provide one approach to
-concurrency. We’ve seen another approach in this chapter: using async with
-futures and streams. If you’re wondering when to choose one method over the other,
-the answer is: it depends! And in many cases, the choice isn’t threads _or_
-async but rather threads _and_ async.
+## Tổng hợp lại: Futures, Tasks và Threads
 
-Many operating systems have supplied threading-based concurrency models for
-decades now, and many programming languages support them as a result. However,
-these models are not without their tradeoffs. On many operating systems, they
-use a fair bit of memory for each thread. Threads are also only an option when
-your operating system and hardware support them. Unlike mainstream desktop and
-mobile computers, some embedded systems don’t have an OS at all, so they also
-don’t have threads.
+Như chúng ta đã thấy ở [Chương 16][ch16]<!-- ignore -->, thread cung cấp một
+cách tiếp cận cho concurrency. Chúng ta cũng đã thấy một cách tiếp cận khác
+trong chương này: dùng async với future và stream. Nếu bạn đang băn khoăn khi
+nào nên chọn phương pháp này thay cho phương pháp kia, câu trả lời là: tuỳ
+trường hợp! Và trong nhiều tình huống, lựa chọn không phải là thread _hay_
+async, mà là thread _và_ async.
 
-The async model provides a different—and ultimately complementary—set of
-tradeoffs. In the async model, concurrent operations don’t require their own
-threads. Instead, they can run on tasks, as when we used `trpl::spawn_task` to
-kick off work from a synchronous function in the streams section. A task is
-similar to a thread, but instead of being managed by the operating system, it’s
-managed by library-level code: the runtime.
+Nhiều hệ điều hành đã cung cấp mô hình concurrency dựa trên thread suốt hàng
+thập kỷ, và nhiều ngôn ngữ lập trình cũng hỗ trợ chúng theo đó. Tuy nhiên, các
+mô hình này không phải không có đánh đổi. Trên nhiều hệ điều hành, chúng tiêu
+tốn một lượng bộ nhớ đáng kể cho mỗi thread. Thread cũng chỉ là một lựa chọn
+khi hệ điều hành và phần cứng của bạn hỗ trợ chúng. Khác với máy tính để bàn và
+thiết bị di động phổ thông, một số hệ thống nhúng không hề có hệ điều hành, nên
+chúng cũng không có thread.
 
-There’s a reason the APIs for spawning threads and spawning tasks are so
-similar. Threads act as a boundary for sets of synchronous operations;
-concurrency is possible _between_ threads. Tasks act as a boundary for sets of
-_asynchronous_ operations; concurrency is possible both _between_ and _within_
-tasks, because a task can switch between futures in its body. Finally, futures
-are Rust’s most granular unit of concurrency, and each future may represent a
-tree of other futures. The runtime—specifically, its executor—manages tasks,
-and tasks manage futures. In that regard, tasks are similar to lightweight,
-runtime-managed threads with added capabilities that come from being managed by
-a runtime instead of by the operating system.
+Mô hình async mang lại một tập hợp các đánh đổi khác biệt — và rốt cuộc là bổ
+trợ cho nhau. Trong mô hình async, các tác vụ đồng thời không đòi hỏi thread
+riêng. Thay vào đó, chúng có thể chạy trên các task, như khi ta dùng
+`trpl::spawn_task` để khởi chạy công việc từ một hàm đồng bộ trong mục về
+stream. Một task giống với một thread, nhưng thay vì được quản lý bởi hệ điều
+hành, nó được quản lý bởi code cấp thư viện: runtime.
 
-This doesn’t mean that async tasks are always better than threads (or vice
-versa). Concurrency with threads is in some ways a simpler programming model
-than concurrency with `async`. That can be a strength or a weakness. Threads are
-somewhat “fire and forget”; they have no native equivalent to a future, so they
-simply run to completion without being interrupted except by the operating
-system itself.
+Có lý do khiến các API để tạo thread và tạo task trông giống nhau đến vậy.
+Thread đóng vai trò ranh giới cho các tập hợp thao tác đồng bộ; concurrency có
+thể diễn ra _giữa_ các thread. Task đóng vai trò ranh giới cho các tập hợp thao
+tác _bất đồng bộ_; concurrency có thể diễn ra cả _giữa_ lẫn _bên trong_ các
+task, vì một task có thể chuyển đổi qua lại giữa các future trong phần thân của
+nó. Cuối cùng, future là đơn vị concurrency nhỏ nhất của Rust, và mỗi future có
+thể đại diện cho một cây gồm các future khác. Runtime — cụ thể là executor của
+nó — quản lý các task, còn task quản lý các future. Ở khía cạnh đó, task giống
+như các thread gọn nhẹ do runtime quản lý, kèm theo những khả năng bổ sung có
+được nhờ việc được quản lý bởi runtime thay vì hệ điều hành.
 
-And it turns out that threads and tasks often work
-very well together, because tasks can (at least in some runtimes) be moved
-around between threads. In fact, under the hood, the runtime we’ve been
-using—including the `spawn_blocking` and `spawn_task` functions—is multithreaded
-by default! Many runtimes use an approach called _work stealing_ to
-transparently move tasks around between threads, based on how the threads are
-currently being utilized, to improve the system’s overall performance. That
-approach actually requires threads _and_ tasks, and therefore futures.
+Điều này không có nghĩa là async task luôn tốt hơn thread (hoặc ngược lại).
+Concurrency với thread theo một số khía cạnh là mô hình lập trình đơn giản hơn
+so với concurrency với `async`. Điều đó có thể là điểm mạnh hoặc điểm yếu.
+Thread mang tính “bắn xong rồi quên” (*fire and forget*) phần nào; chúng không
+có khái niệm gốc tương đương một future, nên chúng cứ chạy cho tới khi hoàn tất
+mà không bị ngắt trừ phi chính hệ điều hành can thiệp.
 
-When thinking about which method to use when, consider these rules of thumb:
+Và hoá ra thread cùng task thường phối hợp với nhau rất ăn ý, bởi vì task (ít
+nhất là trong một số runtime) có thể được di chuyển qua lại giữa các thread.
+Thực tế, bên dưới hậu trường, runtime mà chúng ta đã sử dụng — bao gồm cả hai
+hàm `spawn_blocking` và `spawn_task` — mặc định là đa luồng (*multithreaded*)!
+Nhiều runtime sử dụng một kỹ thuật gọi là _work stealing_ (*đánh cắp công việc*)
+để tự động di chuyển task qua lại giữa các thread một cách trong suốt, dựa trên
+mức độ sử dụng hiện tại của các thread, nhằm cải thiện hiệu năng tổng thể của
+hệ thống. Cách tiếp cận đó thực sự cần cả thread _lẫn_ task, và do đó cần cả
+future.
 
-- If the work is _very parallelizable_ (that is, CPU-bound), such as processing
-  a bunch of data where each part can be processed separately, threads are a
-  better choice.
-- If the work is _very concurrent_ (that is, I/O-bound), such as handling
-  messages from a bunch of different sources that may come in at different
-  intervals or different rates, async is a better choice.
+Khi cân nhắc nên dùng phương pháp nào vào lúc nào, hãy tham khảo các nguyên tắc
+kinh nghiệm sau:
 
-And if you need both parallelism and concurrency, you don’t have to choose
-between threads and async. You can use them together freely, letting each
-play the part it’s best at. For example, Listing 17-25 shows a fairly common
-example of this kind of mix in real-world Rust code.
+- Nếu công việc _rất dễ song song hoá_ (tức là CPU-bound), chẳng hạn xử lý một
+  lượng lớn dữ liệu mà từng phần có thể được xử lý tách biệt, thread là lựa chọn
+  tốt hơn.
+- Nếu công việc _có tính đồng thời cao_ (tức là I/O-bound), chẳng hạn xử lý
+  thông điệp từ nhiều nguồn khác nhau có thể đến vào các thời điểm hoặc tốc độ
+  khác nhau, async là lựa chọn tốt hơn.
 
-<Listing number="17-25" caption="Sending messages with blocking code in a thread and awaiting the messages in an async block" file-name="src/main.rs">
+Và nếu bạn cần cả parallelism lẫn concurrency, bạn không phải chọn giữa thread
+và async. Bạn có thể tự do dùng cả hai cùng nhau, để mỗi công cụ phát huy đúng
+vai trò sở trường của nó. Chẳng hạn, Listing 17-25 minh hoạ một ví dụ khá phổ
+biến về kiểu kết hợp này trong code Rust thực tế.
+
+<Listing number="17-25" caption="Gửi thông điệp bằng code blocking trong một thread và await các thông điệp trong một async block" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-25/src/main.rs:all}}
@@ -70,34 +75,37 @@ example of this kind of mix in real-world Rust code.
 
 </Listing>
 
-We begin by creating an async channel, then spawning a thread that takes
-ownership of the sender side of the channel using the `move` keyword. Within
-the thread, we send the numbers 1 through 10, sleeping for a second between
-each. Finally, we run a future created with an async block passed to
-`trpl::block_on` just as we have throughout the chapter. In that future, we
-await those messages, just as in the other message-passing examples we have
-seen.
+Chúng ta bắt đầu bằng việc tạo một async channel, rồi spawn một thread nhận
+ownership của đầu gửi trong channel bằng từ khoá `move`. Bên trong thread, ta
+gửi các số từ 1 đến 10, ngủ một giây giữa mỗi lần gửi. Cuối cùng, ta chạy một
+future tạo bởi một async block truyền vào `trpl::block_on` giống như đã làm
+xuyên suốt chương. Trong future đó, ta await các thông điệp ấy, hệt như trong
+các ví dụ truyền thông điệp khác mà ta đã xem.
 
-To return to the scenario we opened the chapter with, imagine running a set of
-video encoding tasks using a dedicated thread (because video encoding is
-compute-bound) but notifying the UI that those operations are done with an
-async channel. There are countless examples of these kinds of combinations in
-real-world use cases.
+Quay lại kịch bản mà chúng ta đã mở đầu chương này: hãy hình dung việc chạy một
+tập các tác vụ mã hoá video bằng một thread riêng (vì mã hoá video là tác vụ
+compute-bound), nhưng thông báo cho UI biết các tác vụ đó đã xong thông qua một
+async channel. Có vô số ví dụ về những kiểu kết hợp như thế này trong các bài
+toán thực tế.
 
-## Summary
+<a id="summary"></a>
 
-This isn’t the last you’ll see of concurrency in this book. The project in
-[Chapter 21][ch21]<!-- ignore --> will apply these concepts in a more realistic
-situation than the simpler examples discussed here and compare problem-solving
-with threading versus tasks and futures more directly.
+## Tổng kết
 
-No matter which of these approaches you choose, Rust gives you the tools you
-need to write safe, fast, concurrent code—whether for a high-throughput web
-server or an embedded operating system.
+Đây chưa phải lần cuối bạn gặp concurrency trong cuốn sách này. Dự án ở [Chương
+21][ch21]<!-- ignore --> sẽ áp dụng những khái niệm này vào một tình huống thực
+tế hơn so với các ví dụ đơn giản ở đây, và so sánh trực tiếp hơn việc giải
+quyết bài toán bằng thread so với bằng task và future.
 
-Next, we’ll talk about idiomatic ways to model problems and structure solutions
-as your Rust programs get bigger. In addition, we’ll discuss how Rust’s idioms
-relate to those you might be familiar with from object-oriented programming.
+Dù bạn chọn hướng tiếp cận nào trong số này, Rust đều cung cấp cho bạn những
+công cụ cần thiết để viết code đồng thời an toàn và nhanh chóng — bất kể là cho
+một web server thông lượng cao hay một hệ điều hành nhúng.
+
+Tiếp theo, chúng ta sẽ nói về những cách thức chuẩn mực (*idiomatic*) để mô
+hình hoá bài toán và tổ chức giải pháp khi các chương trình Rust của bạn ngày
+càng lớn hơn. Ngoài ra, ta cũng sẽ thảo luận cách các phong cách thiết kế của
+Rust liên hệ như thế nào với những gì bạn có thể đã quen thuộc từ lập trình
+hướng đối tượng.
 
 [ch16]: ch16-00-concurrency.html
 [combining-futures]: ch17-03-more-futures.html#building-our-own-async-abstractions

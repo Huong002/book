@@ -2,29 +2,31 @@
 
 <a id="turning-our-single-threaded-server-into-a-multithreaded-server"></a>
 <a id="from-single-threaded-to-multithreaded-server"></a>
+<a id="from-a-single-threaded-to-a-multithreaded-server"></a>
 
-## From a Single-Threaded to a Multithreaded Server
+## Từ Server đơn luồng sang Server đa luồng
 
-Right now, the server will process each request in turn, meaning it won’t
-process a second connection until the first connection is finished processing.
-If the server received more and more requests, this serial execution would be
-less and less optimal. If the server receives a request that takes a long time
-to process, subsequent requests will have to wait until the long request is
-finished, even if the new requests can be processed quickly. We’ll need to fix
-this, but first we’ll look at the problem in action.
+Hiện tại, server sẽ xử lý lần lượt từng request một, nghĩa là nó sẽ không xử lý
+kết nối thứ hai cho đến khi kết nối thứ nhất hoàn tất. Nếu server nhận ngày
+càng nhiều request, cách thực thi tuần tự này sẽ ngày càng kém hiệu quả. Nếu
+server nhận một request tốn nhiều thời gian xử lý, các request đến sau sẽ phải
+chờ cho tới khi request lâu đó hoàn tất, ngay cả khi những request mới có thể
+được xử lý rất nhanh. Chúng ta cần khắc phục điều này, nhưng trước hết hãy quan
+sát vấn đề này trong thực tế.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="simulating-a-slow-request-in-the-current-server-implementation"></a>
+<a id="simulating-a-slow-request"></a>
 
-### Simulating a Slow Request
+### Mô phỏng một Request chậm
 
-We’ll look at how a slowly processing request can affect other requests made to
-our current server implementation. Listing 21-10 implements handling a request
-to _/sleep_ with a simulated slow response that will cause the server to sleep
-for five seconds before responding.
+Hãy xem một request xử lý chậm có thể ảnh hưởng như thế nào đến các request
+khác gửi tới triển khai server hiện tại của chúng ta. Listing 21-10 triển khai
+việc xử lý một request tới _/sleep_ bằng một phản hồi chậm giả lập khiến server
+tạm dừng (sleep) năm giây trước khi phản hồi.
 
-<Listing number="21-10" file-name="src/main.rs" caption="Simulating a slow request by sleeping for five seconds">
+<Listing number="21-10" file-name="src/main.rs" caption="Mô phỏng một request chậm bằng cách sleep trong năm giây">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-10/src/main.rs:here}}
@@ -32,92 +34,96 @@ for five seconds before responding.
 
 </Listing>
 
-We switched from `if` to `match` now that we have three cases. We need to
-explicitly match on a slice of `request_line` to pattern-match against the
-string literal values; `match` doesn’t do automatic referencing and
-dereferencing, like the equality method does.
+Chúng ta đã chuyển từ `if` sang `match` vì giờ có ba trường hợp. Ta cần so khớp
+tường minh trên một slice của `request_line` để thực hiện pattern matching với
+các giá trị string literal; `match` không tự động thực hiện referencing và
+dereferencing như phép so sánh bằng.
 
-The first arm is the same as the `if` block from Listing 21-9. The second arm
-matches a request to _/sleep_. When that request is received, the server will
-sleep for five seconds before rendering the successful HTML page. The third arm
-is the same as the `else` block from Listing 21-9.
+Nhánh đầu tiên giống với khối `if` ở Listing 21-9. Nhánh thứ hai khớp với
+request tới _/sleep_. Khi nhận được request đó, server sẽ sleep năm giây trước
+khi trả về trang HTML thành công. Nhánh thứ ba giống với khối `else` ở Listing
+21-9.
 
-You can see how primitive our server is: Real libraries would handle the
-recognition of multiple requests in a much less verbose way!
+Bạn có thể thấy server của chúng ta còn sơ khai ra sao: các thư viện thực tế sẽ
+xử lý việc nhận diện nhiều loại request theo cách gọn gàng hơn nhiều!
 
-Start the server using `cargo run`. Then, open two browser windows: one for
-_http://127.0.0.1:7878_ and the other for _http://127.0.0.1:7878/sleep_. If you
-enter the _/_ URI a few times, as before, you’ll see it respond quickly. But if
-you enter _/sleep_ and then load _/_, you’ll see that _/_ waits until `sleep`
-has slept for its full five seconds before loading.
+Hãy khởi chạy server bằng `cargo run`. Sau đó, mở hai cửa sổ trình duyệt: một
+cửa sổ truy cập _http://127.0.0.1:7878_ và cửa sổ kia truy cập
+_http://127.0.0.1:7878/sleep_. Nếu bạn truy cập URI _/_ vài lần như trước, bạn
+sẽ thấy nó phản hồi ngay lập tức. Nhưng nếu bạn truy cập _/sleep_ rồi tải _/_,
+bạn sẽ thấy _/_ phải chờ cho tới khi `sleep` ngủ đủ năm giây xong xuôi mới tải
+được.
 
-There are multiple techniques we could use to avoid requests backing up behind
-a slow request, including using async as we did Chapter 17; the one we’ll
-implement is a thread pool.
+Có nhiều kỹ thuật chúng ta có thể dùng để tránh việc các request bị dồn ứ phía
+sau một request chậm, bao gồm việc dùng `async` như ở Chương 17; kỹ thuật mà
+chúng ta sẽ triển khai ở đây là một thread pool.
 
-### Improving Throughput with a Thread Pool
+<a id="improving-throughput-with-a-thread-pool"></a>
 
-A _thread pool_ is a group of spawned threads that are ready and waiting to
-handle a task. When the program receives a new task, it assigns one of the
-threads in the pool to the task, and that thread will process the task. The
-remaining threads in the pool are available to handle any other tasks that come
-in while the first thread is processing. When the first thread is done
-processing its task, it’s returned to the pool of idle threads, ready to handle
-a new task. A thread pool allows you to process connections concurrently,
-increasing the throughput of your server.
+### Cải thiện thông lượng với Thread Pool
 
-We’ll limit the number of threads in the pool to a small number to protect us
-from DoS attacks; if we had our program create a new thread for each request as
-it came in, someone making 10 million requests to our server could wreak havoc
-by using up all our server’s resources and grinding the processing of requests
-to a halt.
+Một _thread pool_ là một nhóm các thread đã được tạo sẵn, luôn ở trạng thái
+sẵn sàng chờ xử lý tác vụ. Khi chương trình nhận một tác vụ mới, nó giao tác vụ
+đó cho một trong các thread trong pool, và thread đó sẽ xử lý tác vụ. Các
+thread còn lại trong pool vẫn sẵn sàng xử lý bất kỳ tác vụ nào khác đến trong
+lúc thread đầu tiên đang bận. Khi thread đầu tiên xử lý xong tác vụ của mình,
+nó quay trở lại nhóm thread nhàn rỗi, sẵn sàng nhận tác vụ mới. Thread pool cho
+phép bạn xử lý các kết nối một cách đồng thời, nhờ đó tăng thông lượng
+(throughput) của server.
 
-Rather than spawning unlimited threads, then, we’ll have a fixed number of
-threads waiting in the pool. Requests that come in are sent to the pool for
-processing. The pool will maintain a queue of incoming requests. Each of the
-threads in the pool will pop off a request from this queue, handle the request,
-and then ask the queue for another request. With this design, we can process up
-to _`N`_ requests concurrently, where _`N`_ is the number of threads. If each
-thread is responding to a long-running request, subsequent requests can still
-back up in the queue, but we’ve increased the number of long-running requests
-we can handle before reaching that point.
+Chúng ta sẽ giới hạn số lượng thread trong pool ở một con số nhỏ để bảo vệ
+server khỏi các cuộc tấn công từ chối dịch vụ (DoS); nếu chương trình tạo một
+thread mới cho mỗi request gửi tới, ai đó gửi 10 triệu request tới server có
+thể gây tê liệt hệ thống bằng cách ngốn sạch tài nguyên của server và làm việc
+xử lý request đình trệ hoàn toàn.
 
-This technique is just one of many ways to improve the throughput of a web
-server. Other options you might explore are the fork/join model, the
-single-threaded async I/O model, and the multithreaded async I/O model. If
-you’re interested in this topic, you can read more about other solutions and
-try to implement them; with a low-level language like Rust, all of these
-options are possible.
+Do đó, thay vì tạo số lượng thread không giới hạn, chúng ta sẽ giữ một số lượng
+thread cố định chờ sẵn trong pool. Các request gửi đến được đưa vào pool để xử
+lý. Pool sẽ duy trì một hàng đợi các request đến. Mỗi thread trong pool sẽ lấy
+một request ra khỏi hàng đợi này, xử lý request đó, rồi lại hỏi hàng đợi để lấy
+request tiếp theo. Với thiết kế này, chúng ta có thể xử lý đồng thời tối đa
+_`N`_ request, trong đó _`N`_ là số lượng thread. Nếu mọi thread đều đang bận
+phản hồi các request chạy lâu, các request tiếp theo vẫn có thể bị xếp hàng
+chờ, nhưng chúng ta đã tăng số lượng request chạy lâu có thể xử lý song song
+trước khi chạm tới ngưỡng đó.
 
-Before we begin implementing a thread pool, let’s talk about what using the
-pool should look like. When you’re trying to design code, writing the client
-interface first can help guide your design. Write the API of the code so that
-it’s structured in the way you want to call it; then, implement the
-functionality within that structure rather than implementing the functionality
-and then designing the public API.
+Kỹ thuật này chỉ là một trong nhiều cách để cải thiện thông lượng của web
+server. Những lựa chọn khác mà bạn có thể tìm hiểu thêm là mô hình fork/join, mô
+hình async I/O đơn luồng và mô hình async I/O đa luồng. Nếu hứng thú với chủ
+đề này, bạn có thể đọc thêm về các giải pháp khác và thử tự triển khai chúng;
+với một ngôn ngữ tầng thấp như Rust, tất cả các lựa chọn này đều khả thi.
 
-Similar to how we used test-driven development in the project in Chapter 12,
-we’ll use compiler-driven development here. We’ll write the code that calls the
-functions we want, and then we’ll look at errors from the compiler to determine
-what we should change next to get the code to work. Before we do that, however,
-we’ll explore the technique we’re not going to use as a starting point.
+Trước khi bắt đầu triển khai thread pool, hãy bàn xem cách sử dụng pool trông
+sẽ như thế nào. Khi thiết kế code, việc viết giao diện phía client trước có thể
+giúp định hướng thiết kế của bạn. Hãy viết API của đoạn code theo đúng cấu trúc
+mà bạn muốn gọi; sau đó mới triển khai phần chức năng bên trong cấu trúc đó,
+thay vì viết phần chức năng trước rồi mới thiết kế public API.
+
+Tương tự cách chúng ta dùng test-driven development trong dự án ở Chương 12, ở
+đây chúng ta sẽ dùng compiler-driven development (*phát triển theo định hướng
+compiler*). Ta sẽ viết đoạn code gọi các hàm mình mong muốn, rồi xem các thông
+báo lỗi từ compiler để quyết định cần thay đổi gì tiếp theo nhằm làm code biên
+dịch được. Tuy nhiên, trước khi làm điều đó, hãy xem qua kỹ thuật mà chúng ta
+sẽ không dùng như một điểm khởi đầu.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="code-structure-if-we-could-spawn-a-thread-for-each-request"></a>
+<a id="spawning-a-thread-for-each-request"></a>
 
-#### Spawning a Thread for Each Request
+#### Tạo một Thread cho mỗi Request
 
-First, let’s explore how our code might look if it did create a new thread for
-every connection. As mentioned earlier, this isn’t our final plan due to the
-problems with potentially spawning an unlimited number of threads, but it is a
-starting point to get a working multithreaded server first. Then, we’ll add the
-thread pool as an improvement, and contrasting the two solutions will be easier.
+Trước hết, hãy thử xem code của chúng ta sẽ trông ra sao nếu ta tạo một thread
+mới cho mỗi kết nối. Như đã đề cập, đây không phải kế hoạch cuối cùng của chúng
+ta vì vấn đề có thể sinh ra số lượng thread không giới hạn, nhưng nó là điểm
+khởi đầu để có một server đa luồng chạy được trước. Sau đó, ta sẽ bổ sung
+thread pool như một bước cải tiến, và việc đối chiếu hai giải pháp sẽ trở nên
+dễ dàng hơn.
 
-Listing 21-11 shows the changes to make to `main` to spawn a new thread to
-handle each stream within the `for` loop.
+Listing 21-11 trình bày các thay đổi đối với `main` để tạo một thread mới xử lý
+mỗi stream bên trong vòng lặp `for`.
 
-<Listing number="21-11" file-name="src/main.rs" caption="Spawning a new thread for each stream">
+<Listing number="21-11" file-name="src/main.rs" caption="Tạo một thread mới cho mỗi stream">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-11/src/main.rs:here}}
@@ -125,29 +131,31 @@ handle each stream within the `for` loop.
 
 </Listing>
 
-As you learned in Chapter 16, `thread::spawn` will create a new thread and then
-run the code in the closure in the new thread. If you run this code and load
-_/sleep_ in your browser, then _/_ in two more browser tabs, you’ll indeed see
-that the requests to _/_ don’t have to wait for _/sleep_ to finish. However, as
-we mentioned, this will eventually overwhelm the system because you’d be making
-new threads without any limit.
+Như bạn đã học ở Chương 16, `thread::spawn` sẽ tạo một thread mới rồi chạy
+đoạn code trong closure ở thread mới đó. Nếu chạy đoạn code này và mở _/sleep_
+trên trình duyệt, rồi mở _/_ ở hai tab trình duyệt khác, bạn sẽ thực sự thấy các
+request tới _/_ không phải đợi _/sleep_ chạy xong. Tuy nhiên, như đã nói, cách
+này rốt cuộc sẽ làm quá tải hệ thống vì bạn đang tạo thread mới không có giới
+hạn.
 
-You may also recall from Chapter 17 that this is exactly the kind of situation
-where async and await really shine! Keep that in mind as we build the thread
-pool and think about how things would look different or the same with async.
+Có lẽ bạn cũng nhớ từ Chương 17 rằng đây chính là tình huống mà `async` và
+`await` phát huy thế mạnh rõ rệt! Hãy ghi nhớ điều đó trong lúc chúng ta xây
+dựng thread pool và suy nghĩ xem mọi thứ sẽ khác hoặc giống nhau thế nào nếu
+dùng `async`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-a-similar-interface-for-a-finite-number-of-threads"></a>
+<a id="creating-a-finite-number-of-threads"></a>
 
-#### Creating a Finite Number of Threads
+#### Tạo một số lượng hữu hạn Thread
 
-We want our thread pool to work in a similar, familiar way so that switching
-from threads to a thread pool doesn’t require large changes to the code that
-uses our API. Listing 21-12 shows the hypothetical interface for a `ThreadPool`
-struct we want to use instead of `thread::spawn`.
+Chúng ta muốn thread pool của mình hoạt động theo cách tương tự và quen thuộc,
+để việc chuyển từ tạo thread trực tiếp sang dùng thread pool không đòi hỏi sửa
+đổi nhiều phần code gọi API. Listing 21-12 minh hoạ giao diện giả định cho
+struct `ThreadPool` mà chúng ta muốn dùng thay cho `thread::spawn`.
 
-<Listing number="21-12" file-name="src/main.rs" caption="Our ideal `ThreadPool` interface">
+<Listing number="21-12" file-name="src/main.rs" caption="Giao diện `ThreadPool` lý tưởng của chúng ta">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-12/src/main.rs:here}}
@@ -155,37 +163,39 @@ struct we want to use instead of `thread::spawn`.
 
 </Listing>
 
-We use `ThreadPool::new` to create a new thread pool with a configurable number
-of threads, in this case four. Then, in the `for` loop, `pool.execute` has a
-similar interface as `thread::spawn` in that it takes a closure that the pool
-should run for each stream. We need to implement `pool.execute` so that it
-takes the closure and gives it to a thread in the pool to run. This code won’t
-yet compile, but we’ll try so that the compiler can guide us in how to fix it.
+Chúng ta dùng `ThreadPool::new` để tạo một thread pool mới với số lượng thread
+cấu hình được, trong trường hợp này là bốn. Sau đó, trong vòng lặp `for`,
+`pool.execute` có giao diện tương tự `thread::spawn` ở chỗ nó nhận vào một
+closure mà pool cần chạy cho mỗi stream. Chúng ta cần triển khai `pool.execute`
+sao cho nó nhận closure và giao cho một thread trong pool chạy. Đoạn code này
+chưa biên dịch được ngay, nhưng ta cứ thử chạy để compiler chỉ đường cho ta
+cách hoàn thiện nó.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="building-the-threadpool-struct-using-compiler-driven-development"></a>
+<a id="building-threadpool-using-compiler-driven-development"></a>
 
-#### Building `ThreadPool` Using Compiler-Driven Development
+#### Xây dựng `ThreadPool` theo hướng Compiler-Driven Development
 
-Make the changes in Listing 21-12 to _src/main.rs_, and then let’s use the
-compiler errors from `cargo check` to drive our development. Here is the first
-error we get:
+Hãy áp dụng các thay đổi ở Listing 21-12 vào _src/main.rs_, rồi dùng các lỗi
+compiler từ `cargo check` để dẫn dắt quá trình phát triển. Đây là lỗi đầu tiên
+chúng ta nhận được:
 
 ```console
 {{#include ../listings/ch21-web-server/listing-21-12/output.txt}}
 ```
 
-Great! This error tells us we need a `ThreadPool` type or module, so we’ll
-build one now. Our `ThreadPool` implementation will be independent of the kind
-of work our web server is doing. So, let’s switch the `hello` crate from a
-binary crate to a library crate to hold our `ThreadPool` implementation. After
-we change to a library crate, we could also use the separate thread pool
-library for any work we want to do using a thread pool, not just for serving
-web requests.
+Tuyệt! Lỗi này cho biết chúng ta cần một kiểu hoặc module `ThreadPool`, nên bây
+giờ ta sẽ tạo nó. Triển khai `ThreadPool` của chúng ta sẽ độc lập với loại
+công việc mà web server đang làm. Vì vậy, hãy chuyển crate `hello` từ một
+binary crate sang kèm theo một library crate để chứa phần triển khai
+`ThreadPool`. Sau khi chuyển sang library crate, chúng ta cũng có thể dùng thư
+viện thread pool tách biệt này cho bất kỳ công việc nào muốn tận dụng thread
+pool, chứ không riêng gì việc phục vụ web request.
 
-Create a _src/lib.rs_ file that contains the following, which is the simplest
-definition of a `ThreadPool` struct that we can have for now:
+Hãy tạo file _src/lib.rs_ chứa đoạn code sau—định nghĩa đơn giản nhất có thể
+của struct `ThreadPool` vào lúc này:
 
 <Listing file-name="src/lib.rs">
 
@@ -196,8 +206,8 @@ definition of a `ThreadPool` struct that we can have for now:
 </Listing>
 
 
-Then, edit the _main.rs_ file to bring `ThreadPool` into scope from the library
-crate by adding the following code to the top of _src/main.rs_:
+Sau đó, chỉnh sửa file _main.rs_ để đưa `ThreadPool` từ library crate vào scope
+bằng cách thêm dòng code sau lên đầu file _src/main.rs_:
 
 <Listing file-name="src/main.rs">
 
@@ -207,18 +217,17 @@ crate by adding the following code to the top of _src/main.rs_:
 
 </Listing>
 
-This code still won’t work, but let’s check it again to get the next error that
-we need to address:
+Đoạn code này vẫn chưa chạy được, nhưng hãy kiểm tra lại để xem lỗi tiếp theo
+chúng ta cần xử lý là gì:
 
 ```console
 {{#include ../listings/ch21-web-server/no-listing-01-define-threadpool-struct/output.txt}}
 ```
 
-This error indicates that next we need to create an associated function named
-`new` for `ThreadPool`. We also know that `new` needs to have one parameter
-that can accept `4` as an argument and should return a `ThreadPool` instance.
-Let’s implement the simplest `new` function that will have those
-characteristics:
+Lỗi này cho thấy bước tiếp theo ta cần tạo một hàm liên kết (associated
+function) tên là `new` cho `ThreadPool`. Ta cũng biết rằng `new` cần có một
+tham số có thể nhận giá trị `4` làm đối số và phải trả về một thực thể
+`ThreadPool`. Hãy triển khai hàm `new` đơn giản nhất đáp ứng các yêu cầu đó:
 
 <Listing file-name="src/lib.rs">
 
@@ -228,33 +237,33 @@ characteristics:
 
 </Listing>
 
-We chose `usize` as the type of the `size` parameter because we know that a
-negative number of threads doesn’t make any sense. We also know we’ll use this
-`4` as the number of elements in a collection of threads, which is what the
-`usize` type is for, as discussed in the [“Integer Types”][integer-types]<!--
-ignore --> section in Chapter 3.
+Chúng ta chọn `usize` làm kiểu cho tham số `size` vì biết rằng một số lượng
+thread âm là hoàn toàn vô nghĩa. Ta cũng biết mình sẽ dùng con số `4` này làm số
+phần tử trong một tập hợp các thread—đây chính là mục đích sử dụng của kiểu
+`usize`, như đã thảo luận ở mục [“Kiểu số nguyên”][integer-types]<!--
+ignore --> trong Chương 3.
 
-Let’s check the code again:
+Hãy kiểm tra lại code:
 
 ```console
 {{#include ../listings/ch21-web-server/no-listing-02-impl-threadpool-new/output.txt}}
 ```
 
-Now the error occurs because we don’t have an `execute` method on `ThreadPool`.
-Recall from the [“Creating a Finite Number of
-Threads”](#creating-a-finite-number-of-threads)<!-- ignore --> section that we
-decided our thread pool should have an interface similar to `thread::spawn`. In
-addition, we’ll implement the `execute` function so that it takes the closure
-it’s given and gives it to an idle thread in the pool to run.
+Lúc này lỗi xảy ra vì chúng ta chưa có method `execute` trên `ThreadPool`. Hãy
+nhớ lại từ mục [“Tạo một số lượng hữu hạn
+Thread”](#creating-a-finite-number-of-threads)<!-- ignore --> rằng chúng ta đã
+quyết định thread pool cần có giao diện tương tự `thread::spawn`. Ngoài ra, ta
+sẽ triển khai hàm `execute` sao cho nó nhận vào closure được truyền tới và giao
+closure đó cho một thread đang nhàn rỗi trong pool chạy.
 
-We’ll define the `execute` method on `ThreadPool` to take a closure as a
-parameter. Recall from the [“Moving Captured Values Out of
-Closures”][moving-out-of-closures]<!-- ignore --> in Chapter 13 that we can
-take closures as parameters with three different traits: `Fn`, `FnMut`, and
-`FnOnce`. We need to decide which kind of closure to use here. We know we’ll
-end up doing something similar to the standard library `thread::spawn`
-implementation, so we can look at what bounds the signature of `thread::spawn`
-has on its parameter. The documentation shows us the following:
+Chúng ta sẽ định nghĩa method `execute` trên `ThreadPool` nhận vào một closure
+làm tham số. Nhớ lại từ mục [“Di chuyển các giá trị đã capture ra khỏi
+Closure”][moving-out-of-closures]<!-- ignore --> ở Chương 13 rằng chúng ta có
+thể nhận closure làm tham số thông qua ba trait khác nhau: `Fn`, `FnMut`, và
+`FnOnce`. Ta cần quyết định dùng loại closure nào ở đây. Vì biết cuối cùng mình
+sẽ làm điều tương tự với triển khai `thread::spawn` của thư viện chuẩn, ta có
+thể xem chữ ký của `thread::spawn` đặt những ràng buộc (bound) nào lên tham số
+của nó. Tài liệu chuẩn cho chúng ta thấy như sau:
 
 ```rust,ignore
 pub fn spawn<F, T>(f: F) -> JoinHandle<T>
@@ -264,19 +273,18 @@ pub fn spawn<F, T>(f: F) -> JoinHandle<T>
         T: Send + 'static,
 ```
 
-The `F` type parameter is the one we’re concerned with here; the `T` type
-parameter is related to the return value, and we’re not concerned with that. We
-can see that `spawn` uses `FnOnce` as the trait bound on `F`. This is probably
-what we want as well, because we’ll eventually pass the argument we get in
-`execute` to `spawn`. We can be further confident that `FnOnce` is the trait we
-want to use because the thread for running a request will only execute that
-request’s closure one time, which matches the `Once` in `FnOnce`.
+Tham số kiểu `F` là thứ chúng ta quan tâm ở đây; tham số kiểu `T` liên quan đến
+giá trị trả về, và ta không cần dùng đến nó. Có thể thấy `spawn` sử dụng
+`FnOnce` làm trait bound trên `F`. Đây cũng chính là thứ chúng ta muốn, vì sau
+cùng ta sẽ truyền đối số nhận được trong `execute` sang cho `spawn`. Chúng ta
+càng chắc chắn `FnOnce` là trait phù hợp vì thread xử lý một request sẽ chỉ
+thực thi closure của request đó đúng một lần, khớp với chữ `Once` trong `FnOnce`.
 
-The `F` type parameter also has the trait bound `Send` and the lifetime bound
-`'static`, which are useful in our situation: We need `Send` to transfer the
-closure from one thread to another and `'static` because we don’t know how long
-the thread will take to execute. Let’s create an `execute` method on
-`ThreadPool` that will take a generic parameter of type `F` with these bounds:
+Tham số kiểu `F` cũng có trait bound `Send` và lifetime bound `'static`, đều rất
+hữu ích trong tình huống của chúng ta: ta cần `Send` để truyền closure từ
+thread này sang thread khác và `'static` vì không biết thread sẽ mất bao lâu để
+thực thi. Hãy tạo một method `execute` trên `ThreadPool` nhận vào một tham số
+generic kiểu `F` với các bound này:
 
 <Listing file-name="src/lib.rs">
 
@@ -286,45 +294,47 @@ the thread will take to execute. Let’s create an `execute` method on
 
 </Listing>
 
-We still use the `()` after `FnOnce` because this `FnOnce` represents a closure
-that takes no parameters and returns the unit type `()`. Just like function
-definitions, the return type can be omitted from the signature, but even if we
-have no parameters, we still need the parentheses.
+Chúng ta vẫn dùng `()` sau `FnOnce` vì `FnOnce` này đại diện cho một closure
+không nhận tham số nào và trả về unit type `()`. Tương tự như khi định nghĩa
+hàm, kiểu trả về có thể lược bỏ khỏi chữ ký, nhưng ngay cả khi không có tham số
+thì ta vẫn cần cặp dấu ngoặc đơn.
 
-Again, this is the simplest implementation of the `execute` method: It does
-nothing, but we’re only trying to make our code compile. Let’s check it again:
+Một lần nữa, đây là triển khai đơn giản nhất của method `execute`: nó chưa làm
+gì cả, vì ta mới chỉ cố gắng giúp code biên dịch được. Hãy kiểm tra lại:
 
 ```console
 {{#include ../listings/ch21-web-server/no-listing-03-define-execute/output.txt}}
 ```
 
-It compiles! But note that if you try `cargo run` and make a request in the
-browser, you’ll see the errors in the browser that we saw at the beginning of
-the chapter. Our library isn’t actually calling the closure passed to `execute`
-yet!
+Code đã biên dịch thành công! Nhưng lưu ý rằng nếu bạn thử chạy `cargo run` và
+gửi request trên trình duyệt, bạn vẫn sẽ gặp lỗi trên trình duyệt như ở đầu
+chương. Thư viện của chúng ta hiện vẫn chưa thực sự gọi closure được truyền vào
+`execute`!
 
-> Note: A saying you might hear about languages with strict compilers, such as
-> Haskell and Rust, is “If the code compiles, it works.” But this saying is not
-> universally true. Our project compiles, but it does absolutely nothing! If we
-> were building a real, complete project, this would be a good time to start
-> writing unit tests to check that the code compiles _and_ has the behavior we
-> want.
+> Note: Có một câu nói bạn có thể từng nghe về những ngôn ngữ có compiler chặt
+> chẽ như Haskell và Rust: “Code biên dịch được là chạy đúng.” Nhưng câu nói này
+> không phải lúc nào cũng đúng. Dự án của chúng ta biên dịch được, nhưng hoàn
+> toàn không làm gì cả! Nếu đang xây dựng một dự án hoàn chỉnh ngoài thực tế,
+> đây sẽ là thời điểm thích hợp để bắt đầu viết unit test nhằm kiểm tra xem code
+> vừa biên dịch được _lại vừa_ có đúng hành vi ta mong muốn hay không.
 
-Consider: What would be different here if we were going to execute a future
-instead of a closure?
+Hãy thử suy ngẫm: Ở đây có gì sẽ khác nếu chúng ta định thực thi một `future`
+thay vì một closure?
 
-#### Validating the Number of Threads in `new`
+<a id="validating-the-number-of-threads-in-new"></a>
 
-We aren’t doing anything with the parameters to `new` and `execute`. Let’s
-implement the bodies of these functions with the behavior we want. To start,
-let’s think about `new`. Earlier we chose an unsigned type for the `size`
-parameter because a pool with a negative number of threads makes no sense.
-However, a pool with zero threads also makes no sense, yet zero is a perfectly
-valid `usize`. We’ll add code to check that `size` is greater than zero before
-we return a `ThreadPool` instance, and we’ll have the program panic if it
-receives a zero by using the `assert!` macro, as shown in Listing 21-13.
+#### Kiểm tra tính hợp lệ của số lượng Thread trong `new`
 
-<Listing number="21-13" file-name="src/lib.rs" caption="Implementing `ThreadPool::new` to panic if `size` is zero">
+Hiện tại chúng ta chưa làm gì với các tham số của `new` và `execute`. Hãy triển
+khai phần thân của các hàm này với hành vi mong muốn. Trước hết, hãy xem xét
+`new`. Lúc trước ta chọn kiểu số nguyên không dấu cho tham số `size` vì một
+pool có số lượng thread âm là vô nghĩa. Tuy nhiên, một pool có 0 thread cũng vô
+nghĩa chẳng kém, dù số 0 hoàn toàn là một giá trị `usize` hợp lệ. Chúng ta sẽ
+thêm đoạn kiểm tra `size` lớn hơn 0 trước khi trả về thực thể `ThreadPool`, và
+cho chương trình panic nếu nhận được số 0 bằng cách dùng macro `assert!`, như
+trong Listing 21-13.
+
+<Listing number="21-13" file-name="src/lib.rs" caption="Triển khai `ThreadPool::new` để panic nếu `size` bằng 0">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-13/src/lib.rs:here}}
@@ -332,29 +342,31 @@ receives a zero by using the `assert!` macro, as shown in Listing 21-13.
 
 </Listing>
 
-We’ve also added some documentation for our `ThreadPool` with doc comments.
-Note that we followed good documentation practices by adding a section that
-calls out the situations in which our function can panic, as discussed in
-Chapter 14. Try running `cargo doc --open` and clicking the `ThreadPool` struct
-to see what the generated docs for `new` look like!
+Chúng ta cũng đã bổ sung tài liệu cho `ThreadPool` bằng doc comment. Lưu ý
+rằng ta đã tuân theo quy chuẩn viết tài liệu tốt bằng cách thêm một mục chỉ rõ
+những tình huống mà hàm có thể panic, như đã thảo luận ở Chương 14. Hãy thử chạy
+`cargo doc --open` rồi bấm vào struct `ThreadPool` để xem tài liệu sinh ra cho
+`new` trông như thế nào!
 
-Instead of adding the `assert!` macro as we’ve done here, we could change `new`
-into `build` and return a `Result` like we did with `Config::build` in the I/O
-project in Listing 12-9. But we’ve decided in this case that trying to create a
-thread pool without any threads should be an unrecoverable error. If you’re
-feeling ambitious, try to write a function named `build` with the following
-signature to compare with the `new` function:
+Thay vì thêm macro `assert!` như vừa làm, chúng ta cũng có thể đổi `new` thành
+`build` và trả về một `Result` giống như đã làm với `Config::build` trong dự
+án I/O ở Listing 12-9. Nhưng trong trường hợp này, ta quyết định rằng việc cố
+tạo một thread pool không có thread nào là một lỗi không thể phục hồi. Nếu bạn
+muốn thử sức, hãy thử viết một hàm tên `build` với chữ ký sau để so sánh với
+hàm `new`:
 
 ```rust,ignore
 pub fn build(size: usize) -> Result<ThreadPool, PoolCreationError> {
 ```
 
-#### Creating Space to Store the Threads
+<a id="creating-space-to-store-the-threads"></a>
 
-Now that we have a way to know we have a valid number of threads to store in
-the pool, we can create those threads and store them in the `ThreadPool` struct
-before returning the struct. But how do we “store” a thread? Let’s take another
-look at the `thread::spawn` signature:
+#### Tạo vùng chứa để lưu trữ các Thread
+
+Giờ đã có cách đảm bảo chúng ta luôn có số lượng thread hợp lệ để lưu trong
+pool, ta có thể tạo các thread đó và lưu chúng trong struct `ThreadPool` trước
+khi trả về struct. Nhưng làm thế nào để “lưu” một thread? Hãy xem lại chữ ký
+của `thread::spawn`:
 
 ```rust,ignore
 pub fn spawn<F, T>(f: F) -> JoinHandle<T>
@@ -364,18 +376,18 @@ pub fn spawn<F, T>(f: F) -> JoinHandle<T>
         T: Send + 'static,
 ```
 
-The `spawn` function returns a `JoinHandle<T>`, where `T` is the type that the
-closure returns. Let’s try using `JoinHandle` too and see what happens. In our
-case, the closures we’re passing to the thread pool will handle the connection
-and not return anything, so `T` will be the unit type `()`.
+Hàm `spawn` trả về một `JoinHandle<T>`, trong đó `T` là kiểu mà closure trả về.
+Hãy thử dùng `JoinHandle` xem sao. Trong trường hợp của chúng ta, các closure
+mà ta truyền vào thread pool sẽ xử lý kết nối và không trả về gì cả, nên `T` sẽ
+là unit type `()`.
 
-The code in Listing 21-14 will compile, but it doesn’t create any threads yet.
-We’ve changed the definition of `ThreadPool` to hold a vector of
-`thread::JoinHandle<()>` instances, initialized the vector with a capacity of
-`size`, set up a `for` loop that will run some code to create the threads, and
-returned a `ThreadPool` instance containing them.
+Đoạn code trong Listing 21-14 biên dịch được, nhưng chưa tạo ra thread nào cả.
+Chúng ta đã sửa định nghĩa `ThreadPool` để chứa một vector gồm các thực thể
+`thread::JoinHandle<()>`, khởi tạo vector với sức chứa (capacity) là `size`,
+dựng vòng lặp `for` để chạy code tạo các thread, rồi trả về một thực thể
+`ThreadPool` chứa chúng.
 
-<Listing number="21-14" file-name="src/lib.rs" caption="Creating a vector for `ThreadPool` to hold the threads">
+<Listing number="21-14" file-name="src/lib.rs" caption="Tạo một vector cho `ThreadPool` để lưu giữ các thread">
 
 ```rust,ignore,not_desired_behavior
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-14/src/lib.rs:here}}
@@ -383,69 +395,67 @@ returned a `ThreadPool` instance containing them.
 
 </Listing>
 
-We’ve brought `std::thread` into scope in the library crate because we’re
-using `thread::JoinHandle` as the type of the items in the vector in
-`ThreadPool`.
+Chúng ta đã đưa `std::thread` vào scope trong library crate vì đang dùng
+`thread::JoinHandle` làm kiểu cho các phần tử trong vector của `ThreadPool`.
 
-Once a valid size is received, our `ThreadPool` creates a new vector that can
-hold `size` items. The `with_capacity` function performs the same task as
-`Vec::new` but with an important difference: It pre-allocates space in the
-vector. Because we know we need to store `size` elements in the vector, doing
-this allocation up front is slightly more efficient than using `Vec::new`,
-which resizes itself as elements are inserted.
+Khi nhận được một `size` hợp lệ, `ThreadPool` của chúng ta sẽ tạo một vector mới
+có thể chứa `size` phần tử. Hàm `with_capacity` làm cùng một việc như `Vec::new`
+nhưng có một điểm khác biệt quan trọng: nó cấp phát trước không gian bộ nhớ cho
+vector. Vì biết chắc mình cần lưu `size` phần tử trong vector, việc cấp phát
+trước ngay từ đầu sẽ hiệu quả hơn đôi chút so với dùng `Vec::new`, vốn phải tự
+thay đổi kích thước mỗi khi thêm phần tử.
 
-When you run `cargo check` again, it should succeed.
+Khi bạn chạy lại `cargo check`, lệnh sẽ thành công.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id ="a-worker-struct-responsible-for-sending-code-from-the-threadpool-to-a-thread"></a>
+<a id="sending-code-from-the-threadpool-to-a-thread"></a>
 
-#### Sending Code from the `ThreadPool` to a Thread
+#### Gửi code từ `ThreadPool` tới một Thread
 
-We left a comment in the `for` loop in Listing 21-14 regarding the creation of
-threads. Here, we’ll look at how we actually create threads. The standard
-library provides `thread::spawn` as a way to create threads, and
-`thread::spawn` expects to get some code the thread should run as soon as the
-thread is created. However, in our case, we want to create the threads and have
-them _wait_ for code that we’ll send later. The standard library’s
-implementation of threads doesn’t include any way to do that; we have to
-implement it manually.
+Chúng ta đã để lại một chú thích trong vòng lặp `for` ở Listing 21-14 về việc
+tạo các thread. Ở đây, ta sẽ xem cách tạo thread thực sự. Thư viện chuẩn cung
+cấp `thread::spawn` để tạo thread, và `thread::spawn` kỳ vọng nhận được một
+đoạn code mà thread sẽ chạy ngay khi được tạo. Tuy nhiên, trong trường hợp của
+chúng ta, ta muốn tạo sẵn các thread và để chúng _chờ_ đoạn code sẽ được gửi
+tới sau. Triển khai thread của thư viện chuẩn không có sẵn cơ chế làm việc đó;
+ta phải tự xây dựng thủ công.
 
-We’ll implement this behavior by introducing a new data structure between the
-`ThreadPool` and the threads that will manage this new behavior. We’ll call
-this data structure _Worker_, which is a common term in pooling
-implementations. The `Worker` picks up code that needs to be run and runs the
-code in its thread.
+Chúng ta sẽ triển khai hành vi này bằng cách đưa thêm một cấu trúc dữ liệu trung
+gian giữa `ThreadPool` và các thread để điều phối cơ chế mới này. Ta gọi kiểu
+dữ liệu này là _Worker_, một thuật ngữ phổ biến trong các triển khai dạng pool.
+`Worker` có nhiệm vụ nhận đoạn code cần chạy và thực thi đoạn code đó trong
+thread của mình.
 
-Think of people working in the kitchen at a restaurant: The workers wait until
-orders come in from customers, and then they’re responsible for taking those
-orders and filling them.
+Hãy nghĩ đến những nhân viên làm việc trong bếp của một nhà hàng: các đầu bếp
+(worker) chờ cho đến khi có đơn gọi món từ khách hàng gửi vào, rồi họ nhận các
+đơn đó và chế biến món ăn.
 
-Instead of storing a vector of `JoinHandle<()>` instances in the thread pool,
-we’ll store instances of the `Worker` struct. Each `Worker` will store a single
-`JoinHandle<()>` instance. Then, we’ll implement a method on `Worker` that will
-take a closure of code to run and send it to the already running thread for
-execution. We’ll also give each `Worker` an `id` so that we can distinguish
-between the different instances of `Worker` in the pool when logging or
-debugging.
+Thay vì lưu trực tiếp một vector gồm các thực thể `JoinHandle<()>` trong thread
+pool, chúng ta sẽ lưu các thực thể của struct `Worker`. Mỗi `Worker` sẽ giữ một
+thực thể `JoinHandle<()>`. Sau đó, ta sẽ triển khai một method trên `Worker`
+để nhận một closure chứa đoạn code cần chạy và gửi nó tới thread đang chạy sẵn
+để thực thi. Ta cũng sẽ gán cho mỗi `Worker` một `id` để phân biệt giữa các
+thực thể `Worker` khác nhau trong pool khi ghi log hoặc debug.
 
-Here is the new process that will happen when we create a `ThreadPool`. We’ll
-implement the code that sends the closure to the thread after we have `Worker`
-set up in this way:
+Đây là quy trình mới sẽ diễn ra khi chúng ta tạo một `ThreadPool`. Ta sẽ triển
+khai phần code gửi closure tới thread sau khi đã thiết lập xong `Worker` theo
+các bước sau:
 
-1. Define a `Worker` struct that holds an `id` and a `JoinHandle<()>`.
-2. Change `ThreadPool` to hold a vector of `Worker` instances.
-3. Define a `Worker::new` function that takes an `id` number and returns a
-   `Worker` instance that holds the `id` and a thread spawned with an empty
-   closure.
-4. In `ThreadPool::new`, use the `for` loop counter to generate an `id`, create
-   a new `Worker` with that `id`, and store the `Worker` in the vector.
+1. Định nghĩa một struct `Worker` chứa một `id` và một `JoinHandle<()>`.
+2. Sửa `ThreadPool` để chứa một vector gồm các thực thể `Worker`.
+3. Định nghĩa một hàm `Worker::new` nhận vào một số `id` và trả về một thực thể
+   `Worker` chứa `id` đó cùng một thread được tạo với closure rỗng.
+4. Trong `ThreadPool::new`, dùng biến đếm của vòng lặp `for` để tạo `id`, tạo
+   một `Worker` mới với `id` đó, rồi lưu `Worker` vào vector.
 
-If you’re up for a challenge, try implementing these changes on your own before
-looking at the code in Listing 21-15.
+Nếu bạn thích thử thách, hãy tự triển khai các thay đổi này trước khi xem code
+ở Listing 21-15.
 
-Ready? Here is Listing 21-15 with one way to make the preceding modifications.
+Sẵn sàng chưa? Dưới đây là Listing 21-15 minh hoạ một cách thực hiện các thay
+đổi trên.
 
-<Listing number="21-15" file-name="src/lib.rs" caption="Modifying `ThreadPool` to hold `Worker` instances instead of holding threads directly">
+<Listing number="21-15" file-name="src/lib.rs" caption="Sửa đổi `ThreadPool` để lưu giữ các thực thể `Worker` thay vì lưu trực tiếp các thread">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-15/src/lib.rs:here}}
@@ -453,59 +463,60 @@ Ready? Here is Listing 21-15 with one way to make the preceding modifications.
 
 </Listing>
 
-We’ve changed the name of the field on `ThreadPool` from `threads` to `workers`
-because it’s now holding `Worker` instances instead of `JoinHandle<()>`
-instances. We use the counter in the `for` loop as an argument to
-`Worker::new`, and we store each new `Worker` in the vector named `workers`.
+Chúng ta đã đổi tên trường trên `ThreadPool` từ `threads` thành `workers` vì giờ
+nó lưu các thực thể `Worker` thay vì các thực thể `JoinHandle<()>`. Ta dùng biến
+đếm trong vòng lặp `for` làm đối số truyền vào `Worker::new`, rồi lưu từng
+`Worker` mới vào vector mang tên `workers`.
 
-External code (like our server in _src/main.rs_) doesn’t need to know the
-implementation details regarding using a `Worker` struct within `ThreadPool`,
-so we make the `Worker` struct and its `new` function private. The
-`Worker::new` function uses the `id` we give it and stores a `JoinHandle<()>`
-instance that is created by spawning a new thread using an empty closure.
+Code bên ngoài (như server của chúng ta trong _src/main.rs_) không cần biết các
+chi tiết triển khai nội bộ về việc dùng struct `Worker` bên trong `ThreadPool`,
+nên ta để struct `Worker` và hàm `new` của nó ở trạng thái private. Hàm
+`Worker::new` dùng `id` mà ta truyền vào và lưu một thực thể `JoinHandle<()>`
+được tạo bằng cách gọi `thread::spawn` với một closure rỗng.
 
-> Note: If the operating system can’t create a thread because there aren’t
-> enough system resources, `thread::spawn` will panic. That will cause our
-> whole server to panic, even though the creation of some threads might
-> succeed. For simplicity’s sake, this behavior is fine, but in a production
-> thread pool implementation, you’d likely want to use
-> [`std::thread::Builder`][builder]<!-- ignore --> and its
-> [`spawn`][builder-spawn]<!-- ignore --> method that returns `Result` instead.
+> Note: Nếu hệ điều hành không thể tạo thêm thread vì thiếu tài nguyên hệ
+> thống, `thread::spawn` sẽ panic. Điều đó sẽ làm toàn bộ server của chúng ta
+> panic, ngay cả khi việc tạo một vài thread trước đó đã thành công. Để đơn
+> giản, hành vi này là chấp nhận được, nhưng trong một triển khai thread pool
+> dùng cho production, có lẽ bạn sẽ muốn dùng
+> [`std::thread::Builder`][builder]<!-- ignore --> và method
+> [`spawn`][builder-spawn]<!-- ignore --> trả về `Result` của nó thay thế.
 
-This code will compile and will store the number of `Worker` instances we
-specified as an argument to `ThreadPool::new`. But we’re _still_ not processing
-the closure that we get in `execute`. Let’s look at how to do that next.
+Đoạn code này biên dịch được và sẽ lưu trữ đúng số lượng thực thể `Worker` mà
+ta truyền làm đối số cho `ThreadPool::new`. Nhưng chúng ta _vẫn_ chưa xử lý
+closure nhận được trong `execute`. Hãy xem cách làm điều đó ở bước tiếp theo.
 
-#### Sending Requests to Threads via Channels
+<a id="sending-requests-to-threads-via-channels"></a>
 
-The next problem we’ll tackle is that the closures given to `thread::spawn` do
-absolutely nothing. Currently, we get the closure we want to execute in the
-`execute` method. But we need to give `thread::spawn` a closure to run when we
-create each `Worker` during the creation of the `ThreadPool`.
+#### Gửi các Request tới Thread thông qua Channel
 
-We want the `Worker` structs that we just created to fetch the code to run from
-a queue held in the `ThreadPool` and send that code to its thread to run.
+Vấn đề tiếp theo cần giải quyết là các closure truyền cho `thread::spawn` hiện
+tại chẳng làm gì cả. Hiện giờ, ta nhận được closure cần thực thi bên trong
+method `execute`. Nhưng ta cần đưa cho `thread::spawn` một closure để chạy ngay
+tại thời điểm tạo từng `Worker` trong quá trình khởi tạo `ThreadPool`.
 
-The channels we learned about in Chapter 16—a simple way to communicate between
-two threads—would be perfect for this use case. We’ll use a channel to function
-as the queue of jobs, and `execute` will send a job from the `ThreadPool` to
-the `Worker` instances, which will send the job to its thread. Here is the plan:
+Chúng ta muốn các struct `Worker` vừa tạo lấy đoạn code cần chạy từ một hàng đợi
+nằm trong `ThreadPool` và gửi đoạn code đó tới thread của mình để thực thi.
 
-1. The `ThreadPool` will create a channel and hold on to the sender.
-2. Each `Worker` will hold on to the receiver.
-3. We’ll create a new `Job` struct that will hold the closures we want to send
-   down the channel.
-4. The `execute` method will send the job it wants to execute through the
-   sender.
-5. In its thread, the `Worker` will loop over its receiver and execute the
-   closures of any jobs it receives.
+Các channel mà ta đã học ở Chương 16—một cách đơn giản để giao tiếp giữa hai
+thread—sẽ cực kỳ phù hợp cho bài toán này. Chúng ta sẽ dùng một channel để đóng
+vai trò hàng đợi công việc (job queue), và `execute` sẽ gửi một job từ
+`ThreadPool` tới các thực thể `Worker`, để mỗi `Worker` gửi job đó vào thread
+của mình. Kế hoạch như sau:
 
-Let’s start by creating a channel in `ThreadPool::new` and holding the sender
-in the `ThreadPool` instance, as shown in Listing 21-16. The `Job` struct
-doesn’t hold anything for now but will be the type of item we’re sending down
-the channel.
+1. `ThreadPool` sẽ tạo một channel và giữ đầu gửi (sender).
+2. Mỗi `Worker` sẽ giữ đầu nhận (receiver).
+3. Chúng ta sẽ tạo một struct `Job` mới để chứa các closure muốn gửi qua
+   channel.
+4. Method `execute` sẽ gửi job cần thực thi thông qua sender.
+5. Trong thread của mình, `Worker` sẽ lặp vô hạn trên receiver và thực thi
+   closure của bất kỳ job nào nó nhận được.
 
-<Listing number="21-16" file-name="src/lib.rs" caption="Modifying `ThreadPool` to store the sender of a channel that transmits `Job` instances">
+Hãy bắt đầu bằng việc tạo một channel trong `ThreadPool::new` và để thực thể
+`ThreadPool` giữ đầu gửi, như trong Listing 21-16. Struct `Job` hiện chưa chứa
+gì cả nhưng sẽ là kiểu dữ liệu của các phần tử mà ta gửi qua channel.
+
+<Listing number="21-16" file-name="src/lib.rs" caption="Sửa đổi `ThreadPool` để lưu giữ đầu gửi (sender) của một channel truyền các thực thể `Job`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-16/src/lib.rs:here}}
@@ -513,15 +524,15 @@ the channel.
 
 </Listing>
 
-In `ThreadPool::new`, we create our new channel and have the pool hold the
-sender. This will successfully compile.
+Trong `ThreadPool::new`, chúng ta tạo channel mới và để pool giữ lấy sender.
+Đoạn code này sẽ biên dịch thành công.
 
-Let’s try passing a receiver of the channel into each `Worker` as the thread
-pool creates the channel. We know we want to use the receiver in the thread that
-the `Worker` instances spawn, so we’ll reference the `receiver` parameter in the
-closure. The code in Listing 21-17 won’t quite compile yet.
+Giờ hãy thử truyền receiver của channel vào từng `Worker` khi thread pool tạo
+channel. Vì biết mình muốn dùng receiver bên trong thread mà các thực thể
+`Worker` tạo ra, ta sẽ tham chiếu tới tham số `receiver` trong closure. Đoạn
+code ở Listing 21-17 sẽ chưa biên dịch được ngay.
 
-<Listing number="21-17" file-name="src/lib.rs" caption="Passing the receiver to each `Worker`">
+<Listing number="21-17" file-name="src/lib.rs" caption="Truyền receiver cho mỗi `Worker`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-17/src/lib.rs:here}}
@@ -529,34 +540,36 @@ closure. The code in Listing 21-17 won’t quite compile yet.
 
 </Listing>
 
-We’ve made some small and straightforward changes: We pass the receiver into
-`Worker::new`, and then we use it inside the closure.
+Chúng ta mới thực hiện vài thay đổi nhỏ và trực tiếp: truyền receiver vào
+`Worker::new`, rồi dùng nó bên trong closure.
 
-When we try to check this code, we get this error:
+Khi chạy `cargo check` cho đoạn code này, ta nhận được lỗi sau:
 
 ```console
 {{#include ../listings/ch21-web-server/listing-21-17/output.txt}}
 ```
 
-The code is trying to pass `receiver` to multiple `Worker` instances. This
-won’t work, as you’ll recall from Chapter 16: The channel implementation that
-Rust provides is multiple _producer_, single _consumer_. This means we can’t
-just clone the consuming end of the channel to fix this code. We also don’t
-want to send a message multiple times to multiple consumers; we want one list
-of messages with multiple `Worker` instances such that each message gets
-processed once.
+Đoạn code đang cố truyền `receiver` cho nhiều thực thể `Worker`. Cách này không
+hoạt động, như bạn còn nhớ từ Chương 16: triển khai channel mà Rust cung cấp là
+nhiều _producer_, một _consumer_ (*nhiều bên gửi, một bên nhận*). Nghĩa là ta
+không thể đơn giản clone đầu nhận (consuming end) của channel để sửa lỗi này.
+Chúng ta cũng không muốn gửi cùng một thông điệp nhiều lần tới nhiều consumer;
+ta muốn có một danh sách thông điệp duy nhất với nhiều thực thể `Worker` sao cho
+mỗi thông điệp chỉ được xử lý đúng một lần.
 
-Additionally, taking a job off the channel queue involves mutating the
-`receiver`, so the threads need a safe way to share and modify `receiver`;
-otherwise, we might get race conditions (as covered in Chapter 16).
+Thêm vào đó, việc lấy một job ra khỏi hàng đợi của channel đòi hỏi phải thay
+đổi (mutate) `receiver`, nên các thread cần một cách an toàn để chia sẻ và sửa
+đổi `receiver`; nếu không, ta có thể gặp race condition (như đã đề cập ở Chương
+16).
 
-Recall the thread-safe smart pointers discussed in Chapter 16: To share
-ownership across multiple threads and allow the threads to mutate the value, we
-need to use `Arc<Mutex<T>>`. The `Arc` type will let multiple `Worker` instances
-own the receiver, and `Mutex` will ensure that only one `Worker` gets a job from
-the receiver at a time. Listing 21-18 shows the changes we need to make.
+Hãy nhớ lại các smart pointer an toàn cho đa luồng (thread-safe) đã thảo luận ở
+Chương 16: để chia sẻ ownership giữa nhiều thread và cho phép các thread thay
+đổi giá trị, chúng ta cần dùng `Arc<Mutex<T>>`. Kiểu `Arc` cho phép nhiều thực
+thể `Worker` cùng sở hữu `receiver`, còn `Mutex` đảm bảo tại một thời điểm chỉ
+có duy nhất một `Worker` lấy được một job từ `receiver`. Listing 21-18 trình
+bày các thay đổi cần thực hiện.
 
-<Listing number="21-18" file-name="src/lib.rs" caption="Sharing the receiver among the `Worker` instances using `Arc` and `Mutex`">
+<Listing number="21-18" file-name="src/lib.rs" caption="Chia sẻ `receiver` giữa các thực thể `Worker` bằng `Arc` và `Mutex`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-18/src/lib.rs:here}}
@@ -564,21 +577,23 @@ the receiver at a time. Listing 21-18 shows the changes we need to make.
 
 </Listing>
 
-In `ThreadPool::new`, we put the receiver in an `Arc` and a `Mutex`. For each
-new `Worker`, we clone the `Arc` to bump the reference count so that the
-`Worker` instances can share ownership of the receiver.
+Trong `ThreadPool::new`, chúng ta bọc `receiver` trong một `Arc` và một
+`Mutex`. Với mỗi `Worker` mới, ta clone `Arc` để tăng bộ đếm tham chiếu, giúp
+các thực thể `Worker` cùng chia sẻ ownership của `receiver`.
 
-With these changes, the code compiles! We’re getting there!
+Với những thay đổi này, code đã biên dịch được! Chúng ta sắp về đích rồi!
 
-#### Implementing the `execute` Method
+<a id="implementing-the-execute-method"></a>
 
-Let’s finally implement the `execute` method on `ThreadPool`. We’ll also change
-`Job` from a struct to a type alias for a trait object that holds the type of
-closure that `execute` receives. As discussed in the [“Type Synonyms and Type
-Aliases”][type-aliases]<!-- ignore --> section in Chapter 20, type aliases
-allow us to make long types shorter for ease of use. Look at Listing 21-19.
+#### Triển khai Method `execute`
 
-<Listing number="21-19" file-name="src/lib.rs" caption="Creating a `Job` type alias for a `Box` that holds each closure and then sending the job down the channel">
+Cuối cùng, hãy triển khai method `execute` trên `ThreadPool`. Chúng ta cũng sẽ
+đổi `Job` từ một struct thành một type alias cho trait object chứa kiểu closure
+mà `execute` nhận vào. Như đã thảo luận ở mục [“Từ đồng nghĩa kiểu và Type
+Alias”][type-aliases]<!-- ignore --> trong Chương 20, type alias giúp ta rút
+gọn các kiểu dài dòng để dễ sử dụng hơn. Hãy xem Listing 21-19.
+
+<Listing number="21-19" file-name="src/lib.rs" caption="Tạo type alias `Job` cho một `Box` giữ mỗi closure rồi gửi job xuống channel">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-19/src/lib.rs:here}}
@@ -586,22 +601,21 @@ allow us to make long types shorter for ease of use. Look at Listing 21-19.
 
 </Listing>
 
-After creating a new `Job` instance using the closure we get in `execute`, we
-send that job down the sending end of the channel. We’re calling `unwrap` on
-`send` for the case that sending fails. This might happen if, for example, we
-stop all our threads from executing, meaning the receiving end has stopped
-receiving new messages. At the moment, we can’t stop our threads from
-executing: Our threads continue executing as long as the pool exists. The
-reason we use `unwrap` is that we know the failure case won’t happen, but the
-compiler doesn’t know that.
+Sau khi tạo một thực thể `Job` mới bằng closure nhận được trong `execute`, ta
+gửi job đó qua đầu gửi của channel. Ta gọi `unwrap` trên `send` phòng trường hợp
+việc gửi thất bại. Điều này có thể xảy ra chẳng hạn nếu ta dừng toàn bộ các
+thread của mình, khiến đầu nhận không còn nhận thông điệp mới nữa. Hiện tại, ta
+chưa thể dừng các thread: các thread của chúng ta tiếp tục chạy chừng nào pool
+còn tồn tại. Lý do ta dùng `unwrap` là vì ta biết trường hợp lỗi đó sẽ không
+xảy ra, nhưng compiler thì không biết điều đó.
 
-But we’re not quite done yet! In the `Worker`, our closure being passed to
-`thread::spawn` still only _references_ the receiving end of the channel.
-Instead, we need the closure to loop forever, asking the receiving end of the
-channel for a job and running the job when it gets one. Let’s make the change
-shown in Listing 21-20 to `Worker::new`.
+Nhưng ta vẫn chưa hoàn toàn xong đâu! Trong `Worker`, closure truyền cho
+`thread::spawn` hiện vẫn mới chỉ _tham chiếu_ tới đầu nhận của channel. Thay
+vào đó, ta cần closure lặp vô hạn, liên tục hỏi đầu nhận của channel để lấy
+job và chạy job đó mỗi khi nhận được. Hãy thực hiện thay đổi như Listing 21-20
+cho `Worker::new`.
 
-<Listing number="21-20" file-name="src/lib.rs" caption="Receiving and executing the jobs in the `Worker` instance’s thread">
+<Listing number="21-20" file-name="src/lib.rs" caption="Nhận và thực thi các job trong thread của thực thể `Worker`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-20/src/lib.rs:here}}
@@ -609,25 +623,24 @@ shown in Listing 21-20 to `Worker::new`.
 
 </Listing>
 
-Here, we first call `lock` on the `receiver` to acquire the mutex, and then we
-call `unwrap` to panic on any errors. Acquiring a lock might fail if the mutex
-is in a _poisoned_ state, which can happen if some other thread panicked while
-holding the lock rather than releasing the lock. In this situation, calling
-`unwrap` to have this thread panic is the correct action to take. Feel free to
-change this `unwrap` to an `expect` with an error message that is meaningful to
-you.
+Ở đây, trước tiên ta gọi `lock` trên `receiver` để lấy khoá của mutex, rồi gọi
+`unwrap` để panic nếu có lỗi. Việc lấy khoá có thể thất bại nếu mutex đang ở
+trạng thái _bị đầu độc_ (_poisoned_), điều xảy ra khi một thread khác bị panic
+trong lúc đang giữ khoá thay vì giải phóng khoá. Trong tình huống đó, gọi
+`unwrap` để thread này cũng panic là hành động đúng đắn. Bạn có thể thoải mái
+đổi `unwrap` này thành `expect` kèm thông báo lỗi có ý nghĩa với mình.
 
-If we get the lock on the mutex, we call `recv` to receive a `Job` from the
-channel. A final `unwrap` moves past any errors here as well, which might occur
-if the thread holding the sender has shut down, similar to how the `send`
-method returns `Err` if the receiver shuts down.
+Nếu lấy được khoá của mutex, ta gọi `recv` để nhận một `Job` từ channel. Lời
+gọi `unwrap` cuối cùng cũng xử lý lỗi tại bước này—lỗi có thể xảy ra nếu thread
+đang giữ đầu gửi đã tắt, tương tự cách method `send` trả về `Err` nếu đầu nhận
+đã tắt.
 
-The call to `recv` blocks, so if there is no job yet, the current thread will
-wait until a job becomes available. The `Mutex<T>` ensures that only one
-`Worker` thread at a time is trying to request a job.
+Lời gọi `recv` có tính chất chặn (blocking), nên nếu chưa có job nào, thread
+hiện tại sẽ đợi cho đến khi có một job khả dụng. `Mutex<T>` đảm bảo tại một
+thời điểm chỉ có duy nhất một thread `Worker` đang cố lấy job.
 
-Our thread pool is now in a working state! Give it a `cargo run` and make some
-requests:
+Thread pool của chúng ta giờ đã hoạt động được rồi! Hãy chạy `cargo run` và thử
+gửi một vài request:
 
 <!-- manual-regeneration
 cd listings/ch21-web-server/listing-21-20
@@ -674,27 +687,27 @@ Worker 0 got a job; executing.
 Worker 2 got a job; executing.
 ```
 
-Success! We now have a thread pool that executes connections asynchronously.
-There are never more than four threads created, so our system won’t get
-overloaded if the server receives a lot of requests. If we make a request to
-_/sleep_, the server will be able to serve other requests by having another
-thread run them.
+Thành công! Giờ đây chúng ta đã có một thread pool thực thi các kết nối một cách
+bất đồng bộ. Không bao giờ có quá bốn thread được tạo, nên hệ thống của ta sẽ
+không bị quá tải dù server nhận rất nhiều request. Nếu ta gửi request tới
+_/sleep_, server vẫn có thể phục vụ các request khác bằng cách giao cho thread
+khác chạy chúng.
 
-> Note: If you open _/sleep_ in multiple browser windows simultaneously, they
-> might load one at a time in five-second intervals. Some web browsers execute
-> multiple instances of the same request sequentially for caching reasons. This
-> limitation is not caused by our web server.
+> Note: Nếu bạn mở _/sleep_ trong nhiều cửa sổ trình duyệt cùng một lúc, chúng
+> có thể tải lần lượt từng cái một theo từng quãng năm giây. Một số trình duyệt
+> web thực thi tuần tự nhiều request giống hệt nhau vì lý do cache. Hạn chế này
+> không phải do web server của chúng ta gây ra.
 
-This is a good time to pause and consider how the code in Listings 21-18, 21-19,
-and 21-20 would be different if we were using futures instead of a closure for
-the work to be done. What types would change? How would the method signatures be
-different, if at all? What parts of the code would stay the same?
+Đây là thời điểm tốt để tạm dừng và suy nghĩ xem code ở các Listing 21-18,
+21-19 và 21-20 sẽ khác ra sao nếu ta dùng `future` thay cho closure cho phần
+công việc cần thực hiện. Những kiểu dữ liệu nào sẽ thay đổi? Chữ ký của các
+method sẽ khác đi thế nào, nếu có? Những phần nào của code sẽ giữ nguyên?
 
-After learning about the `while let` loop in Chapter 17 and Chapter 19, you
-might be wondering why we didn’t write the `Worker` thread code as shown in
+Sau khi đã học về vòng lặp `while let` ở Chương 17 và Chương 19, có thể bạn
+đang thắc mắc vì sao chúng ta không viết code của thread `Worker` như trong
 Listing 21-21.
 
-<Listing number="21-21" file-name="src/lib.rs" caption="An alternative implementation of `Worker::new` using `while let`">
+<Listing number="21-21" file-name="src/lib.rs" caption="Một cách triển khai khác của `Worker::new` sử dụng `while let`">
 
 ```rust,ignore,not_desired_behavior
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-21/src/lib.rs:here}}
@@ -702,24 +715,24 @@ Listing 21-21.
 
 </Listing>
 
-This code compiles and runs but doesn’t result in the desired threading
-behavior: A slow request will still cause other requests to wait to be
-processed. The reason is somewhat subtle: The `Mutex` struct has no public
-`unlock` method because the ownership of the lock is based on the lifetime of
-the `MutexGuard<T>` within the `LockResult<MutexGuard<T>>` that the `lock`
-method returns. At compile time, the borrow checker can then enforce the rule
-that a resource guarded by a `Mutex` cannot be accessed unless we hold the
-lock. However, this implementation can also result in the lock being held
-longer than intended if we aren’t mindful of the lifetime of the
-`MutexGuard<T>`.
+Đoạn code này biên dịch và chạy được nhưng không mang lại hành vi đa luồng như
+ta mong muốn: một request chậm vẫn sẽ khiến các request khác phải chờ đến lượt
+được xử lý. Nguyên nhân hơi tinh tế một chút: struct `Mutex` không có method
+`unlock` công khai vì quyền sở hữu khoá dựa trên lifetime của `MutexGuard<T>`
+nằm bên trong `LockResult<MutexGuard<T>>` mà method `lock` trả về. Tại thời
+điểm biên dịch, borrow checker có thể cưỡng chế quy tắc rằng một tài nguyên
+được bảo vệ bởi `Mutex` không thể bị truy cập trừ phi ta đang giữ khoá. Tuy
+nhiên, cách triển khai này cũng có thể dẫn đến việc khoá bị giữ lâu hơn dự
+định nếu chúng ta không để ý đến lifetime của `MutexGuard<T>`.
 
-The code in Listing 21-20 that uses `let job =
-receiver.lock().unwrap().recv().unwrap();` works because with `let`, any
-temporary values used in the expression on the right-hand side of the equal
-sign are immediately dropped when the `let` statement ends. However, `while
-let` (and `if let` and `match`) does not drop temporary values until the end of
-the associated block. In Listing 21-21, the lock remains held for the duration
-of the call to `job()`, meaning other `Worker` instances cannot receive jobs.
+Đoạn code trong Listing 21-20 dùng `let job =
+receiver.lock().unwrap().recv().unwrap();` hoạt động đúng vì với `let`, mọi giá
+trị tạm (temporary value) được tạo ra trong biểu thức ở vế phải dấu bằng sẽ bị
+drop ngay lập tức khi câu lệnh `let` kết thúc. Ngược lại, `while let` (cũng
+như `if let` và `match`) không drop các giá trị tạm cho đến hết khối lệnh đi
+kèm. Trong Listing 21-21, khoá vẫn tiếp tục bị giữ trong suốt thời gian gọi
+`job()`, đồng nghĩa với việc các thực thể `Worker` khác không thể nhận thêm job
+nào.
 
 [type-aliases]: ch20-03-advanced-types.html#type-synonyms-and-type-aliases
 [integer-types]: ch03-02-data-types.html#integer-types

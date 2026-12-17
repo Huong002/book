@@ -1,206 +1,212 @@
-## Appendix B: Operators and Symbols
+<a id="appendix-b-operators-and-symbols"></a>
 
-This appendix contains a glossary of Rust’s syntax, including operators and
-other symbols that appear by themselves or in the context of paths, generics,
-trait bounds, macros, attributes, comments, tuples, and brackets.
+## Phụ lục B: Toán tử và Ký hiệu
 
-### Operators
+Phụ lục này chứa bảng tổng hợp cú pháp của Rust, bao gồm các toán tử và những
+ký hiệu khác xuất hiện độc lập hoặc trong ngữ cảnh của đường dẫn, generic,
+trait bound, macro, attribute, chú thích, tuple, và dấu ngoặc.
 
-Table B-1 contains the operators in Rust, an example of how the operator would
-appear in context, a short explanation, and whether that operator is
-overloadable. If an operator is overloadable, the relevant trait to use to
-overload that operator is listed.
+<a id="operators"></a>
 
-<span class="caption">Table B-1: Operators</span>
+### Toán tử
 
-| Operator                  | Example                                                 | Explanation                                                           | Overloadable?  |
-| ------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------- | -------------- |
-| `!`                       | `ident!(...)`, `ident!{...}`, `ident![...]`             | Macro expansion                                                       |                |
-| `!`                       | `!expr`                                                 | Bitwise or logical complement                                         | `Not`          |
-| `!=`                      | `expr != expr`                                          | Nonequality comparison                                                | `PartialEq`    |
-| `%`                       | `expr % expr`                                           | Arithmetic remainder                                                  | `Rem`          |
-| `%=`                      | `var %= expr`                                           | Arithmetic remainder and assignment                                   | `RemAssign`    |
-| `&`                       | `&expr`, `&mut expr`                                    | Borrow                                                                |                |
-| `&`                       | `&type`, `&mut type`, `&'a type`, `&'a mut type`        | Borrowed pointer type                                                 |                |
-| `&`                       | `expr & expr`                                           | Bitwise AND                                                           | `BitAnd`       |
-| `&=`                      | `var &= expr`                                           | Bitwise AND and assignment                                            | `BitAndAssign` |
-| `&&`                      | `expr && expr`                                          | Short-circuiting logical AND                                          |                |
-| `*`                       | `expr * expr`                                           | Arithmetic multiplication                                             | `Mul`          |
-| `*=`                      | `var *= expr`                                           | Arithmetic multiplication and assignment                              | `MulAssign`    |
-| `*`                       | `*expr`                                                 | Dereference                                                           | `Deref`        |
-| `*`                       | `*const type`, `*mut type`                              | Raw pointer                                                           |                |
-| `+`                       | `trait + trait`, `'a + trait`                           | Compound type constraint                                              |                |
-| `+`                       | `expr + expr`                                           | Arithmetic addition                                                   | `Add`          |
-| `+=`                      | `var += expr`                                           | Arithmetic addition and assignment                                    | `AddAssign`    |
-| `,`                       | `expr, expr`                                            | Argument and element separator                                        |                |
-| `-`                       | `- expr`                                                | Arithmetic negation                                                   | `Neg`          |
-| `-`                       | `expr - expr`                                           | Arithmetic subtraction                                                | `Sub`          |
-| `-=`                      | `var -= expr`                                           | Arithmetic subtraction and assignment                                 | `SubAssign`    |
-| `->`                      | `fn(...) -> type`, <code>&vert;...&vert; -> type</code> | Function and closure return type                                      |                |
-| `.`                       | `expr.ident`                                            | Field access                                                          |                |
-| `.`                       | `expr.ident(expr, ...)`                                 | Method call                                                           |                |
-| `.`                       | `expr.0`, `expr.1`, and so on                           | Tuple indexing                                                        |                |
-| `..`                      | `..`, `expr..`, `..expr`, `expr..expr`                  | Right-exclusive range literal                                         | `PartialOrd`   |
-| `..=`                     | `..=expr`, `expr..=expr`                                | Right-inclusive range literal                                         | `PartialOrd`   |
-| `..`                      | `..expr`                                                | Struct literal update syntax                                          |                |
-| `..`                      | `variant(x, ..)`, `struct_type { x, .. }`               | “And the rest” pattern binding                                        |                |
-| `...`                     | `expr...expr`                                           | (Deprecated, use `..=` instead) In a pattern: inclusive range pattern |                |
-| `/`                       | `expr / expr`                                           | Arithmetic division                                                   | `Div`          |
-| `/=`                      | `var /= expr`                                           | Arithmetic division and assignment                                    | `DivAssign`    |
-| `:`                       | `pat: type`, `ident: type`                              | Constraints                                                           |                |
-| `:`                       | `ident: expr`                                           | Struct field initializer                                              |                |
-| `:`                       | `'a: loop {...}`                                        | Loop label                                                            |                |
-| `;`                       | `expr;`                                                 | Statement and item terminator                                         |                |
-| `;`                       | `[...; len]`                                            | Part of fixed-size array syntax                                       |                |
-| `<<`                      | `expr << expr`                                          | Left-shift                                                            | `Shl`          |
-| `<<=`                     | `var <<= expr`                                          | Left-shift and assignment                                             | `ShlAssign`    |
-| `<`                       | `expr < expr`                                           | Less than comparison                                                  | `PartialOrd`   |
-| `<=`                      | `expr <= expr`                                          | Less than or equal to comparison                                      | `PartialOrd`   |
-| `=`                       | `var = expr`, `ident = type`                            | Assignment/equivalence                                                |                |
-| `==`                      | `expr == expr`                                          | Equality comparison                                                   | `PartialEq`    |
-| `=>`                      | `pat => expr`                                           | Part of match arm syntax                                              |                |
-| `>`                       | `expr > expr`                                           | Greater than comparison                                               | `PartialOrd`   |
-| `>=`                      | `expr >= expr`                                          | Greater than or equal to comparison                                   | `PartialOrd`   |
-| `>>`                      | `expr >> expr`                                          | Right-shift                                                           | `Shr`          |
-| `>>=`                     | `var >>= expr`                                          | Right-shift and assignment                                            | `ShrAssign`    |
-| `@`                       | `ident @ pat`                                           | Pattern binding                                                       |                |
-| `^`                       | `expr ^ expr`                                           | Bitwise exclusive OR                                                  | `BitXor`       |
-| `^=`                      | `var ^= expr`                                           | Bitwise exclusive OR and assignment                                   | `BitXorAssign` |
-| <code>&vert;</code>       | <code>pat &vert; pat</code>                             | Pattern alternatives                                                  |                |
-| <code>&vert;</code>       | <code>expr &vert; expr</code>                           | Bitwise OR                                                            | `BitOr`        |
-| <code>&vert;=</code>      | <code>var &vert;= expr</code>                           | Bitwise OR and assignment                                             | `BitOrAssign`  |
-| <code>&vert;&vert;</code> | <code>expr &vert;&vert; expr</code>                     | Short-circuiting logical OR                                           |                |
-| `?`                       | `expr?`                                                 | Error propagation                                                     |                |
+Bảng B-1 liệt kê các toán tử trong Rust, ví dụ về cách toán tử xuất hiện trong
+ngữ cảnh, giải thích ngắn gọn, và cho biết toán tử đó có thể nạp chồng được hay
+không. Nếu một toán tử có thể nạp chồng, trait tương ứng dùng để nạp chồng toán
+tử đó cũng được liệt kê.
 
-### Non-operator Symbols
+<span class="caption">Bảng B-1: Toán tử</span>
 
-The following tables contain all symbols that don’t function as operators; that
-is, they don’t behave like a function or method call.
+| Toán tử                   | Ví dụ                                                   | Giải thích                                                                     | Có thể nạp chồng? |
+| ------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------- |
+| `!`                       | `ident!(...)`, `ident!{...}`, `ident![...]`             | Mở rộng macro                                                                  |                   |
+| `!`                       | `!expr`                                                 | Phép phủ định bit hoặc logic                                                   | `Not`             |
+| `!=`                      | `expr != expr`                                          | So sánh khác nhau                                                              | `PartialEq`       |
+| `%`                       | `expr % expr`                                           | Phép chia lấy dư                                                               | `Rem`             |
+| `%=`                      | `var %= expr`                                           | Chia lấy dư và gán                                                             | `RemAssign`       |
+| `&`                       | `&expr`, `&mut expr`                                    | Borrow (mượn reference)                                                        |                   |
+| `&`                       | `&type`, `&mut type`, `&'a type`, `&'a mut type`        | Kiểu pointer được borrow                                                       |                   |
+| `&`                       | `expr & expr`                                           | Phép AND theo bit                                                              | `BitAnd`          |
+| `&=`                      | `var &= expr`                                           | AND theo bit và gán                                                            | `BitAndAssign`    |
+| `&&`                      | `expr && expr`                                          | Phép AND logic đoản mạch (short-circuit)                                       |                   |
+| `*`                       | `expr * expr`                                           | Phép nhân số học                                                               | `Mul`             |
+| `*=`                      | `var *= expr`                                           | Nhân số học và gán                                                             | `MulAssign`       |
+| `*`                       | `*expr`                                                 | Giải tham chiếu (*dereference*)                                                | `Deref`           |
+| `*`                       | `*const type`, `*mut type`                              | Raw pointer                                                                    |                   |
+| `+`                       | `trait + trait`, `'a + trait`                           | Ràng buộc kiểu kết hợp                                                         |                   |
+| `+`                       | `expr + expr`                                           | Phép cộng số học                                                               | `Add`             |
+| `+=`                      | `var += expr`                                           | Cộng số học và gán                                                             | `AddAssign`       |
+| `,`                       | `expr, expr`                                            | Dấu phân tách đối số và phần tử                                                |                   |
+| `-`                       | `- expr`                                                | Đổi dấu số học                                                                 | `Neg`             |
+| `-`                       | `expr - expr`                                           | Phép trừ số học                                                                | `Sub`             |
+| `-=`                      | `var -= expr`                                           | Trừ số học và gán                                                              | `SubAssign`       |
+| `->`                      | `fn(...) -> type`, <code>&vert;...&vert; -> type</code> | Kiểu trả về của hàm và closure                                                 |                   |
+| `.`                       | `expr.ident`                                            | Truy cập trường                                                                |                   |
+| `.`                       | `expr.ident(expr, ...)`                                 | Gọi method                                                                     |                   |
+| `.`                       | `expr.0`, `expr.1`, and so on                           | Truy cập chỉ mục tuple                                                         |                   |
+| `..`                      | `..`, `expr..`, `..expr`, `expr..expr`                  | Range literal không bao gồm cận phải                                           | `PartialOrd`      |
+| `..=`                     | `..=expr`, `expr..=expr`                                | Range literal bao gồm cận phải                                                 | `PartialOrd`      |
+| `..`                      | `..expr`                                                | Cú pháp cập nhật struct literal                                                |                   |
+| `..`                      | `variant(x, ..)`, `struct_type { x, .. }`               | Ràng buộc pattern “và phần còn lại”                                            |                   |
+| `...`                     | `expr...expr`                                           | (Đã lỗi thời, hãy dùng `..=` thay thế) Trong pattern: range pattern bao gồm cận |                   |
+| `/`                       | `expr / expr`                                           | Phép chia số học                                                               | `Div`             |
+| `/=`                      | `var /= expr`                                           | Chia số học và gán                                                             | `DivAssign`       |
+| `:`                       | `pat: type`, `ident: type`                              | Ràng buộc kiểu                                                                 |                   |
+| `:`                       | `ident: expr`                                           | Khởi tạo trường của struct                                                     |                   |
+| `:`                       | `'a: loop {...}`                                        | Nhãn vòng lặp                                                                  |                   |
+| `;`                       | `expr;`                                                 | Dấu kết thúc câu lệnh và item                                                  |                   |
+| `;`                       | `[...; len]`                                            | Một phần của cú pháp mảng kích thước cố định                                   |                   |
+| `<<`                      | `expr << expr`                                          | Dịch bit sang trái                                                             | `Shl`             |
+| `<<=`                     | `var <<= expr`                                          | Dịch bit sang trái và gán                                                      | `ShlAssign`       |
+| `<`                       | `expr < expr`                                           | So sánh nhỏ hơn                                                                | `PartialOrd`      |
+| `<=`                      | `expr <= expr`                                          | So sánh nhỏ hơn hoặc bằng                                                      | `PartialOrd`      |
+| `=`                       | `var = expr`, `ident = type`                            | Phép gán / tương đương                                                         |                   |
+| `==`                      | `expr == expr`                                          | So sánh bằng                                                                   | `PartialEq`       |
+| `=>`                      | `pat => expr`                                           | Một phần của cú pháp nhánh `match`                                             |                   |
+| `>`                       | `expr > expr`                                           | So sánh lớn hơn                                                                | `PartialOrd`      |
+| `>=`                      | `expr >= expr`                                          | So sánh lớn hơn hoặc bằng                                                      | `PartialOrd`      |
+| `>>`                      | `expr >> expr`                                          | Dịch bit sang phải                                                             | `Shr`             |
+| `>>=`                     | `var >>= expr`                                          | Dịch bit sang phải và gán                                                      | `ShrAssign`       |
+| `@`                       | `ident @ pat`                                           | Ràng buộc pattern                                                              |                   |
+| `^`                       | `expr ^ expr`                                           | Phép XOR theo bit                                                              | `BitXor`          |
+| `^=`                      | `var ^= expr`                                           | XOR theo bit và gán                                                            | `BitXorAssign`    |
+| <code>&vert;</code>       | <code>pat &vert; pat</code>                             | Các phương án thay thế trong pattern                                           |                   |
+| <code>&vert;</code>       | <code>expr &vert; expr</code>                           | Phép OR theo bit                                                               | `BitOr`           |
+| <code>&vert;=</code>      | <code>var &vert;= expr</code>                           | OR theo bit và gán                                                             | `BitOrAssign`     |
+| <code>&vert;&vert;</code> | <code>expr &vert;&vert; expr</code>                     | Phép OR logic đoản mạch (short-circuit)                                        |                   |
+| `?`                       | `expr?`                                                 | Lan truyền lỗi                                                                 |                   |
 
-Table B-2 shows symbols that appear on their own and are valid in a variety of
-locations.
+<a id="non-operator-symbols"></a>
 
-<span class="caption">Table B-2: Stand-alone Syntax</span>
+### Các ký hiệu không phải toán tử
 
-| Symbol                                                                 | Explanation                                                            |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `'ident`                                                               | Named lifetime or loop label                                           |
-| Digits immediately followed by `u8`, `i32`, `f64`, `usize`, and so on  | Numeric literal of specific type                                       |
-| `"..."`                                                                | String literal                                                         |
-| `r"..."`, `r#"..."#`, `r##"..."##`, and so on                          | Raw string literal; escape characters not processed                    |
-| `b"..."`                                                               | Byte string literal; constructs an array of bytes instead of a string  |
-| `br"..."`, `br#"..."#`, `br##"..."##`, and so on                       | Raw byte string literal; combination of raw and byte string literal    |
-| `'...'`                                                                | Character literal                                                      |
-| `b'...'`                                                               | ASCII byte literal                                                     |
-| <code>&vert;...&vert; expr</code>                                      | Closure                                                                |
-| `!`                                                                    | Always-empty bottom type for diverging functions                       |
-| `_`                                                                    | “Ignored” pattern binding; also used to make integer literals readable |
+Các bảng sau đây liệt kê tất cả những ký hiệu không đóng vai trò toán tử; tức
+là chúng không hoạt động giống như một lời gọi hàm hay method.
 
-Table B-3 shows symbols that appear in the context of a path through the module
-hierarchy to an item.
+Bảng B-2 trình bày các ký hiệu xuất hiện độc lập và hợp lệ ở nhiều vị trí khác
+nhau.
 
-<span class="caption">Table B-3: Path-Related Syntax</span>
+<span class="caption">Bảng B-2: Cú pháp đứng độc lập</span>
 
-| Symbol                                  | Explanation                                                                                                  |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------|
-| `ident::ident`                          | Namespace path                                                                                               |
-| `::path`                                | Path relative to the crate root (that is, an explicitly absolute path)                                       |
-| `self::path`                            | Path relative to the current module (that is, an explicitly relative path)                                   |
-| `super::path`                           | Path relative to the parent of the current module                                                            |
-| `type::ident`, `<type as trait>::ident` | Associated constants, functions, and types                                                                   |
-| `<type>::...`                           | Associated item for a type that cannot be directly named (for example, `<&T>::...`, `<[T]>::...`, and so on) |
-| `trait::method(...)`                    | Disambiguating a method call by naming the trait that defines it                                             |
-| `type::method(...)`                     | Disambiguating a method call by naming the type for which it’s defined                                       |
-| `<type as trait>::method(...)`          | Disambiguating a method call by naming the trait and type                                                    |
+| Ký hiệu                                                                | Giải thích                                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `'ident`                                                               | Lifetime có tên hoặc nhãn vòng lặp                                                          |
+| Các chữ số theo sau ngay bởi `u8`, `i32`, `f64`, `usize`, v.v.         | Giá trị literal số thuộc kiểu cụ thể                                                        |
+| `"..."`                                                                | String literal                                                                              |
+| `r"..."`, `r#"..."#`, `r##"..."##`, v.v.                                | Raw string literal; không xử lý ký tự escape                                                |
+| `b"..."`                                                               | Byte string literal; tạo ra một mảng các byte thay vì chuỗi ký tự                           |
+| `br"..."`, `br#"..."#`, `br##"..."##`, v.v.                             | Raw byte string literal; kết hợp giữa raw string literal và byte string literal             |
+| `'...'`                                                                | Character literal (ký tự)                                                                   |
+| `b'...'`                                                               | ASCII byte literal                                                                          |
+| <code>&vert;...&vert; expr</code>                                      | Closure                                                                                     |
+| `!`                                                                    | Bottom type luôn rỗng dùng cho các hàm phân kỳ (diverging function)                         |
+| `_`                                                                    | Ràng buộc pattern “bị bỏ qua”; cũng dùng để làm các integer literal dễ đọc hơn              |
 
-Table B-4 shows symbols that appear in the context of using generic type
-parameters.
+Bảng B-3 trình bày các ký hiệu xuất hiện trong ngữ cảnh đường dẫn (path) đi qua
+hệ thống phân cấp module tới một item.
 
-<span class="caption">Table B-4: Generics</span>
+<span class="caption">Bảng B-3: Cú pháp liên quan đến đường dẫn (Path)</span>
 
-| Symbol                         | Explanation                                                                                                                                         |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `path<...>`                    | Specifies parameters to a generic type in a type (for example, `Vec<u8>`)                                                                           |
-| `path::<...>`, `method::<...>` | Specifies parameters to a generic type, function, or method in an expression; often referred to as _turbofish_ (for example, `"42".parse::<i32>()`) |
-| `fn ident<...> ...`            | Define generic function                                                                                                                             |
-| `struct ident<...> ...`        | Define generic structure                                                                                                                            |
-| `enum ident<...> ...`          | Define generic enumeration                                                                                                                          |
-| `impl<...> ...`                | Define generic implementation                                                                                                                       |
-| `for<...> type`                | Higher ranked lifetime bounds                                                                                                                       |
-| `type<ident=type>`             | A generic type where one or more associated types have specific assignments (for example, `Iterator<Item=T>`)                                       |
+| Ký hiệu                                 | Giải thích                                                                                                        |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ident::ident`                          | Đường dẫn namespace                                                                                               |
+| `::path`                                | Đường dẫn tương đối so với crate root (tức là đường dẫn tuyệt đối tường minh)                                     |
+| `self::path`                            | Đường dẫn tương đối so với module hiện tại (tức là đường dẫn tương đối tường minh)                                |
+| `super::path`                           | Đường dẫn tương đối so với module cha của module hiện tại                                                         |
+| `type::ident`, `<type as trait>::ident` | Hằng số, hàm, và kiểu liên kết (associated)                                                                       |
+| `<type>::...`                           | Associated item của một kiểu không thể gọi tên trực tiếp (ví dụ: `<&T>::...`, `<[T]>::...`, v.v.)                |
+| `trait::method(...)`                    | Phân giải nhập nhằng lời gọi method bằng cách nêu tên trait định nghĩa method đó                                  |
+| `type::method(...)`                     | Phân giải nhập nhằng lời gọi method bằng cách nêu tên kiểu mà method được định nghĩa cho                          |
+| `<type as trait>::method(...)`          | Phân giải nhập nhằng lời gọi method bằng cách nêu cả trait lẫn kiểu                                               |
 
-Table B-5 shows symbols that appear in the context of constraining generic type
-parameters with trait bounds.
+Bảng B-4 trình bày các ký hiệu xuất hiện trong ngữ cảnh sử dụng tham số kiểu
+generic.
 
-<span class="caption">Table B-5: Trait Bound Constraints</span>
+<span class="caption">Bảng B-4: Generic</span>
 
-| Symbol                        | Explanation                                                                                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `T: U`                        | Generic parameter `T` constrained to types that implement `U`                                                                              |
-| `T: 'a`                       | Generic type `T` must outlive lifetime `'a` (meaning the type cannot transitively contain any references with lifetimes shorter than `'a`) |
-| `T: 'static`                  | Generic type `T` contains no borrowed references other than `'static` ones                                                                 |
-| `'b: 'a`                      | Generic lifetime `'b` must outlive lifetime `'a`                                                                                           |
-| `T: ?Sized`                   | Allow generic type parameter to be a dynamically sized type                                                                                |
-| `'a + trait`, `trait + trait` | Compound type constraint                                                                                                                   |
+| Ký hiệu                        | Giải thích                                                                                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `path<...>`                    | Chỉ định các tham số cho một kiểu generic trong một kiểu (ví dụ: `Vec<u8>`)                                                                              |
+| `path::<...>`, `method::<...>` | Chỉ định các tham số cho kiểu, hàm, hoặc method generic trong một biểu thức; thường gọi là _turbofish_ (ví dụ: `"42".parse::<i32>()`)                     |
+| `fn ident<...> ...`            | Định nghĩa hàm generic                                                                                                                                   |
+| `struct ident<...> ...`        | Định nghĩa generic struct                                                                                                                                |
+| `enum ident<...> ...`          | Định nghĩa generic enum                                                                                                                                  |
+| `impl<...> ...`                | Định nghĩa khối `impl` generic                                                                                                                           |
+| `for<...> type`                | Các ràng buộc lifetime bậc cao                                                                                                                           |
+| `type<ident=type>`             | Một kiểu generic trong đó một hoặc nhiều associated type được gán kiểu cụ thể (ví dụ: `Iterator<Item=T>`)                                                |
 
-Table B-6 shows symbols that appear in the context of calling or defining
-macros and specifying attributes on an item.
+Bảng B-5 trình bày các ký hiệu xuất hiện trong ngữ cảnh ràng buộc các tham số
+kiểu generic bằng trait bound.
 
-<span class="caption">Table B-6: Macros and Attributes</span>
+<span class="caption">Bảng B-5: Ràng buộc Trait Bound</span>
 
-| Symbol                                      | Explanation        |
-| ------------------------------------------- | ------------------ |
-| `#[meta]`                                   | Outer attribute    |
-| `#![meta]`                                  | Inner attribute    |
-| `$ident`                                    | Macro substitution |
-| `$ident:kind`                               | Macro metavariable |
-| `$(...)...`                                 | Macro repetition   |
-| `ident!(...)`, `ident!{...}`, `ident![...]` | Macro invocation   |
+| Ký hiệu                       | Giải thích                                                                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `T: U`                        | Tham số generic `T` bị ràng buộc vào các kiểu có triển khai `U`                                                                                            |
+| `T: 'a`                       | Kiểu generic `T` phải tồn tại lâu hơn hoặc bằng lifetime `'a` (nghĩa là kiểu đó không thể chứa bắc cầu bất kỳ reference nào có lifetime ngắn hơn `'a`)     |
+| `T: 'static`                  | Kiểu generic `T` không chứa bất kỳ reference được borrow nào ngoài các reference `'static`                                                                 |
+| `'b: 'a`                      | Lifetime generic `'b` phải tồn tại lâu hơn hoặc bằng lifetime `'a`                                                                                         |
+| `T: ?Sized`                   | Cho phép tham số kiểu generic là kiểu có kích thước xác định động (dynamically sized type)                                                                 |
+| `'a + trait`, `trait + trait` | Ràng buộc kiểu kết hợp                                                                                                                                     |
 
-Table B-7 shows symbols that create comments.
+Bảng B-6 trình bày các ký hiệu xuất hiện trong ngữ cảnh gọi hoặc định nghĩa
+macro và gắn attribute cho một item.
 
-<span class="caption">Table B-7: Comments</span>
+<span class="caption">Bảng B-6: Macro và Attribute</span>
 
-| Symbol     | Explanation             |
-| ---------- | ----------------------- |
-| `//`       | Line comment            |
-| `//!`      | Inner line doc comment  |
-| `///`      | Outer line doc comment  |
-| `/*...*/`  | Block comment           |
-| `/*!...*/` | Inner block doc comment |
-| `/**...*/` | Outer block doc comment |
+| Ký hiệu                                     | Giải thích              |
+| ------------------------------------------- | ----------------------- |
+| `#[meta]`                                   | Outer attribute         |
+| `#![meta]`                                  | Inner attribute         |
+| `$ident`                                    | Thay thế trong macro    |
+| `$ident:kind`                               | Siêu biến (metavariable) của macro |
+| `$(...)...`                                 | Lặp trong macro         |
+| `ident!(...)`, `ident!{...}`, `ident![...]` | Lời gọi macro           |
 
-Table B-8 shows the contexts in which parentheses are used.
+Bảng B-7 trình bày các ký hiệu dùng để viết chú thích (comment).
 
-<span class="caption">Table B-8: Parentheses</span>
+<span class="caption">Bảng B-7: Chú thích</span>
 
-| Symbol                   | Explanation                                                                                 |
+| Ký hiệu    | Giải thích                      |
+| ---------- | ------------------------------- |
+| `//`       | Chú thích trên một dòng         |
+| `//!`      | Doc comment nội bộ theo dòng    |
+| `///`      | Doc comment bên ngoài theo dòng |
+| `/*...*/`  | Chú thích dạng khối             |
+| `/*!...*/` | Doc comment nội bộ dạng khối    |
+| `/**...*/` | Doc comment bên ngoài dạng khối |
+
+Bảng B-8 trình bày các ngữ cảnh sử dụng dấu ngoặc tròn.
+
+<span class="caption">Bảng B-8: Dấu ngoặc tròn</span>
+
+| Ký hiệu                  | Giải thích                                                                                  |
 | ------------------------ | ------------------------------------------------------------------------------------------- |
-| `()`                     | Empty tuple (aka unit), both literal and type                                               |
-| `(expr)`                 | Parenthesized expression                                                                    |
-| `(expr,)`                | Single-element tuple expression                                                             |
-| `(type,)`                | Single-element tuple type                                                                   |
-| `(expr, ...)`            | Tuple expression                                                                            |
-| `(type, ...)`            | Tuple type                                                                                  |
-| `expr(expr, ...)`        | Function call expression; also used to initialize tuple `struct`s and tuple `enum` variants |
+| `()`                     | Tuple rỗng (còn gọi là unit), dùng cho cả giá trị literal và kiểu dữ liệu                   |
+| `(expr)`                 | Biểu thức trong dấu ngoặc tròn                                                              |
+| `(expr,)`                | Biểu thức tuple một phần tử                                                                 |
+| `(type,)`                | Kiểu tuple một phần tử                                                                      |
+| `(expr, ...)`            | Biểu thức tuple                                                                             |
+| `(type, ...)`            | Kiểu tuple                                                                                  |
+| `expr(expr, ...)`        | Biểu thức gọi hàm; cũng được dùng để khởi tạo tuple `struct` và tuple `enum` variant        |
 
-Table B-9 shows the contexts in which curly brackets are used.
+Bảng B-9 trình bày các ngữ cảnh sử dụng dấu ngoặc nhọn.
 
-<span class="caption">Table B-9: Curly Brackets</span>
+<span class="caption">Bảng B-9: Dấu ngoặc nhọn</span>
 
-| Context      | Explanation      |
-| ------------ | ---------------- |
-| `{...}`      | Block expression |
-| `Type {...}` | Struct literal   |
+| Ngữ cảnh     | Giải thích         |
+| ------------ | ------------------ |
+| `{...}`      | Biểu thức khối     |
+| `Type {...}` | Struct literal     |
 
-Table B-10 shows the contexts in which square brackets are used.
+Bảng B-10 trình bày các ngữ cảnh sử dụng dấu ngoặc vuông.
 
-<span class="caption">Table B-10: Square Brackets</span>
+<span class="caption">Bảng B-10: Dấu ngoặc vuông</span>
 
-| Context                                            | Explanation                                                                                                                   |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `[...]`                                            | Array literal                                                                                                                 |
-| `[expr; len]`                                      | Array literal containing `len` copies of `expr`                                                                               |
-| `[type; len]`                                      | Array type containing `len` instances of `type`                                                                               |
-| `expr[expr]`                                       | Collection indexing; overloadable (`Index`, `IndexMut`)                                                                       |
-| `expr[..]`, `expr[a..]`, `expr[..b]`, `expr[a..b]` | Collection indexing pretending to be collection slicing, using `Range`, `RangeFrom`, `RangeTo`, or `RangeFull` as the “index” |
+| Ngữ cảnh                                           | Giải thích                                                                                                                     |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `[...]`                                            | Array literal                                                                                                                  |
+| `[expr; len]`                                      | Array literal chứa `len` bản sao của `expr`                                                                                    |
+| `[type; len]`                                      | Kiểu mảng chứa `len` thực thể của kiểu `type`                                                                                  |
+| `expr[expr]`                                       | Truy cập phần tử collection theo chỉ mục; có thể nạp chồng (`Index`, `IndexMut`)                                               |
+| `expr[..]`, `expr[a..]`, `expr[..b]`, `expr[a..b]` | Truy cập chỉ mục collection tạo thành thao tác slice, dùng `Range`, `RangeFrom`, `RangeTo`, hoặc `RangeFull` làm “chỉ mục”     |

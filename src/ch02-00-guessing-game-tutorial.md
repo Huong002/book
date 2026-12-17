@@ -1,33 +1,25 @@
-# Programming a Guessing Game
+<a id="programming-a-guessing-game"></a>
 
-Let’s jump into Rust by working through a hands-on project together! This
-chapter introduces you to a few common Rust concepts by showing you how to use
-them in a real program. You’ll learn about `let`, `match`, methods, associated
-functions, external crates, and more! In the following chapters, we’ll explore
-these ideas in more detail. In this chapter, you’ll just practice the
-fundamentals.
+# Lập trình trò chơi đoán số
 
-We’ll implement a classic beginner programming problem: a guessing game. Here’s
-how it works: The program will generate a random integer between 1 and 100. It
-will then prompt the player to enter a guess. After a guess is entered, the
-program will indicate whether the guess is too low or too high. If the guess is
-correct, the game will print a congratulatory message and exit.
+Hãy cùng bắt tay vào Rust thông qua một dự án thực hành! Chương này sẽ giới thiệu cho bạn một vài khái niệm phổ biến trong Rust bằng cách chỉ ra cách sử dụng chúng trong một chương trình thực tế. Bạn sẽ học về `let`, `match`, method (*phương thức*), associated function (*hàm liên kết*), crate bên ngoài, và nhiều thứ khác! Ở các chương tiếp theo, chúng ta sẽ khám phá những ý tưởng này chi tiết hơn. Trong chương này, bạn chỉ cần thực hành các kiến thức nền tảng.
 
-## Setting Up a New Project
+Chúng ta sẽ triển khai một bài toán nhập môn lập trình kinh điển: trò chơi đoán số. Cách chơi như sau: chương trình sẽ sinh ngẫu nhiên một số nguyên từ 1 đến 100. Sau đó, nó sẽ yêu cầu người chơi nhập một số đoán. Khi người chơi nhập xong, chương trình sẽ báo số đoán đó quá nhỏ hay quá lớn. Nếu đoán đúng, trò chơi sẽ in ra lời chúc mừng và thoát.
 
-To set up a new project, go to the _projects_ directory that you created in
-Chapter 1 and make a new project using Cargo, like so:
+<a id="setting-up-a-new-project"></a>
+
+## Thiết lập dự án mới
+
+Để thiết lập một dự án mới, hãy chuyển vào thư mục _projects_ mà bạn đã tạo ở Chương 1 và dùng Cargo tạo một dự án mới như sau:
 
 ```console
 $ cargo new guessing_game
 $ cd guessing_game
 ```
 
-The first command, `cargo new`, takes the name of the project (`guessing_game`)
-as the first argument. The second command changes to the new project’s
-directory.
+Lệnh đầu tiên, `cargo new`, nhận tên dự án (`guessing_game`) làm đối số đầu tiên. Lệnh thứ hai di chuyển vào thư mục của dự án mới tạo.
 
-Look at the generated _Cargo.toml_ file:
+Hãy xem file _Cargo.toml_ vừa được sinh ra:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial
@@ -44,8 +36,7 @@ cd ../../..
 {{#include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/Cargo.toml}}
 ```
 
-As you saw in Chapter 1, `cargo new` generates a “Hello, world!” program for
-you. Check out the _src/main.rs_ file:
+Như bạn đã thấy ở Chương 1, `cargo new` tạo sẵn cho bạn một chương trình “Hello, world!”. Hãy kiểm tra file _src/main.rs_:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -53,27 +44,23 @@ you. Check out the _src/main.rs_ file:
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/src/main.rs}}
 ```
 
-Now let’s compile this “Hello, world!” program and run it in the same step
-using the `cargo run` command:
+Bây giờ, hãy biên dịch chương trình “Hello, world!” này và chạy luôn trong cùng một bước bằng lệnh `cargo run`:
 
 ```console
 {{#include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/output.txt}}
 ```
 
-The `run` command comes in handy when you need to rapidly iterate on a project,
-as we’ll do in this game, quickly testing each iteration before moving on to
-the next one.
+Lệnh `run` rất hữu ích khi bạn cần lặp nhanh trên một dự án, như cách chúng ta sẽ làm với trò chơi này: kiểm thử nhanh từng bước chỉnh sửa trước khi chuyển sang bước tiếp theo.
 
-Reopen the _src/main.rs_ file. You’ll be writing all the code in this file.
+Hãy mở lại file _src/main.rs_. Bạn sẽ viết toàn bộ mã nguồn vào file này.
 
-## Processing a Guess
+<a id="processing-a-guess"></a>
 
-The first part of the guessing game program will ask for user input, process
-that input, and check that the input is in the expected form. To start, we’ll
-allow the player to input a guess. Enter the code in Listing 2-1 into
-_src/main.rs_.
+## Xử lý lượt đoán
 
-<Listing number="2-1" file-name="src/main.rs" caption="Code that gets a guess from the user and prints it">
+Phần đầu tiên của chương trình trò chơi đoán số sẽ yêu cầu người dùng nhập dữ liệu, xử lý dữ liệu đó và kiểm tra xem dữ liệu có đúng định dạng kỳ vọng hay không. Để bắt đầu, chúng ta sẽ cho phép người chơi nhập một số đoán. Hãy nhập đoạn mã trong Listing 2-1 vào _src/main.rs_.
+
+<Listing number="2-1" file-name="src/main.rs" caption="Mã nguồn nhận lượt đoán từ người dùng và in ra màn hình">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:all}}
@@ -81,208 +68,131 @@ _src/main.rs_.
 
 </Listing>
 
-This code contains a lot of information, so let’s go over it line by line. To
-obtain user input and then print the result as output, we need to bring the
-`io` input/output library into scope. The `io` library comes from the standard
-library, known as `std`:
+Đoạn mã này chứa rất nhiều thông tin, vì vậy hãy cùng đi qua từng dòng một. Để nhận dữ liệu nhập từ người dùng rồi in kết quả ra màn hình, chúng ta cần đưa thư viện nhập/xuất `io` vào scope (*phạm vi*). Thư viện `io` nằm trong thư viện chuẩn (*standard library*), được gọi là `std`:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:io}}
 ```
 
-By default, Rust has a set of items defined in the standard library that it
-brings into the scope of every program. This set is called the _prelude_, and
-you can see everything in it [in the standard library documentation][prelude].
+Mặc định, Rust có một tập hợp các thành phần được định nghĩa trong thư viện chuẩn mà nó tự động đưa vào scope của mọi chương trình. Tập hợp này được gọi là _prelude_, và bạn có thể xem toàn bộ những gì có trong đó [trong tài liệu thư viện chuẩn][prelude].
 
-If a type you want to use isn’t in the prelude, you have to bring that type
-into scope explicitly with a `use` statement. Using the `std::io` library
-provides you with a number of useful features, including the ability to accept
-user input.
+Nếu một kiểu dữ liệu bạn muốn dùng không nằm trong prelude, bạn phải đưa kiểu đó vào scope một cách tường minh bằng câu lệnh `use`. Việc dùng thư viện `std::io` cung cấp cho bạn nhiều tính năng hữu ích, bao gồm khả năng nhận dữ liệu nhập từ người dùng.
 
-As you saw in Chapter 1, the `main` function is the entry point into the
-program:
+Như bạn đã thấy ở Chương 1, hàm `main` là điểm khởi đầu của chương trình:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:main}}
 ```
 
-The `fn` syntax declares a new function; the parentheses, `()`, indicate there
-are no parameters; and the curly bracket, `{`, starts the body of the function.
+Cú pháp `fn` khai báo một hàm mới; cặp dấu ngoặc tròn `()` cho biết hàm không có tham số nào; và dấu ngoặc nhọn mở `{` bắt đầu phần thân của hàm.
 
-As you also learned in Chapter 1, `println!` is a macro that prints a string to
-the screen:
+Như bạn cũng đã học ở Chương 1, `println!` là một macro dùng để in một chuỗi ra màn hình:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:print}}
 ```
 
-This code is printing a prompt stating what the game is and requesting input
-from the user.
+Đoạn mã này in ra lời nhắc cho biết đây là trò chơi gì và yêu cầu người dùng nhập dữ liệu.
 
-### Storing Values with Variables
+<a id="storing-values-with-variables"></a>
 
-Next, we’ll create a _variable_ to store the user input, like this:
+### Lưu trữ giá trị bằng biến
+
+Tiếp theo, chúng ta sẽ tạo một _biến_ (_variable_) để lưu dữ liệu người dùng nhập vào, như sau:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:string}}
 ```
 
-Now the program is getting interesting! There’s a lot going on in this little
-line. We use the `let` statement to create the variable. Here’s another example:
+Bây giờ chương trình bắt đầu thú vị hơn rồi đây! Có rất nhiều thứ diễn ra trong dòng nhỏ này. Chúng ta dùng câu lệnh `let` để tạo biến. Đây là một ví dụ khác:
 
 ```rust,ignore
 let apples = 5;
 ```
 
-This line creates a new variable named `apples` and binds it to the value `5`.
-In Rust, variables are immutable by default, meaning once we give the variable
-a value, the value won’t change. We’ll be discussing this concept in detail in
-the [“Variables and Mutability”][variables-and-mutability]<!-- ignore -->
-section in Chapter 3. To make a variable mutable, we add `mut` before the
-variable name:
+Dòng này tạo một biến mới tên là `apples` và gắn (bind) nó với giá trị `5`. Trong Rust, các biến mặc định là immutable (*bất biến*), nghĩa là một khi đã gán giá trị cho biến thì giá trị đó sẽ không thay đổi. Chúng ta sẽ thảo luận chi tiết về khái niệm này ở mục [“Biến và tính khả biến”][variables-and-mutability]<!-- ignore --> trong Chương 3. Để làm cho một biến trở thành mutable (*có thể thay đổi giá trị*), ta thêm `mut` trước tên biến:
 
 ```rust,ignore
 let apples = 5; // immutable
 let mut bananas = 5; // mutable
 ```
 
-> Note: The `//` syntax starts a comment that continues until the end of the
-> line. Rust ignores everything in comments. We’ll discuss comments in more
-> detail in [Chapter 3][comments]<!-- ignore -->.
+> Note: Cú pháp `//` bắt đầu một chú thích (comment) kéo dài đến hết dòng. Rust bỏ qua mọi thứ nằm trong comment. Chúng ta sẽ tìm hiểu kỹ hơn về comment ở [Chương 3][comments]<!-- ignore -->.
 
-Returning to the guessing game program, you now know that `let mut guess` will
-introduce a mutable variable named `guess`. The equal sign (`=`) tells Rust we
-want to bind something to the variable now. On the right of the equal sign is
-the value that `guess` is bound to, which is the result of calling
-`String::new`, a function that returns a new instance of a `String`.
-[`String`][string]<!-- ignore --> is a string type provided by the standard
-library that is a growable, UTF-8 encoded bit of text.
+Quay lại chương trình đoán số, giờ bạn đã biết `let mut guess` sẽ khai báo một biến mutable tên là `guess`. Dấu bằng (`=`) báo cho Rust biết chúng ta muốn gắn một thứ gì đó vào biến này ngay bây giờ. Phía bên phải dấu bằng là giá trị mà `guess` được gắn vào, đó là kết quả của việc gọi `String::new`, một hàm trả về một thực thể (instance) mới của `String`. [`String`][string]<!-- ignore --> là kiểu chuỗi do thư viện chuẩn cung cấp, biểu diễn một đoạn văn bản mã hoá UTF-8 có thể mở rộng kích thước.
 
-The `::` syntax in the `::new` line indicates that `new` is an associated
-function of the `String` type. An _associated function_ is a function that’s
-implemented on a type, in this case `String`. This `new` function creates a
-new, empty string. You’ll find a `new` function on many types because it’s a
-common name for a function that makes a new value of some kind.
+Cú pháp `::` trong dòng `::new` cho biết `new` là một associated function của kiểu `String`. Một _associated function_ là hàm được cài đặt trên một kiểu dữ liệu, trong trường hợp này là `String`. Hàm `new` này tạo ra một chuỗi mới và rỗng. Bạn sẽ bắt gặp hàm `new` trên rất nhiều kiểu dữ liệu vì đây là tên gọi phổ biến cho hàm tạo ra một giá trị mới thuộc loại nào đó.
 
-In full, the `let mut guess = String::new();` line has created a mutable
-variable that is currently bound to a new, empty instance of a `String`. Whew!
+Nói một cách đầy đủ, dòng `let mut guess = String::new();` đã tạo một biến mutable hiện đang được gắn với một thực thể `String` mới và rỗng. Chà, nhiều kiến thức thật đấy!
 
-### Receiving User Input
+<a id="receiving-user-input"></a>
 
-Recall that we included the input/output functionality from the standard
-library with `use std::io;` on the first line of the program. Now we’ll call
-the `stdin` function from the `io` module, which will allow us to handle user
-input:
+### Nhận dữ liệu nhập từ người dùng
+
+Hãy nhớ rằng chúng ta đã đưa chức năng nhập/xuất từ thư viện chuẩn vào chương trình với `use std::io;` ở dòng đầu tiên. Bây giờ chúng ta sẽ gọi hàm `stdin` từ module `io`, hàm này cho phép ta xử lý dữ liệu nhập từ người dùng:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:read}}
 ```
 
-If we hadn’t imported the `io` module with `use std::io;` at the beginning of
-the program, we could still use the function by writing this function call as
-`std::io::stdin`. The `stdin` function returns an instance of
-[`std::io::Stdin`][iostdin]<!-- ignore -->, which is a type that represents a
-handle to the standard input for your terminal.
+Nếu lúc đầu chương trình chúng ta không import module `io` bằng `use std::io;`, ta vẫn có thể dùng hàm này bằng cách viết lời gọi hàm là `std::io::stdin`. Hàm `stdin` trả về một thực thể của [`std::io::Stdin`][iostdin]<!-- ignore -->, đây là kiểu đại diện cho một handle trỏ tới luồng nhập chuẩn (standard input) của terminal.
 
-Next, the line `.read_line(&mut guess)` calls the [`read_line`][read_line]<!--
-ignore --> method on the standard input handle to get input from the user.
-We’re also passing `&mut guess` as the argument to `read_line` to tell it what
-string to store the user input in. The full job of `read_line` is to take
-whatever the user types into standard input and append that into a string
-(without overwriting its contents), so we therefore pass that string as an
-argument. The string argument needs to be mutable so that the method can change
-the string’s content.
+Tiếp theo, dòng `.read_line(&mut guess)` gọi method [`read_line`][read_line]<!--
+ignore --> trên handle nhập chuẩn đó để lấy dữ liệu người dùng nhập vào. Chúng ta cũng truyền `&mut guess` làm đối số cho `read_line` để cho nó biết cần lưu dữ liệu nhập vào chuỗi nào. Toàn bộ nhiệm vụ của `read_line` là lấy bất cứ thứ gì người dùng gõ vào luồng nhập chuẩn và nối thêm vào một chuỗi (mà không ghi đè nội dung sẵn có của chuỗi), do đó chúng ta truyền chuỗi đó làm đối số. Đối số chuỗi này cần phải là mutable để method có thể thay đổi nội dung của chuỗi.
 
-The `&` indicates that this argument is a _reference_, which gives you a way to
-let multiple parts of your code access one piece of data without needing to
-copy that data into memory multiple times. References are a complex feature,
-and one of Rust’s major advantages is how safe and easy it is to use
-references. You don’t need to know a lot of those details to finish this
-program. For now, all you need to know is that, like variables, references are
-immutable by default. Hence, you need to write `&mut guess` rather than
-`&guess` to make it mutable. (Chapter 4 will explain references more
-thoroughly.)
+Ký tự `&` cho biết đối số này là một _reference_ (*tham chiếu*), cung cấp cho bạn cách để nhiều phần khác nhau trong mã nguồn cùng truy cập một mẩu dữ liệu mà không cần sao chép dữ liệu đó vào bộ nhớ nhiều lần. Reference là một tính năng phức tạp, và một trong những ưu điểm lớn của Rust là việc sử dụng reference vừa an toàn vừa dễ dàng. Bạn chưa cần biết hết các chi tiết đó để hoàn thành chương trình này. Hiện tại, tất cả những gì bạn cần biết là giống như biến, các reference mặc định cũng là immutable. Vì vậy, bạn cần viết `&mut guess` thay vì `&guess` để làm cho nó trở thành mutable. (Chương 4 sẽ giải thích kỹ hơn về reference.)
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="handling-potential-failure-with-the-result-type"></a>
+<a id="handling-potential-failure-with-result"></a>
 
-### Handling Potential Failure with `Result`
+### Xử lý lỗi tiềm ẩn với `Result`
 
-We’re still working on this line of code. We’re now discussing a third line of
-text, but note that it’s still part of a single logical line of code. The next
-part is this method:
+Chúng ta vẫn đang làm việc trên cùng một câu lệnh này. Giờ ta đang bàn đến dòng văn bản thứ ba, nhưng lưu ý rằng nó vẫn thuộc về một câu lệnh logic duy nhất trong mã nguồn. Phần tiếp theo là method này:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:expect}}
 ```
 
-We could have written this code as:
+Chúng ta hoàn toàn có thể viết đoạn mã này thành:
 
 ```rust,ignore
 io::stdin().read_line(&mut guess).expect("Failed to read line");
 ```
 
-However, one long line is difficult to read, so it’s best to divide it. It’s
-often wise to introduce a newline and other whitespace to help break up long
-lines when you call a method with the `.method_name()` syntax. Now let’s
-discuss what this line does.
+Tuy nhiên, một dòng quá dài rất khó đọc, nên tốt nhất là chia nhỏ nó ra. Khi gọi method theo cú pháp `.method_name()`, bạn thường nên xuống dòng và thêm khoảng trắng để tách các dòng dài cho dễ nhìn. Bây giờ hãy cùng xem dòng này làm gì.
 
-As mentioned earlier, `read_line` puts whatever the user enters into the string
-we pass to it, but it also returns a `Result` value. [`Result`][result]<!--
-ignore --> is an [_enumeration_][enums]<!-- ignore -->, often called an _enum_,
-which is a type that can be in one of multiple possible states. We call each
-possible state a _variant_.
+Như đã đề cập trước đó, `read_line` đưa những gì người dùng nhập vào chuỗi chúng ta truyền cho nó, nhưng nó cũng đồng thời trả về một giá trị `Result`. [`Result`][result]<!--
+ignore --> là một [kiểu _enumeration_][enums]<!-- ignore -->, thường gọi là _enum_, tức là một kiểu dữ liệu có thể ở một trong nhiều trạng thái khả dĩ. Chúng ta gọi mỗi trạng thái khả dĩ đó là một _variant_.
 
-[Chapter 6][enums]<!-- ignore --> will cover enums in more detail. The purpose
-of these `Result` types is to encode error-handling information.
+[Chương 6][enums]<!-- ignore --> sẽ trình bày chi tiết hơn về enum. Mục đích của các kiểu `Result` này là mã hoá thông tin phục vụ việc xử lý lỗi (*error handling*).
 
-`Result`’s variants are `Ok` and `Err`. The `Ok` variant indicates the
-operation was successful, and it contains the successfully generated value.
-The `Err` variant means the operation failed, and it contains information
-about how or why the operation failed.
+Các variant của `Result` là `Ok` và `Err`. Variant `Ok` cho biết thao tác đã thành công và chứa giá trị được tạo ra thành công. Variant `Err` có nghĩa là thao tác thất bại và chứa thông tin về việc thao tác đã thất bại như thế nào hoặc vì sao.
 
-Values of the `Result` type, like values of any type, have methods defined on
-them. An instance of `Result` has an [`expect` method][expect]<!-- ignore -->
-that you can call. If this instance of `Result` is an `Err` value, `expect`
-will cause the program to crash and display the message that you passed as an
-argument to `expect`. If the `read_line` method returns an `Err`, it would
-likely be the result of an error coming from the underlying operating system.
-If this instance of `Result` is an `Ok` value, `expect` will take the return
-value that `Ok` is holding and return just that value to you so that you can
-use it. In this case, that value is the number of bytes in the user’s input.
+Giá trị thuộc kiểu `Result`, cũng như giá trị của bất kỳ kiểu nào khác, đều có các method được định nghĩa trên chúng. Một thực thể của `Result` có [method `expect`][expect]<!-- ignore --> mà bạn có thể gọi. Nếu thực thể `Result` này là giá trị `Err`, `expect` sẽ làm chương trình bị crash và hiển thị thông báo mà bạn đã truyền làm đối số cho `expect`. Nếu method `read_line` trả về `Err`, nhiều khả năng đó là kết quả của một lỗi phát sinh từ hệ điều hành bên dưới. Nếu thực thể `Result` này là giá trị `Ok`, `expect` sẽ lấy giá trị trả về mà `Ok` đang giữ và trả lại đúng giá trị đó cho bạn để sử dụng. Trong trường hợp này, giá trị đó là số byte trong dữ liệu người dùng đã nhập.
 
-If you don’t call `expect`, the program will compile, but you’ll get a warning:
+Nếu bạn không gọi `expect`, chương trình vẫn biên dịch được, nhưng bạn sẽ nhận được một cảnh báo:
 
 ```console
 {{#include ../listings/ch02-guessing-game-tutorial/no-listing-02-without-expect/output.txt}}
 ```
 
-Rust warns that you haven’t used the `Result` value returned from `read_line`,
-indicating that the program hasn’t handled a possible error.
+Rust cảnh báo rằng bạn chưa sử dụng giá trị `Result` trả về từ `read_line`, qua đó chỉ ra rằng chương trình chưa xử lý một lỗi có thể xảy ra.
 
-The right way to suppress the warning is to actually write error-handling code,
-but in our case we just want to crash this program when a problem occurs, so we
-can use `expect`. You’ll learn about recovering from errors in [Chapter
-9][recover]<!-- ignore -->.
+Cách đúng đắn để xử lý cảnh báo này là thực sự viết mã xử lý lỗi, nhưng trong trường hợp của chúng ta, ta chỉ muốn làm chương trình dừng hẳn (crash) khi có sự cố xảy ra, nên ta có thể dùng `expect`. Bạn sẽ học cách phục hồi sau lỗi trong [Chương 9][recover]<!-- ignore -->.
 
-### Printing Values with `println!` Placeholders
+<a id="printing-values-with-println-placeholders"></a>
 
-Aside from the closing curly bracket, there’s only one more line to discuss in
-the code so far:
+### In giá trị bằng placeholder của `println!`
+
+Ngoài dấu ngoặc nhọn đóng ra, chỉ còn một dòng nữa cần xem xét trong đoạn mã tính đến lúc này:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:print_guess}}
 ```
 
-This line prints the string that now contains the user’s input. The `{}` set of
-curly brackets is a placeholder: Think of `{}` as little crab pincers that hold
-a value in place. When printing the value of a variable, the variable name can
-go inside the curly brackets. When printing the result of evaluating an
-expression, place empty curly brackets in the format string, then follow the
-format string with a comma-separated list of expressions to print in each empty
-curly bracket placeholder in the same order. Printing a variable and the result
-of an expression in one call to `println!` would look like this:
+Dòng này in ra chuỗi lúc này đang chứa dữ liệu người dùng nhập. Cặp dấu ngoặc nhọn `{}` là một placeholder: hãy tưởng tượng `{}` như những chiếc càng cua nhỏ giữ một giá trị tại chỗ. Khi in giá trị của một biến, tên biến có thể nằm ngay bên trong cặp ngoặc nhọn. Khi in kết quả đánh giá một biểu thức, hãy đặt cặp ngoặc nhọn rỗng vào chuỗi định dạng, rồi theo sau chuỗi định dạng là danh sách các biểu thức phân cách bởi dấu phẩy để in vào từng placeholder ngoặc nhọn rỗng theo đúng thứ tự. Việc in một biến và kết quả của một biểu thức trong cùng một lần gọi `println!` sẽ trông như thế này:
 
 ```rust
 let x = 5;
@@ -291,11 +201,13 @@ let y = 10;
 println!("x = {x} and y + 2 = {}", y + 2);
 ```
 
-This code would print `x = 5 and y + 2 = 12`.
+Đoạn mã này sẽ in ra `x = 5 and y + 2 = 12`.
 
-### Testing the First Part
+<a id="testing-the-first-part"></a>
 
-Let’s test the first part of the guessing game. Run it using `cargo run`:
+### Chạy thử phần đầu tiên
+
+Hãy chạy thử phần đầu tiên của trò chơi đoán số bằng `cargo run`:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-01/
@@ -314,34 +226,23 @@ Please input your guess.
 You guessed: 6
 ```
 
-At this point, the first part of the game is done: We’re getting input from the
-keyboard and then printing it.
+Đến đây, phần đầu tiên của trò chơi đã hoàn tất: chúng ta đã nhận được dữ liệu nhập từ bàn phím và in nó ra màn hình.
 
-## Generating a Secret Number
+<a id="generating-a-secret-number"></a>
 
-Next, we need to generate a secret number that the user will try to guess. The
-secret number should be different every time so that the game is fun to play
-more than once. We’ll use a random number between 1 and 100 so that the game
-isn’t too difficult. Rust doesn’t yet include random number functionality in
-its standard library. However, the Rust team does provide a [`rand`
-crate][randcrate] with said functionality.
+## Tạo một số bí mật
+
+Tiếp theo, chúng ta cần sinh ra một số bí mật để người chơi đoán. Số bí mật này phải khác nhau ở mỗi lượt chơi để trò chơi đủ thú vị khi chơi nhiều lần. Chúng ta sẽ dùng một số ngẫu nhiên từ 1 đến 100 để trò chơi không quá khó. Rust hiện chưa tích hợp sẵn chức năng tạo số ngẫu nhiên trong thư viện chuẩn. Tuy nhiên, đội ngũ Rust có cung cấp [crate `rand`][randcrate] với chức năng đó.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="using-a-crate-to-get-more-functionality"></a>
+<a id="increasing-functionality-with-a-crate"></a>
 
-### Increasing Functionality with a Crate
+### Mở rộng chức năng bằng một crate
 
-Remember that a crate is a collection of Rust source code files. The project
-we’ve been building is a binary crate, which is an executable. The `rand` crate
-is a library crate, which contains code that is intended to be used in other
-programs and can’t be executed on its own.
+Hãy nhớ rằng crate là một tập hợp các file mã nguồn Rust. Dự án chúng ta đang xây dựng là một binary crate, tức là một chương trình có thể thực thi. Crate `rand` là một library crate, chứa mã nguồn được thiết kế để sử dụng trong các chương trình khác và không thể tự chạy độc lập.
 
-Cargo’s coordination of external crates is where Cargo really shines. Before we
-can write code that uses `rand`, we need to modify the _Cargo.toml_ file to
-include the `rand` crate as a dependency. Open that file now and add the
-following line to the bottom, beneath the `[dependencies]` section header that
-Cargo created for you. Be sure to specify `rand` exactly as we have here, with
-this version number, or the code examples in this tutorial may not work:
+Việc Cargo điều phối các crate bên ngoài chính là nơi Cargo thực sự toả sáng. Trước khi có thể viết mã sử dụng `rand`, chúng ta cần sửa file _Cargo.toml_ để thêm crate `rand` làm dependency (*thư viện phụ thuộc*). Hãy mở file đó ngay bây giờ và thêm dòng sau vào cuối file, bên dưới tiêu đề mục `[dependencies]` mà Cargo đã tạo sẵn cho bạn. Hãy chắc chắn bạn khai báo `rand` chính xác như dưới đây, đúng số phiên bản này, nếu không các ví dụ mã nguồn trong bài hướng dẫn này có thể không chạy được:
 
 <!-- When updating the version of `rand` used, also update the version of
 `rand` used in these files so they all match:
@@ -357,24 +258,11 @@ this version number, or the code examples in this tutorial may not work:
 {{#include ../listings/ch02-guessing-game-tutorial/listing-02-02/Cargo.toml:8:}}
 ```
 
-In the _Cargo.toml_ file, everything that follows a header is part of that
-section that continues until another section starts. In `[dependencies]`, you
-tell Cargo which external crates your project depends on and which versions of
-those crates you require. In this case, we specify the `rand` crate with the
-semantic version specifier `0.10.1`. Cargo understands [Semantic
-Versioning][semver]<!-- ignore --> (sometimes called _SemVer_), which is a
-standard for writing version numbers. The specifier `0.10.1` is actually
-shorthand for `^0.10.1`, which means any version that is at least 0.10.1 but
-below 0.11.0.
+Trong file _Cargo.toml_, mọi thứ nằm sau một tiêu đề đều thuộc về mục đó cho tới khi một mục khác bắt đầu. Trong `[dependencies]`, bạn cho Cargo biết dự án của bạn phụ thuộc vào những crate bên ngoài nào và bạn yêu cầu phiên bản nào của các crate đó. Ở đây, chúng ta chỉ định crate `rand` với bộ chỉ định phiên bản ngữ nghĩa (semantic version specifier) `0.10.1`. Cargo hiểu [Semantic Versioning][semver]<!-- ignore --> (đôi khi gọi là _SemVer_), một chuẩn để viết số phiên bản. Bộ chỉ định `0.10.1` thực chất là viết tắt cho `^0.10.1`, có nghĩa là bất kỳ phiên bản nào từ 0.10.1 trở lên nhưng nhỏ hơn 0.11.0.
 
-Cargo considers these versions to have public APIs compatible with version
-0.10.1, and this specification ensures that you’ll get the latest patch release
-that will still compile with the code in this chapter. Any version 0.11.0 or
-greater is not guaranteed to have the same API as what the following examples
-use.
+Cargo coi các phiên bản này có API công khai tương thích với phiên bản 0.10.1, và cách khai báo này đảm bảo bạn sẽ nhận được bản vá (patch release) mới nhất mà vẫn biên dịch được với mã nguồn trong chương này. Bất kỳ phiên bản nào từ 0.11.0 trở lên đều không được đảm bảo có cùng API với những gì các ví dụ sau sử dụng.
 
-Now, without changing any of the code, let’s build the project, as shown in
-Listing 2-2.
+Bây giờ, chưa cần sửa dòng mã nguồn nào cả, hãy build dự án như trong Listing 2-2.
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-02/
@@ -382,7 +270,7 @@ rm Cargo.lock
 cargo clean
 cargo build -->
 
-<Listing number="2-2" caption="The output from running `cargo build` after adding the `rand` crate as a dependency">
+<Listing number="2-2" caption="Kết quả đầu ra khi chạy `cargo build` sau khi thêm crate `rand` làm dependency">
 
 ```console
 $ cargo build
@@ -404,30 +292,15 @@ $ cargo build
 
 </Listing>
 
-You may see different version numbers (but they will all be compatible with the
-code, thanks to SemVer!) and different lines (depending on the operating
-system), and the lines may be in a different order.
+Bạn có thể thấy các số phiên bản khác (nhưng tất cả đều sẽ tương thích với mã nguồn nhờ SemVer!) và các dòng khác nhau (tuỳ thuộc vào hệ điều hành), cũng như thứ tự các dòng có thể khác đi.
 
-When we include an external dependency, Cargo fetches the latest versions of
-everything that dependency needs from the _registry_, which is a copy of data
-from [Crates.io][cratesio]. Crates.io is where people in the Rust ecosystem
-post their open source Rust projects for others to use.
+Khi chúng ta thêm một dependency bên ngoài, Cargo sẽ tải các phiên bản mới nhất của mọi thứ mà dependency đó cần từ _registry_, vốn là bản sao dữ liệu từ [Crates.io][cratesio]. Crates.io là nơi mọi người trong hệ sinh thái Rust đăng tải các dự án Rust mã nguồn mở của mình cho người khác sử dụng.
 
-After updating the registry, Cargo checks the `[dependencies]` section and
-downloads any crates listed that aren’t already downloaded. In this case,
-although we only listed `rand` as a dependency, Cargo also grabbed other crates
-that `rand` depends on to work. After downloading the crates, Rust compiles
-them and then compiles the project with the dependencies available.
+Sau khi cập nhật registry, Cargo kiểm tra mục `[dependencies]` và tải về bất kỳ crate nào được liệt kê mà chưa có sẵn trên máy. Trong trường hợp này, mặc dù chúng ta chỉ khai báo `rand` làm dependency, Cargo cũng lấy thêm các crate khác mà `rand` phụ thuộc vào để hoạt động. Sau khi tải xong các crate, Rust biên dịch chúng rồi biên dịch dự án của bạn với các dependency đã sẵn sàng.
 
-If you immediately run `cargo build` again without making any changes, you
-won’t get any output aside from the `Finished` line. Cargo knows it has already
-downloaded and compiled the dependencies, and you haven’t changed anything
-about them in your _Cargo.toml_ file. Cargo also knows that you haven’t changed
-anything about your code, so it doesn’t recompile that either. With nothing to
-do, it simply exits.
+Nếu bạn chạy lại `cargo build` ngay lập tức mà không thay đổi gì, bạn sẽ không thấy dòng đầu ra nào ngoài dòng `Finished`. Cargo biết rằng nó đã tải về và biên dịch các dependency rồi, và bạn cũng không thay đổi gì về chúng trong file _Cargo.toml_. Cargo cũng biết bạn chưa sửa gì trong mã nguồn của mình, nên nó cũng không biên dịch lại phần đó. Vì chẳng có việc gì để làm, nó đơn giản thoát ra.
 
-If you open the _src/main.rs_ file, make a trivial change, and then save it and
-build again, you’ll only see two lines of output:
+Nếu bạn mở file _src/main.rs_, thực hiện một thay đổi nhỏ, rồi lưu lại và build lần nữa, bạn sẽ chỉ thấy hai dòng đầu ra:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-02/
@@ -440,43 +313,23 @@ $ cargo build
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
 ```
 
-These lines show that Cargo only updates the build with your tiny change to the
-_src/main.rs_ file. Your dependencies haven’t changed, so Cargo knows it can
-reuse what it has already downloaded and compiled for those.
+Những dòng này cho thấy Cargo chỉ cập nhật bản build với thay đổi nhỏ của bạn trong file _src/main.rs_. Các dependency của bạn không thay đổi, nên Cargo biết nó có thể tái sử dụng những gì đã tải về và biên dịch cho các dependency đó.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="ensuring-reproducible-builds-with-the-cargo-lock-file"></a>
+<a id="ensuring-reproducible-builds"></a>
 
-#### Ensuring Reproducible Builds
+#### Đảm bảo khả năng tái lập bản build
 
-Cargo has a mechanism that ensures that you can rebuild the same artifact every
-time you or anyone else builds your code: Cargo will use only the versions of
-the dependencies you specified until you indicate otherwise. For example, say
-that next week version 0.10.2 of the `rand` crate comes out, and that version
-contains an important bug fix, but it also contains a regression that will
-break your code. To handle this, Rust creates the _Cargo.lock_ file the first
-time you run `cargo build`, so we now have this in the _guessing_game_
-directory.
+Cargo có một cơ chế đảm bảo rằng bạn có thể build lại cùng một sản phẩm (artifact) mọi lúc khi bạn hoặc bất kỳ ai khác build mã nguồn của bạn: Cargo sẽ chỉ sử dụng đúng các phiên bản dependency bạn đã xác định cho đến khi bạn chỉ thị khác đi. Chẳng hạn, giả sử tuần sau phiên bản 0.10.2 của crate `rand` ra mắt, và phiên bản đó chứa một bản sửa bug quan trọng, nhưng đồng thời cũng chứa một lỗi hồi quy (regression) làm hỏng mã nguồn của bạn. Để xử lý tình huống này, Rust tạo ra file _Cargo.lock_ ngay lần đầu bạn chạy `cargo build`, vì vậy hiện tại chúng ta đã có file này trong thư mục _guessing_game_.
 
-When you build a project for the first time, Cargo figures out all the versions
-of the dependencies that fit the criteria and then writes them to the
-_Cargo.lock_ file. When you build your project in the future, Cargo will see
-that the _Cargo.lock_ file exists and will use the versions specified there
-rather than doing all the work of figuring out versions again. This lets you
-have a reproducible build automatically. In other words, your project will
-remain at 0.10.1 until you explicitly upgrade, thanks to the _Cargo.lock_ file.
-Because the _Cargo.lock_ file is important for reproducible builds, it’s often
-checked into source control with the rest of the code in your project.
+Khi bạn build một dự án lần đầu tiên, Cargo xác định tất cả các phiên bản dependency phù hợp với tiêu chí rồi ghi chúng vào file _Cargo.lock_. Khi bạn build lại dự án trong tương lai, Cargo sẽ thấy file _Cargo.lock_ đã tồn tại và sử dụng các phiên bản ghi trong đó thay vì làm lại toàn bộ công việc dò tìm phiên bản. Điều này tự động mang lại cho bạn một bản build có thể tái lập (reproducible build). Nói cách khác, dự án của bạn sẽ giữ nguyên ở 0.10.1 cho tới khi bạn chủ động nâng cấp, nhờ có file _Cargo.lock_. Vì file _Cargo.lock_ rất quan trọng để tái lập bản build, nó thường được đưa vào hệ thống quản lý mã nguồn (source control) cùng với phần mã nguồn còn lại của dự án.
 
-#### Updating a Crate to Get a New Version
+<a id="updating-a-crate-to-get-a-new-version"></a>
 
-When you _do_ want to update a crate, Cargo provides the command `update`,
-which will ignore the _Cargo.lock_ file and figure out all the latest versions
-that fit your specifications in _Cargo.toml_. Cargo will then write those
-versions to the _Cargo.lock_ file. Otherwise, by default, Cargo will only look
-for versions greater than 0.10.1 and less than 0.11.0. If the `rand` crate has
-released the two new versions 0.10.2 and 0.999.0, you would see the following if
-you ran `cargo update`:
+#### Cập nhật crate để lấy phiên bản mới
+
+Khi bạn _thực sự_ muốn cập nhật một crate, Cargo cung cấp lệnh `update`, lệnh này sẽ bỏ qua file _Cargo.lock_ và tìm ra tất cả các phiên bản mới nhất phù hợp với đặc tả của bạn trong _Cargo.toml_. Sau đó Cargo sẽ ghi các phiên bản đó vào file _Cargo.lock_. Mặt khác, theo mặc định, Cargo sẽ chỉ tìm các phiên bản lớn hơn 0.10.1 và nhỏ hơn 0.11.0. Nếu crate `rand` đã phát hành hai phiên bản mới là 0.10.2 và 0.999.0, bạn sẽ thấy kết quả sau nếu chạy `cargo update`:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-02/
@@ -491,34 +344,24 @@ $ cargo update
     Updating rand v0.10.1 -> v0.10.2 (available: v0.999.0)
 ```
 
-Cargo ignores the 0.999.0 release. At this point, you would also notice a
-change in your _Cargo.lock_ file noting that the version of the `rand` crate
-you are now using is 0.10.2. To use `rand` version 0.999.0 or any version in the
-0.999._x_ series, you’d have to update the _Cargo.toml_ file to look like this
-instead (don’t actually make this change because the following examples assume
-you’re using `rand` 0.10):
+Cargo bỏ qua bản phát hành 0.999.0. Lúc này, bạn cũng sẽ thấy một thay đổi trong file _Cargo.lock_ ghi nhận rằng phiên bản crate `rand` bạn đang dùng hiện là 0.10.2. Để dùng `rand` phiên bản 0.999.0 hoặc bất kỳ phiên bản nào trong loạt 0.999._x_, bạn sẽ phải cập nhật file _Cargo.toml_ trông như thế này (đừng thực sự sửa theo cách này vì các ví dụ tiếp theo giả định bạn đang dùng `rand` 0.10):
 
 ```toml
 [dependencies]
 rand = "0.999.0"
 ```
 
-The next time you run `cargo build`, Cargo will update the registry of crates
-available and reevaluate your `rand` requirements according to the new version
-you have specified.
+Lần tới khi bạn chạy `cargo build`, Cargo sẽ cập nhật registry các crate khả dụng và đánh giá lại yêu cầu `rand` của bạn theo phiên bản mới mà bạn đã chỉ định.
 
-There’s a lot more to say about [Cargo][doccargo]<!-- ignore --> and [its
-ecosystem][doccratesio]<!-- ignore -->, which we’ll discuss in Chapter 14, but
-for now, that’s all you need to know. Cargo makes it very easy to reuse
-libraries, so Rustaceans are able to write smaller projects that are assembled
-from a number of packages.
+Còn rất nhiều điều để nói về [Cargo][doccargo]<!-- ignore --> và [hệ sinh thái của nó][doccratesio]<!-- ignore -->, những nội dung chúng ta sẽ thảo luận trong Chương 14, nhưng hiện tại bạn chỉ cần biết bấy nhiêu thôi. Cargo giúp việc tái sử dụng thư viện trở nên rất dễ dàng, nhờ vậy các Rustacean có thể viết những dự án nhỏ gọn được lắp ghép từ nhiều package khác nhau.
 
-### Generating a Random Number
+<a id="generating-a-random-number"></a>
 
-Let’s start using `rand` to generate a number to guess. The next step is to
-update _src/main.rs_, as shown in Listing 2-3.
+### Sinh số ngẫu nhiên
 
-<Listing number="2-3" file-name="src/main.rs" caption="Adding code to generate a random number">
+Hãy bắt đầu dùng `rand` để sinh một con số cần đoán. Bước tiếp theo là cập nhật _src/main.rs_, như trong Listing 2-3.
+
+<Listing number="2-3" file-name="src/main.rs" caption="Thêm mã nguồn để sinh số ngẫu nhiên">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-03/src/main.rs:all}}
@@ -526,36 +369,15 @@ update _src/main.rs_, as shown in Listing 2-3.
 
 </Listing>
 
-First, we add the line `use rand::prelude::*;`. The `prelude` module contains
-the most commonly used parts of the `rand` crate, and `use` makes those items
-available in our program's scope.
+Trước tiên, chúng ta thêm dòng `use rand::prelude::*;`. Module `prelude` chứa những thành phần được dùng phổ biến nhất của crate `rand`, và `use` làm cho các thành phần đó khả dụng trong scope của chương trình.
 
-Next, we’re adding two lines in the middle. In the first line, we call the
-`rand::rng` function that gives us the particular random number generator we’re
-going to use: one that is local to the current thread of execution and is
-seeded by the operating system. Then, we call the `random_range` method on the
-random number generator. This method is defined by the `RngExt` trait that is
-part of the `rand::prelude` module that we brought into scope with the `use
-rand::prelude::*;` statement. The `random_range` method takes a range
-expression as an argument and generates a random number in the range. The kind
-of range expression we’re using here takes the form `start..=end` and is
-inclusive on the lower and upper bounds, so we need to specify `1..=100` to
-request a number between 1 and 100.
+Tiếp theo, chúng ta thêm hai dòng ở phần giữa. Ở dòng đầu tiên, ta gọi hàm `rand::rng` để lấy bộ sinh số ngẫu nhiên cụ thể mà chúng ta sẽ sử dụng: một bộ sinh số gắn với thread (*luồng*) thực thi hiện tại và được khởi tạo seed bởi hệ điều hành. Sau đó, ta gọi method `random_range` trên bộ sinh số ngẫu nhiên này. Method này được định nghĩa bởi trait `RngExt`, vốn là một phần của module `rand::prelude` mà chúng ta đã đưa vào scope bằng câu lệnh `use rand::prelude::*;`. Method `random_range` nhận một biểu thức khoảng (range expression) làm đối số và sinh ra một số ngẫu nhiên nằm trong khoảng đó. Loại biểu thức khoảng chúng ta dùng ở đây có dạng `start..=end` và bao gồm cả cận dưới lẫn cận trên, nên ta cần chỉ định `1..=100` để yêu cầu một số nằm giữa 1 và 100.
 
-> Note: You won’t just know what to bring into scope and which methods and
-> functions to call from a crate, so each crate has documentation with
-> instructions for using it. Another neat feature of Cargo is that running the
-> `cargo doc --open` command will build documentation provided by all your
-> dependencies locally and open it in your browser. If you’re interested in
-> other functionality in the `rand` crate, for example, run `cargo doc --open`
-> and click `rand` in the sidebar on the left.
+> Note: Bạn sẽ không thể tự nhiên biết cần đưa gì vào scope và gọi những method hay hàm nào từ một crate, vì vậy mỗi crate đều có tài liệu kèm hướng dẫn sử dụng. Một tính năng rất hay khác của Cargo là chạy lệnh `cargo doc --open` sẽ build tài liệu do tất cả các dependency của bạn cung cấp ngay tại máy cục bộ và mở nó trong trình duyệt của bạn. Chẳng hạn, nếu bạn quan tâm đến các chức năng khác trong crate `rand`, hãy chạy `cargo doc --open` và nhấn vào `rand` ở thanh bên trái.
 
-The second new line prints the secret number. This is useful while we’re
-developing the program to be able to test it, but we’ll delete it from the
-final version. It’s not much of a game if the program prints the answer as soon
-as it starts!
+Dòng mới thứ hai in ra số bí mật. Điều này hữu ích trong lúc chúng ta đang phát triển chương trình để kiểm thử được nó, nhưng chúng ta sẽ xoá dòng này ở phiên bản cuối cùng. Chẳng còn gì là trò chơi nữa nếu chương trình in ngay đáp án khi vừa khởi động!
 
-Try running the program a few times:
+Hãy thử chạy chương trình vài lần:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-03/
@@ -586,19 +408,15 @@ Please input your guess.
 You guessed: 5
 ```
 
-You should get different random numbers, and they should all be numbers between
-1 and 100. If you get warnings, they are safe to ignore. If you get errors,
-please check that you have `rand = "0.10.1"` in your *Cargo.toml* as future
-versions of `rand` may have a different API, but any version in the `0.10`
-series should work with the code in this chapter.
+Bạn sẽ nhận được những số ngẫu nhiên khác nhau, và tất cả đều phải là số từ 1 đến 100. Nếu gặp cảnh báo, bạn cứ yên tâm bỏ qua. Nếu gặp lỗi, hãy kiểm tra lại xem trong _Cargo.toml_ của bạn đã có `rand = "0.10.1"` chưa vì các phiên bản tương lai của `rand` có thể có API khác, còn bất kỳ phiên bản nào trong loạt `0.10` đều sẽ chạy được với mã nguồn trong chương này.
 
-## Comparing the Guess to the Secret Number
+<a id="comparing-the-guess-to-the-secret-number"></a>
 
-Now that we have user input and a random number, we can compare them. That step
-is shown in Listing 2-4. Note that this code won’t compile just yet, as we will
-explain.
+## So sánh số đoán với số bí mật
 
-<Listing number="2-4" file-name="src/main.rs" caption="Handling the possible return values of comparing two numbers">
+Bây giờ chúng ta đã có dữ liệu người dùng nhập và một số ngẫu nhiên, ta có thể so sánh chúng. Bước đó được minh hoạ trong Listing 2-4. Lưu ý rằng đoạn mã này chưa thể biên dịch được ngay đâu, như chúng ta sẽ giải thích ngay sau đây.
+
+<Listing number="2-4" file-name="src/main.rs" caption="Xử lý các giá trị trả về khả dĩ khi so sánh hai số">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-04/src/main.rs:here}}
@@ -606,44 +424,17 @@ explain.
 
 </Listing>
 
-First, we add another `use` statement, bringing a type called
-`std::cmp::Ordering` into scope from the standard library. The `Ordering` type
-is another enum and has the variants `Less`, `Greater`, and `Equal`. These are
-the three outcomes that are possible when you compare two values.
+Đầu tiên, chúng ta thêm một câu lệnh `use` nữa để đưa kiểu `std::cmp::Ordering` từ thư viện chuẩn vào scope. Kiểu `Ordering` là một enum khác và có các variant `Less`, `Greater`, và `Equal`. Đây là ba kết quả có thể xảy ra khi bạn so sánh hai giá trị.
 
-Then, we add five new lines at the bottom that use the `Ordering` type. The
-`cmp` method compares two values and can be called on anything that can be
-compared. It takes a reference to whatever you want to compare with: Here, it’s
-comparing `guess` to `secret_number`. Then, it returns a variant of the
-`Ordering` enum we brought into scope with the `use` statement. We use a
-[`match`][match]<!-- ignore --> expression to decide what to do next based on
-which variant of `Ordering` was returned from the call to `cmp` with the values
-in `guess` and `secret_number`.
+Tiếp đó, ta thêm năm dòng mới ở cuối hàm sử dụng kiểu `Ordering`. Method `cmp` so sánh hai giá trị và có thể được gọi trên bất kỳ thứ gì có thể so sánh được. Nó nhận một reference trỏ tới thứ mà bạn muốn so sánh cùng: ở đây, nó đang so sánh `guess` với `secret_number`. Sau đó, nó trả về một variant của enum `Ordering` mà chúng ta vừa đưa vào scope bằng câu lệnh `use`. Chúng ta dùng một biểu thức [`match`][match]<!-- ignore --> để quyết định việc cần làm tiếp theo dựa trên variant nào của `Ordering` được trả về từ lời gọi `cmp` với hai giá trị trong `guess` và `secret_number`.
 
-A `match` expression is made up of _arms_. An arm consists of a _pattern_ to
-match against, and the code that should be run if the value given to `match`
-fits that arm’s pattern. Rust takes the value given to `match` and looks
-through each arm’s pattern in turn. Patterns and the `match` construct are
-powerful Rust features: They let you express a variety of situations your code
-might encounter, and they make sure you handle them all. These features will be
-covered in detail in Chapter 6 and Chapter 19, respectively.
+Một biểu thức `match` được cấu thành từ các _nhánh_ (_arm_). Mỗi nhánh gồm một _pattern_ để khớp với giá trị, và đoạn mã sẽ được chạy nếu giá trị truyền vào `match` khớp với pattern của nhánh đó. Rust lấy giá trị được đưa cho `match` và lần lượt kiểm tra qua pattern của từng nhánh. Pattern và cấu trúc `match` là những tính năng rất mạnh mẽ của Rust: chúng cho phép bạn diễn đạt nhiều tình huống khác nhau mà mã nguồn có thể gặp phải, đồng thời đảm bảo bạn xử lý hết tất cả các tình huống đó. Những tính năng này sẽ được trình bày chi tiết lần lượt trong Chương 6 và Chương 19.
 
-Let’s walk through an example with the `match` expression we use here. Say that
-the user has guessed 50 and the randomly generated secret number this time is
-38.
+Hãy cùng đi qua một ví dụ với biểu thức `match` chúng ta dùng ở đây. Giả sử người dùng đã đoán 50 và số bí mật được sinh ngẫu nhiên lần này là 38.
 
-When the code compares 50 to 38, the `cmp` method will return
-`Ordering::Greater` because 50 is greater than 38. The `match` expression gets
-the `Ordering::Greater` value and starts checking each arm’s pattern. It looks
-at the first arm’s pattern, `Ordering::Less`, and sees that the value
-`Ordering::Greater` does not match `Ordering::Less`, so it ignores the code in
-that arm and moves to the next arm. The next arm’s pattern is
-`Ordering::Greater`, which _does_ match `Ordering::Greater`! The associated
-code in that arm will execute and print `Too big!` to the screen. The `match`
-expression ends after the first successful match, so it won’t look at the last
-arm in this scenario.
+Khi đoạn mã so sánh 50 với 38, method `cmp` sẽ trả về `Ordering::Greater` vì 50 lớn hơn 38. Biểu thức `match` nhận giá trị `Ordering::Greater` và bắt đầu kiểm tra pattern của từng nhánh. Nó nhìn vào pattern của nhánh đầu tiên là `Ordering::Less`, và thấy giá trị `Ordering::Greater` không khớp với `Ordering::Less`, nên nó bỏ qua đoạn mã trong nhánh đó và chuyển sang nhánh tiếp theo. Pattern của nhánh kế tiếp là `Ordering::Greater`, pattern này _đúng là_ khớp với `Ordering::Greater`! Đoạn mã gắn với nhánh đó sẽ thực thi và in `Too big!` ra màn hình. Biểu thức `match` kết thúc ngay sau lần khớp thành công đầu tiên, vì vậy trong kịch bản này nó sẽ không xét đến nhánh cuối cùng nữa.
 
-However, the code in Listing 2-4 won’t compile yet. Let’s try it:
+Tuy nhiên, đoạn mã trong Listing 2-4 vẫn chưa biên dịch được. Hãy thử xem:
 
 <!--
 The error numbers in this output should be that of the code **WITHOUT** the
@@ -654,20 +445,9 @@ anchor or snip comments
 {{#include ../listings/ch02-guessing-game-tutorial/listing-02-04/output.txt}}
 ```
 
-The core of the error states that there are _mismatched types_. Rust has a
-strong, static type system. However, it also has type inference. When we wrote
-`let mut guess = String::new()`, Rust was able to infer that `guess` should be
-a `String` and didn’t make us write the type. The `secret_number`, on the other
-hand, is a number type. A few of Rust’s number types can have a value between 1
-and 100: `i32`, a 32-bit number; `u32`, an unsigned 32-bit number; `i64`, a
-64-bit number; as well as others. Unless otherwise specified, Rust defaults to
-an `i32`, which is the type of `secret_number` unless you add type information
-elsewhere that would cause Rust to infer a different numerical type. The reason
-for the error is that Rust cannot compare a string and a number type.
+Cốt lõi của lỗi cho biết có sự sai lệch kiểu dữ liệu (_mismatched types_). Rust có hệ thống kiểu tĩnh mạnh mẽ (strong, static type system). Tuy nhiên, nó cũng có khả năng suy luận kiểu (type inference). Khi chúng ta viết `let mut guess = String::new()`, Rust suy luận được rằng `guess` phải có kiểu `String` và không bắt ta phải viết rõ kiểu dữ liệu ra. Ngược lại, `secret_number` là một kiểu số. Một vài kiểu số trong Rust có thể mang giá trị từ 1 đến 100: `i32`, số nguyên 32-bit; `u32`, số nguyên không dấu 32-bit; `i64`, số nguyên 64-bit; cùng nhiều kiểu khác. Nếu không có chỉ định nào khác, Rust mặc định chọn `i32`, đó chính là kiểu của `secret_number` trừ khi bạn thêm thông tin kiểu ở nơi khác khiến Rust suy luận ra một kiểu số khác. Nguyên nhân gây ra lỗi là Rust không thể so sánh một chuỗi với một kiểu số.
 
-Ultimately, we want to convert the `String` the program reads as input into a
-number type so that we can compare it numerically to the secret number. We do
-so by adding this line to the `main` function body:
+Cuối cùng, chúng ta muốn chuyển đổi `String` mà chương trình đọc được từ đầu vào thành một kiểu số để có thể so sánh theo giá trị số với số bí mật. Ta làm điều đó bằng cách thêm dòng sau vào phần thân hàm `main`:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -675,59 +455,24 @@ so by adding this line to the `main` function body:
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-03-convert-string-to-number/src/main.rs:here}}
 ```
 
-The line is:
+Dòng đó là:
 
 ```rust,ignore
 let guess: u32 = guess.trim().parse().expect("Please type a number!");
 ```
 
-We create a variable named `guess`. But wait, doesn’t the program already have
-a variable named `guess`? It does, but helpfully Rust allows us to shadow the
-previous value of `guess` with a new one. _Shadowing_ lets us reuse the `guess`
-variable name rather than forcing us to create two unique variables, such as
-`guess_str` and `guess`, for example. We’ll cover this in more detail in
-[Chapter 3][shadowing]<!-- ignore -->, but for now, know that this feature is
-often used when you want to convert a value from one type to another type.
+Chúng ta tạo một biến tên là `guess`. Nhưng khoan đã, chẳng phải chương trình đã có một biến tên là `guess` rồi sao? Đúng là có, nhưng thật tiện là Rust cho phép chúng ta shadow giá trị trước đó của `guess` bằng một giá trị mới. _Shadowing_ (*che biến cùng tên*) cho phép ta tái sử dụng tên biến `guess` thay vì ép ta phải tạo hai biến có tên riêng biệt, chẳng hạn như `guess_str` và `guess`. Chúng ta sẽ tìm hiểu chi tiết hơn về điều này ở [Chương 3][shadowing]<!-- ignore -->, nhưng hiện tại bạn chỉ cần biết tính năng này thường được dùng khi bạn muốn chuyển đổi một giá trị từ kiểu này sang kiểu khác.
 
-We bind this new variable to the expression `guess.trim().parse()`. The `guess`
-in the expression refers to the original `guess` variable that contained the
-input as a string. The `trim` method on a `String` instance will eliminate any
-whitespace at the beginning and end, which we must do before we can convert the
-string to a `u32`, which can only contain numerical data. The user must press
-<kbd>enter</kbd> to satisfy `read_line` and input their guess, which adds a
-newline character to the string. For example, if the user types <kbd>5</kbd> and
-presses <kbd>enter</kbd>, `guess` looks like this: `5\n`. The `\n` represents
-“newline.” (On Windows, pressing <kbd>enter</kbd> results in a carriage return
-and a newline, `\r\n`.) The `trim` method eliminates `\n` or `\r\n`, resulting
-in just `5`.
+Chúng ta gắn biến mới này với biểu thức `guess.trim().parse()`. Biến `guess` trong biểu thức đó trỏ tới biến `guess` ban đầu vốn đang chứa dữ liệu nhập dưới dạng chuỗi. Method `trim` trên một thực thể `String` sẽ loại bỏ mọi khoảng trắng ở đầu và cuối chuỗi, việc mà chúng ta bắt buộc phải làm trước khi có thể chuyển chuỗi sang `u32`, kiểu chỉ có thể chứa dữ liệu số. Người dùng phải nhấn <kbd>enter</kbd> để `read_line` hoàn tất và gửi lượt đoán, thao tác này thêm một ký tự xuống dòng (newline) vào chuỗi. Chẳng hạn, nếu người dùng gõ <kbd>5</kbd> rồi nhấn <kbd>enter</kbd>, `guess` sẽ có dạng `5\n`. Ký tự `\n` biểu thị “xuống dòng”. (Trên Windows, nhấn <kbd>enter</kbd> tạo ra một ký tự về đầu dòng và một ký tự xuống dòng, `\r\n`.) Method `trim` loại bỏ `\n` hoặc `\r\n`, chỉ giữ lại `5`.
 
-The [`parse` method on strings][parse]<!-- ignore --> converts a string to
-another type. Here, we use it to convert from a string to a number. We need to
-tell Rust the exact number type we want by using `let guess: u32`. The colon
-(`:`) after `guess` tells Rust we’ll annotate the variable’s type. Rust has a
-few built-in number types; the `u32` seen here is an unsigned, 32-bit integer.
-It’s a good default choice for a small positive number. You’ll learn about
-other number types in [Chapter 3][integers]<!-- ignore -->.
+[Method `parse` trên chuỗi][parse]<!-- ignore --> chuyển đổi một chuỗi sang kiểu khác. Ở đây, chúng ta dùng nó để chuyển từ chuỗi sang số. Ta cần báo cho Rust chính xác kiểu số mình muốn bằng cách viết `let guess: u32`. Dấu hai chấm (`:`) sau `guess` cho Rust biết chúng ta sẽ chú thích kiểu dữ liệu (type annotation) cho biến. Rust có một vài kiểu số dựng sẵn; `u32` ở đây là số nguyên không dấu 32-bit. Đây là lựa chọn mặc định tốt cho một số nguyên dương nhỏ. Bạn sẽ học về các kiểu số khác ở [Chương 3][integers]<!-- ignore -->.
 
-Additionally, the `u32` annotation in this example program and the comparison
-with `secret_number` means Rust will infer that `secret_number` should be a
-`u32` as well. So, now the comparison will be between two values of the same
-type!
+Ngoài ra, việc chú thích kiểu `u32` trong chương trình ví dụ này cùng phép so sánh với `secret_number` khiến Rust suy luận rằng `secret_number` cũng nên có kiểu `u32`. Nhờ vậy, giờ phép so sánh sẽ diễn ra giữa hai giá trị cùng kiểu!
 
-The `parse` method will only work on characters that can logically be converted
-into numbers and so can easily cause errors. If, for example, the string
-contained `A👍%`, there would be no way to convert that to a number. Because it
-might fail, the `parse` method returns a `Result` type, much as the `read_line`
-method does (discussed earlier in [“Handling Potential Failure with
-`Result`”](#handling-potential-failure-with-result)<!-- ignore -->). We’ll treat
-this `Result` the same way by using the `expect` method again. If `parse`
-returns an `Err` `Result` variant because it couldn’t create a number from the
-string, the `expect` call will crash the game and print the message we give it.
-If `parse` can successfully convert the string to a number, it will return the
-`Ok` variant of `Result`, and `expect` will return the number that we want from
-the `Ok` value.
+Method `parse` sẽ chỉ hoạt động trên những ký tự có thể chuyển đổi hợp lý thành số và do đó rất dễ gây ra lỗi. Chẳng hạn, nếu chuỗi chứa `A👍%`, sẽ không có cách nào chuyển nó thành một con số. Vì có khả năng thất bại, method `parse` trả về kiểu `Result`, tương tự như method `read_line` (đã thảo luận trước đó ở mục [“Xử lý lỗi tiềm ẩn với
+`Result`”](#handling-potential-failure-with-result)<!-- ignore -->). Chúng ta sẽ xử lý `Result` này theo cách tương tự bằng cách dùng lại method `expect`. Nếu `parse` trả về variant `Err` của `Result` vì không thể tạo ra một số từ chuỗi, lời gọi `expect` sẽ làm trò chơi bị crash và in ra thông báo mà ta truyền vào. Nếu `parse` chuyển đổi thành công chuỗi sang số, nó sẽ trả về variant `Ok` của `Result`, và `expect` sẽ trả về con số mà chúng ta cần từ bên trong giá trị `Ok`.
 
-Let’s run the program now:
+Bây giờ hãy chạy thử chương trình:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/no-listing-03-convert-string-to-number/
@@ -749,18 +494,15 @@ You guessed: 76
 Too big!
 ```
 
-Nice! Even though spaces were added before the guess, the program still figured
-out that the user guessed 76. Run the program a few times to verify the
-different behavior with different kinds of input: Guess the number correctly,
-guess a number that is too high, and guess a number that is too low.
+Tuyệt vời! Ngay cả khi có thêm khoảng trắng trước số đoán, chương trình vẫn nhận ra người dùng đã đoán 76. Hãy chạy chương trình vài lần để kiểm chứng các hành vi khác nhau với các kiểu dữ liệu nhập khác nhau: đoán đúng số bí mật, đoán một số quá lớn, và đoán một số quá nhỏ.
 
-We have most of the game working now, but the user can make only one guess.
-Let’s change that by adding a loop!
+Phần lớn trò chơi của chúng ta đã hoạt động rồi, nhưng người dùng mới chỉ đoán được một lần. Hãy thay đổi điều đó bằng cách thêm một vòng lặp!
 
-## Allowing Multiple Guesses with Looping
+<a id="allowing-multiple-guesses-with-looping"></a>
 
-The `loop` keyword creates an infinite loop. We’ll add a loop to give users
-more chances at guessing the number:
+## Cho phép đoán nhiều lần bằng vòng lặp
+
+Từ khoá `loop` tạo ra một vòng lặp vô hạn. Chúng ta sẽ thêm một vòng lặp để cho người chơi thêm nhiều cơ hội đoán số:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -768,17 +510,9 @@ more chances at guessing the number:
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-04-looping/src/main.rs:here}}
 ```
 
-As you can see, we’ve moved everything from the guess input prompt onward into
-a loop. Be sure to indent the lines inside the loop another four spaces each
-and run the program again. The program will now ask for another guess forever,
-which actually introduces a new problem. It doesn’t seem like the user can quit!
+Như bạn thấy, chúng ta đã đưa mọi thứ từ lời nhắc nhập số đoán trở đi vào trong một vòng lặp. Hãy nhớ thụt lề thêm bốn khoảng trắng cho mỗi dòng bên trong vòng lặp rồi chạy lại chương trình. Lúc này chương trình sẽ hỏi đoán tiếp mãi mãi, và điều đó lại nảy sinh một vấn đề mới: có vẻ như người dùng không thể thoát ra được!
 
-The user could always interrupt the program by using the keyboard shortcut
-<kbd>ctrl</kbd>-<kbd>C</kbd>. But there’s another way to escape this insatiable
-monster, as mentioned in the `parse` discussion in [“Comparing the Guess to the
-Secret Number”](#comparing-the-guess-to-the-secret-number)<!-- ignore -->: If
-the user enters a non-number answer, the program will crash. We can take
-advantage of that to allow the user to quit, as shown here:
+Người dùng luôn có thể ngắt chương trình bằng tổ hợp phím <kbd>ctrl</kbd>-<kbd>C</kbd>. Nhưng có một cách khác để thoát khỏi “con quái vật” không biết chán này, như đã nhắc đến trong phần thảo luận về `parse` ở mục [“So sánh số đoán với số bí mật”](#comparing-the-guess-to-the-secret-number)<!-- ignore -->: nếu người dùng nhập một câu trả lời không phải là số, chương trình sẽ bị crash. Chúng ta có thể tận dụng điều đó để cho phép người dùng thoát, như minh hoạ ở đây:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/no-listing-04-looping/
@@ -817,13 +551,13 @@ Please type a number!: ParseIntError { kind: InvalidDigit }
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
-Typing `quit` will quit the game, but as you’ll notice, so will entering any
-other non-number input. This is suboptimal, to say the least; we want the game
-to also stop when the correct number is guessed.
+Gõ `quit` sẽ thoát khỏi trò chơi, nhưng như bạn sẽ nhận ra, nhập bất kỳ dữ liệu nào không phải số cũng sẽ dẫn đến điều tương tự. Nói một cách nhẹ nhàng thì cách này chưa ổn chút nào; chúng ta muốn trò chơi cũng tự dừng lại khi người chơi đoán đúng số.
 
-### Quitting After a Correct Guess
+<a id="quitting-after-a-correct-guess"></a>
 
-Let’s program the game to quit when the user wins by adding a `break` statement:
+### Thoát sau khi đoán đúng
+
+Hãy lập trình để trò chơi thoát khi người chơi thắng bằng cách thêm câu lệnh `break`:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -831,18 +565,15 @@ Let’s program the game to quit when the user wins by adding a `break` statemen
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-05-quitting/src/main.rs:here}}
 ```
 
-Adding the `break` line after `You win!` makes the program exit the loop when
-the user guesses the secret number correctly. Exiting the loop also means
-exiting the program, because the loop is the last part of `main`.
+Việc thêm dòng `break` sau `You win!` làm cho chương trình thoát khỏi vòng lặp khi người dùng đoán đúng số bí mật. Thoát khỏi vòng lặp cũng đồng nghĩa với thoát khỏi chương trình, vì vòng lặp là phần cuối cùng của hàm `main`.
 
-### Handling Invalid Input
+<a id="handling-invalid-input"></a>
 
-To further refine the game’s behavior, rather than crashing the program when
-the user inputs a non-number, let’s make the game ignore a non-number so that
-the user can continue guessing. We can do that by altering the line where
-`guess` is converted from a `String` to a `u32`, as shown in Listing 2-5.
+### Xử lý dữ liệu nhập không hợp lệ
 
-<Listing number="2-5" file-name="src/main.rs" caption="Ignoring a non-number guess and asking for another guess instead of crashing the program">
+Để trau chuốt thêm hành vi của trò chơi, thay vì làm chương trình bị crash khi người dùng nhập giá trị không phải số, hãy làm cho trò chơi bỏ qua giá trị đó để người dùng có thể đoán tiếp. Chúng ta có thể làm điều đó bằng cách sửa dòng chuyển đổi `guess` từ `String` sang `u32`, như trong Listing 2-5.
+
+<Listing number="2-5" file-name="src/main.rs" caption="Bỏ qua lượt đoán không phải số và yêu cầu đoán lại thay vì làm chương trình bị crash">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-05/src/main.rs:here}}
@@ -850,29 +581,13 @@ the user can continue guessing. We can do that by altering the line where
 
 </Listing>
 
-We switch from an `expect` call to a `match` expression to move from crashing
-on an error to handling the error. Remember that `parse` returns a `Result`
-type and `Result` is an enum that has the variants `Ok` and `Err`. We’re using
-a `match` expression here, as we did with the `Ordering` result of the `cmp`
-method.
+Chúng ta chuyển từ lời gọi `expect` sang một biểu thức `match` để chuyển từ việc crash khi gặp lỗi sang xử lý lỗi. Hãy nhớ rằng `parse` trả về kiểu `Result` và `Result` là một enum có hai variant `Ok` và `Err`. Ở đây ta đang dùng biểu thức `match`, tương tự như ta đã làm với kết quả `Ordering` của method `cmp`.
 
-If `parse` is able to successfully turn the string into a number, it will
-return an `Ok` value that contains the resultant number. That `Ok` value will
-match the first arm’s pattern, and the `match` expression will just return the
-`num` value that `parse` produced and put inside the `Ok` value. That number
-will end up right where we want it in the new `guess` variable we’re creating.
+Nếu `parse` chuyển đổi thành công chuỗi thành một con số, nó sẽ trả về giá trị `Ok` chứa con số kết quả. Giá trị `Ok` đó sẽ khớp với pattern của nhánh đầu tiên, và biểu thức `match` sẽ đơn giản trả về giá trị `num` mà `parse` đã tạo ra và đặt bên trong giá trị `Ok`. Con số đó sẽ đi vào đúng chỗ ta muốn là biến `guess` mới đang được tạo.
 
-If `parse` is _not_ able to turn the string into a number, it will return an
-`Err` value that contains more information about the error. The `Err` value
-does not match the `Ok(num)` pattern in the first `match` arm, but it does
-match the `Err(_)` pattern in the second arm. The underscore, `_`, is a
-catch-all value; in this example, we’re saying we want to match all `Err`
-values, no matter what information they have inside them. So, the program will
-execute the second arm’s code, `continue`, which tells the program to go to the
-next iteration of the `loop` and ask for another guess. So, effectively, the
-program ignores all errors that `parse` might encounter!
+Nếu `parse` _không_ thể chuyển đổi chuỗi thành một con số, nó sẽ trả về giá trị `Err` chứa thêm thông tin về lỗi. Giá trị `Err` không khớp với pattern `Ok(num)` ở nhánh `match` đầu tiên, nhưng nó khớp với pattern `Err(_)` ở nhánh thứ hai. Dấu gạch dưới `_` là một giá trị bắt tất cả (catch-all); trong ví dụ này, chúng ta đang nói rằng ta muốn khớp mọi giá trị `Err`, bất kể bên trong chúng chứa thông tin gì. Nhờ vậy, chương trình sẽ thực thi mã của nhánh thứ hai là `continue`, lệnh này bảo chương trình chuyển sang vòng lặp kế tiếp của `loop` và yêu cầu đoán một số khác. Như vậy, về cơ bản, chương trình bỏ qua mọi lỗi mà `parse` có thể gặp phải!
 
-Now everything in the program should work as expected. Let’s try it:
+Giờ mọi thứ trong chương trình hẳn đã hoạt động đúng như kỳ vọng. Hãy thử xem:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-05/
@@ -906,12 +621,9 @@ You guessed: 61
 You win!
 ```
 
-Awesome! With one tiny final tweak, we will finish the guessing game. Recall
-that the program is still printing the secret number. That worked well for
-testing, but it ruins the game. Let’s delete the `println!` that outputs the
-secret number. Listing 2-6 shows the final code.
+Tuyệt vời! Chỉ với một chỉnh sửa nhỏ cuối cùng nữa, chúng ta sẽ hoàn thành trò chơi đoán số. Hãy nhớ rằng chương trình hiện vẫn đang in ra số bí mật. Điều đó rất tiện lúc kiểm thử, nhưng lại làm hỏng trò chơi. Hãy xoá dòng `println!` in ra số bí mật đó. Listing 2-6 trình bày mã nguồn hoàn chỉnh.
 
-<Listing number="2-6" file-name="src/main.rs" caption="Complete guessing game code">
+<Listing number="2-6" file-name="src/main.rs" caption="Mã nguồn hoàn chỉnh của trò chơi đoán số">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-06/src/main.rs}}
@@ -919,17 +631,13 @@ secret number. Listing 2-6 shows the final code.
 
 </Listing>
 
-At this point, you’ve successfully built the guessing game. Congratulations!
+Đến đây, bạn đã xây dựng thành công trò chơi đoán số. Xin chúc mừng!
 
-## Summary
+<a id="summary"></a>
 
-This project was a hands-on way to introduce you to many new Rust concepts:
-`let`, `match`, functions, the use of external crates, and more. In the next
-few chapters, you’ll learn about these concepts in more detail. Chapter 3
-covers concepts that most programming languages have, such as variables, data
-types, and functions, and shows how to use them in Rust. Chapter 4 explores
-ownership, a feature that makes Rust different from other languages. Chapter 5
-discusses structs and method syntax, and Chapter 6 explains how enums work.
+## Tổng kết
+
+Dự án này là một cách thực hành trực quan để giới thiệu cho bạn nhiều khái niệm mới trong Rust: `let`, `match`, hàm, cách sử dụng các crate bên ngoài, và nhiều thứ khác. Trong vài chương tới, bạn sẽ tìm hiểu chi tiết hơn về những khái niệm này. Chương 3 bao gồm những khái niệm mà hầu hết các ngôn ngữ lập trình đều có, như biến, kiểu dữ liệu và hàm, đồng thời chỉ ra cách dùng chúng trong Rust. Chương 4 khám phá ownership, một tính năng làm cho Rust khác biệt so với các ngôn ngữ khác. Chương 5 thảo luận về struct và cú pháp method, còn Chương 6 giải thích cách hoạt động của enum.
 
 [prelude]: ../std/prelude/index.html
 [variables-and-mutability]: ch03-01-variables-and-mutability.html#variables-and-mutability

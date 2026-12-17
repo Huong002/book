@@ -1,41 +1,43 @@
 <!-- Old headings. Do not remove or links may break. -->
 <a id="developing-the-librarys-functionality-with-test-driven-development"></a>
 
-## Adding Functionality with Test-Driven Development
+## Thêm chức năng với Test-Driven Development
 
-Now that we have the search logic in _src/lib.rs_ separate from the `main`
-function, it’s much easier to write tests for the core functionality of our
-code. We can call functions directly with various arguments and check return
-values without having to call our binary from the command line.
+Giờ đây khi đã tách phần logic tìm kiếm vào _src/lib.rs_ độc lập với hàm
+`main`, việc viết test cho phần chức năng cốt lõi trong code trở nên dễ dàng hơn
+nhiều. Chúng ta có thể gọi trực tiếp các hàm với nhiều đối số khác nhau và kiểm
+tra giá trị trả về mà không phải chạy binary từ dòng lệnh.
 
-In this section, we’ll add the searching logic to the `minigrep` program using
-the test-driven development (TDD) process with the following steps:
+Trong phần này, chúng ta sẽ bổ sung logic tìm kiếm cho chương trình `minigrep`
+bằng quy trình phát triển hướng kiểm thử (test-driven development — TDD) gồm các
+bước sau:
 
-1. Write a test that fails and run it to make sure it fails for the reason you
-   expect.
-2. Write or modify just enough code to make the new test pass.
-3. Refactor the code you just added or changed and make sure the tests continue
-   to pass.
-4. Repeat from step 1!
+1. Viết một test bị thất bại rồi chạy nó để chắc chắn nó thất bại vì đúng lý do
+   bạn mong đợi.
+2. Viết hoặc chỉnh sửa vừa đủ code để làm cho bài test mới vượt qua.
+3. Tái cấu trúc phần code bạn vừa thêm hoặc sửa và đảm bảo các test vẫn tiếp
+   tục vượt qua.
+4. Lặp lại từ bước 1!
 
-Though it’s just one of many ways to write software, TDD can help drive code
-design. Writing the test before you write the code that makes the test pass
-helps maintain high test coverage throughout the process.
+Dù chỉ là một trong nhiều cách viết phần mềm, TDD có thể giúp định hướng thiết
+kế code. Việc viết test trước khi viết đoạn code giúp test vượt qua cũng góp
+phần duy trì độ phủ kiểm thử cao xuyên suốt quá trình phát triển.
 
-We’ll test-drive the implementation of the functionality that will actually do
-the searching for the query string in the file contents and produce a list of
-lines that match the query. We’ll add this functionality in a function called
-`search`.
+Chúng ta sẽ áp dụng TDD để cài đặt chức năng thực hiện việc tìm kiếm chuỗi truy
+vấn trong nội dung file và tạo ra danh sách các dòng khớp với truy vấn. Chúng ta
+sẽ đặt chức năng này vào một hàm tên là `search`.
 
-### Writing a Failing Test
+<a id="writing-a-failing-test"></a>
 
-In _src/lib.rs_, we’ll add a `tests` module with a test function, as we did in
-[Chapter 11][ch11-anatomy]<!-- ignore -->. The test function specifies the
-behavior we want the `search` function to have: It will take a query and the
-text to search, and it will return only the lines from the text that contain
-the query. Listing 12-15 shows this test.
+### Viết một test thất bại
 
-<Listing number="12-15" file-name="src/lib.rs" caption="Creating a failing test for the `search` function for the functionality we wish we had">
+Trong _src/lib.rs_, chúng ta sẽ thêm một module `tests` cùng một hàm test, như
+đã làm ở [Chương 11][ch11-anatomy]<!-- ignore -->. Hàm test này quy định hành
+vi mà ta mong muốn hàm `search` phải có: nó nhận một truy vấn cùng văn bản cần
+tìm, và chỉ trả về những dòng trong văn bản có chứa truy vấn đó. Listing 12-15
+minh hoạ bài test này.
+
+<Listing number="12-15" file-name="src/lib.rs" caption="Tạo một test thất bại cho hàm `search` ứng với chức năng ta mong muốn">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-15/src/lib.rs:here}}
@@ -43,21 +45,20 @@ the query. Listing 12-15 shows this test.
 
 </Listing>
 
-This test searches for the string `"duct"`. The text we’re searching is three
-lines, only one of which contains `"duct"` (note that the backslash after the
-opening double quote tells Rust not to put a newline character at the beginning
-of the contents of this string literal). We assert that the value returned from
-the `search` function contains only the line we expect.
+Bài test này tìm kiếm chuỗi `"duct"`. Văn bản ta tìm kiếm gồm ba dòng, trong đó
+chỉ một dòng chứa `"duct"` (lưu ý rằng dấu gạch chéo ngược ngay sau dấu ngoặc
+kép mở báo cho Rust không chèn ký tự xuống dòng vào đầu nội dung của string
+literal này). Chúng ta khẳng định rằng giá trị trả về từ hàm `search` chỉ chứa
+duy nhất dòng mà ta mong đợi.
 
-If we run this test, it will currently fail because the `unimplemented!` macro
-panics with the message “not implemented”. In accordance with TDD principles,
-we’ll take a small step of adding just enough code to get the test to not panic
-when calling the function by defining the `search` function to always return an
-empty vector, as shown in Listing 12-16. Then, the test should compile and fail
-because an empty vector doesn’t match a vector containing the line `"safe,
-fast, productive."`.
+Nếu chạy bài test này ngay bây giờ, nó sẽ thất bại vì macro `unimplemented!`
+panic với thông báo “not implemented”. Tuân theo nguyên tắc TDD, ta sẽ đi từng
+bước nhỏ bằng cách thêm vừa đủ code để bài test không bị panic khi gọi hàm, cụ
+thể là định nghĩa hàm `search` luôn trả về một vector rỗng như ở Listing 12-16.
+Khi đó, bài test sẽ biên dịch được và thất bại vì một vector rỗng không khớp
+với vector chứa dòng `"safe, fast, productive."`.
 
-<Listing number="12-16" file-name="src/lib.rs" caption="Defining just enough of the `search` function so that calling it won’t panic">
+<Listing number="12-16" file-name="src/lib.rs" caption="Định nghĩa vừa đủ hàm `search` để lời gọi hàm không bị panic">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-16/src/lib.rs:here}}
@@ -65,62 +66,65 @@ fast, productive."`.
 
 </Listing>
 
-Now let’s discuss why we need to define an explicit lifetime `'a` in the
-signature of `search` and use that lifetime with the `contents` argument and
-the return value. Recall in [Chapter 10][ch10-lifetimes]<!-- ignore --> that
-the lifetime parameters specify which argument lifetime is connected to the
-lifetime of the return value. In this case, we indicate that the returned
-vector should contain string slices that reference slices of the argument
-`contents` (rather than the argument `query`).
+Giờ hãy bàn về lý do chúng ta cần định nghĩa một lifetime tường minh `'a` trong
+chữ ký của `search` và gắn lifetime đó với đối số `contents` cùng giá trị trả
+về. Hãy nhớ lại ở [Chương 10][ch10-lifetimes]<!-- ignore --> rằng các tham số
+lifetime chỉ rõ lifetime của đối số nào được liên kết với lifetime của giá trị
+trả về. Trong trường hợp này, ta chỉ định rằng vector trả về phải chứa các
+string slice tham chiếu đến những phần của đối số `contents` (chứ không phải đối
+số `query`).
 
-In other words, we tell Rust that the data returned by the `search` function
-will live as long as the data passed into the `search` function in the
-`contents` argument. This is important! The data referenced _by_ a slice needs
-to be valid for the reference to be valid; if the compiler assumes we’re making
-string slices of `query` rather than `contents`, it will do its safety checking
-incorrectly.
+Nói cách khác, ta đang cho Rust biết rằng dữ liệu do hàm `search` trả về sẽ tồn
+tại lâu bằng dữ liệu được truyền vào hàm `search` qua đối số `contents`. Điều
+này rất quan trọng! Dữ liệu được một slice tham chiếu _tới_ cần phải hợp lệ thì
+reference mới hợp lệ; nếu compiler giả định rằng ta đang tạo các string slice
+từ `query` thay vì `contents`, nó sẽ thực hiện kiểm tra an toàn sai lệch đi.
 
-If we forget the lifetime annotations and try to compile this function, we’ll
-get this error:
+Nếu quên các chú thích lifetime và thử biên dịch hàm này, chúng ta sẽ nhận được
+lỗi sau:
 
 ```console
 {{#include ../listings/ch12-an-io-project/output-only-02-missing-lifetimes/output.txt}}
 ```
 
-Rust can’t know which of the two parameters we need for the output, so we need
-to tell it explicitly. Note that the help text suggests specifying the same
-lifetime parameter for all the parameters and the output type, which is
-incorrect! Because `contents` is the parameter that contains all of our text
-and we want to return the parts of that text that match, we know `contents` is
-the only parameter that should be connected to the return value using the
-lifetime syntax.
+Rust không thể tự biết tham số nào trong hai tham số được dùng cho đầu ra, nên ta
+phải chỉ rõ cho nó. Lưu ý rằng phần gợi ý đề xuất gắn cùng một tham số lifetime
+cho mọi tham số đầu vào và kiểu trả về, điều này là không chính xác! Bởi vì
+`contents` mới là tham số chứa toàn bộ văn bản của chúng ta và ta muốn trả về
+các phần khớp từ văn bản đó, ta biết `contents` là tham số duy nhất cần được
+liên kết với giá trị trả về bằng cú pháp lifetime.
 
-Other programming languages don’t require you to connect arguments to return
-values in the signature, but this practice will get easier over time. You might
-want to compare this example with the examples in the [“Validating References
-with Lifetimes”][validating-references-with-lifetimes]<!-- ignore --> section
-in Chapter 10.
+Các ngôn ngữ lập trình khác không yêu cầu bạn liên kết đối số với giá trị trả
+về ngay trong chữ ký hàm, nhưng thói quen này sẽ dần trở nên quen thuộc theo
+thời gian. Bạn có thể đối chiếu ví dụ này với các ví dụ ở mục [“Xác thực
+Reference với Lifetime”][validating-references-with-lifetimes]<!-- ignore -->
+trong Chương 10.
 
-### Writing Code to Pass the Test
+<a id="writing-code-to-pass-the-test"></a>
 
-Currently, our test is failing because we always return an empty vector. To fix
-that and implement `search`, our program needs to follow these steps:
+### Viết code để test vượt qua
 
-1. Iterate through each line of the contents.
-2. Check whether the line contains our query string.
-3. If it does, add it to the list of values we’re returning.
-4. If it doesn’t, do nothing.
-5. Return the list of results that match.
+Hiện tại, bài test của chúng ta đang thất bại vì hàm luôn trả về một vector
+rỗng. Để sửa điều đó và hoàn thiện hàm `search`, chương trình cần thực hiện các
+bước sau:
 
-Let’s work through each step, starting with iterating through lines.
+1. Duyệt qua từng dòng trong nội dung.
+2. Kiểm tra xem dòng đó có chứa chuỗi truy vấn của ta không.
+3. Nếu có, thêm dòng đó vào danh sách các giá trị sẽ trả về.
+4. Nếu không, không làm gì cả.
+5. Trả về danh sách các kết quả khớp.
 
-#### Iterating Through Lines with the `lines` Method
+Hãy thực hiện lần lượt từng bước, bắt đầu từ việc duyệt qua các dòng.
 
-Rust has a helpful method to handle line-by-line iteration of strings,
-conveniently named `lines`, that works as shown in Listing 12-17. Note that
-this won’t compile yet.
+<a id="iterating-through-lines-with-the-lines-method"></a>
 
-<Listing number="12-17" file-name="src/lib.rs" caption="Iterating through each line in `contents`">
+#### Duyệt qua từng dòng với method `lines`
+
+Rust có một method rất tiện để duyệt chuỗi theo từng dòng, được đặt tên là
+`lines`, hoạt động như trong Listing 12-17. Lưu ý rằng đoạn code này vẫn chưa
+biên dịch được.
+
+<Listing number="12-17" file-name="src/lib.rs" caption="Duyệt qua từng dòng trong `contents`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-17/src/lib.rs:here}}
@@ -128,19 +132,22 @@ this won’t compile yet.
 
 </Listing>
 
-The `lines` method returns an iterator. We’ll talk about iterators in depth in
-[Chapter 13][ch13-iterators]<!-- ignore -->. But recall that you saw this way
-of using an iterator in [Listing 3-5][ch3-iter]<!-- ignore -->, where we used a
-`for` loop with an iterator to run some code on each item in a collection.
+Method `lines` trả về một iterator. Chúng ta sẽ bàn sâu về iterator ở [Chương
+13][ch13-iterators]<!-- ignore -->. Nhưng hãy nhớ rằng bạn đã gặp cách dùng
+iterator như thế này trong [Listing 3-5][ch3-iter]<!-- ignore -->, nơi ta dùng
+vòng lặp `for` với một iterator để chạy một đoạn code trên từng phần tử của một
+collection.
 
-#### Searching Each Line for the Query
+<a id="searching-each-line-for-the-query"></a>
 
-Next, we’ll check whether the current line contains our query string.
-Fortunately, strings have a helpful method named `contains` that does this for
-us! Add a call to the `contains` method in the `search` function, as shown in
-Listing 12-18. Note that this still won’t compile yet.
+#### Tìm kiếm truy vấn trên từng dòng
 
-<Listing number="12-18" file-name="src/lib.rs" caption="Adding functionality to see whether the line contains the string in `query`">
+Tiếp theo, chúng ta sẽ kiểm tra xem dòng hiện tại có chứa chuỗi truy vấn hay
+không. Rất may là chuỗi có sẵn method `contains` cực kỳ tiện lợi giúp ta làm
+việc này! Hãy thêm lời gọi method `contains` vào hàm `search` như trong Listing
+12-18. Lưu ý rằng đoạn code này vẫn chưa biên dịch được.
+
+<Listing number="12-18" file-name="src/lib.rs" caption="Bổ sung chức năng kiểm tra xem dòng có chứa chuỗi trong `query` hay không">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-18/src/lib.rs:here}}
@@ -148,18 +155,19 @@ Listing 12-18. Note that this still won’t compile yet.
 
 </Listing>
 
-At the moment, we’re building up functionality. To get the code to compile, we
-need to return a value from the body as we indicated we would in the function
-signature.
+Lúc này, chúng ta đang xây dựng dần chức năng cho hàm. Để code biên dịch được,
+ta cần trả về một giá trị từ thân hàm đúng như đã khai báo trong chữ ký hàm.
 
-#### Storing Matching Lines
+<a id="storing-matching-lines"></a>
 
-To finish this function, we need a way to store the matching lines that we want
-to return. For that, we can make a mutable vector before the `for` loop and
-call the `push` method to store a `line` in the vector. After the `for` loop,
-we return the vector, as shown in Listing 12-19.
+#### Lưu trữ các dòng khớp
 
-<Listing number="12-19" file-name="src/lib.rs" caption="Storing the lines that match so that we can return them">
+Để hoàn thiện hàm này, chúng ta cần một nơi lưu các dòng khớp mà ta muốn trả
+về. Để làm được điều đó, ta có thể tạo một vector mutable trước vòng lặp `for`
+và gọi method `push` để lưu `line` vào vector. Sau vòng lặp `for`, ta trả về
+vector đó, như trong Listing 12-19.
+
+<Listing number="12-19" file-name="src/lib.rs" caption="Lưu lại các dòng khớp để có thể trả chúng về">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-19/src/lib.rs:here}}
@@ -167,49 +175,50 @@ we return the vector, as shown in Listing 12-19.
 
 </Listing>
 
-Now the `search` function should return only the lines that contain `query`,
-and our test should pass. Let’s run the test:
+Giờ đây hàm `search` sẽ chỉ trả về những dòng chứa `query`, và bài test của
+chúng ta sẽ vượt qua. Hãy chạy test thử xem:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-19/output.txt}}
 ```
 
-Our test passed, so we know it works!
+Bài test đã vượt qua, vậy là ta biết nó hoạt động đúng!
 
-At this point, we could consider opportunities for refactoring the
-implementation of the search function while keeping the tests passing to
-maintain the same functionality. The code in the search function isn’t too bad,
-but it doesn’t take advantage of some useful features of iterators. We’ll
-return to this example in [Chapter 13][ch13-iterators]<!-- ignore -->, where
-we’ll explore iterators in detail, and look at how to improve it.
+Tại điểm này, chúng ta có thể cân nhắc các cơ hội tái cấu trúc phần cài đặt của
+hàm `search` trong khi vẫn giữ các test vượt qua để đảm bảo giữ nguyên chức năng.
+Đoạn code trong hàm `search` hiện tại không tệ, nhưng nó chưa tận dụng được
+một số tính năng hữu ích của iterator. Chúng ta sẽ quay lại ví dụ này ở [Chương
+13][ch13-iterators]<!-- ignore -->, nơi ta khám phá chi tiết về iterator và xem
+cách cải thiện nó.
 
-Now the entire program should work! Let’s try it out, first with a word that
-should return exactly one line from the Emily Dickinson poem: _frog_.
+Bây giờ toàn bộ chương trình đã hoạt động! Hãy thử nghiệm ngay: đầu tiên với
+một từ chỉ trả về đúng một dòng trong bài thơ của Emily Dickinson: _frog_.
 
 ```console
 {{#include ../listings/ch12-an-io-project/no-listing-02-using-search-in-run/output.txt}}
 ```
 
-Cool! Now let’s try a word that will match multiple lines, like _body_:
+Tuyệt! Giờ hãy thử một từ khớp nhiều dòng, như _body_:
 
 ```console
 {{#include ../listings/ch12-an-io-project/output-only-03-multiple-matches/output.txt}}
 ```
 
-And finally, let’s make sure that we don’t get any lines when we search for a
-word that isn’t anywhere in the poem, such as _monomorphization_:
+Và cuối cùng, hãy kiểm tra để chắc chắn rằng ta không nhận được dòng nào khi
+tìm kiếm một từ không có mặt ở bất cứ đâu trong bài thơ, chẳng hạn như
+_monomorphization_:
 
 ```console
 {{#include ../listings/ch12-an-io-project/output-only-04-no-matches/output.txt}}
 ```
 
-Excellent! We’ve built our own mini version of a classic tool and learned a lot
-about how to structure applications. We’ve also learned a bit about file input
-and output, lifetimes, testing, and command line parsing.
+Xuất sắc! Chúng ta đã tự xây dựng được phiên bản thu nhỏ của một công cụ kinh
+điển và học được rất nhiều về cách tổ chức ứng dụng. Chúng ta cũng đã tìm hiểu
+thêm về nhập/xuất file, lifetime, viết test và phân tích cú pháp dòng lệnh.
 
-To round out this project, we’ll briefly demonstrate how to work with
-environment variables and how to print to standard error, both of which are
-useful when you’re writing command line programs.
+Để hoàn thiện dự án này, chúng ta sẽ minh hoạ ngắn gọn cách làm việc với biến
+môi trường và cách in ra standard error — cả hai đều rất hữu ích khi bạn viết
+các chương trình dòng lệnh.
 
 [validating-references-with-lifetimes]: ch10-03-lifetime-syntax.html#validating-references-with-lifetimes
 [ch11-anatomy]: ch11-01-writing-tests.html#the-anatomy-of-a-test-function

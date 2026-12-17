@@ -1,35 +1,23 @@
-## Unrecoverable Errors with `panic!`
+<a id="unrecoverable-errors-with-panic"></a>
 
-Sometimes bad things happen in your code, and there’s nothing you can do about
-it. In these cases, Rust has the `panic!` macro. There are two ways to cause a
-panic in practice: by taking an action that causes our code to panic (such as
-accessing an array past the end) or by explicitly calling the `panic!` macro.
-In both cases, we cause a panic in our program. By default, these panics will
-print a failure message, unwind, clean up the stack, and quit. Via an
-environment variable, you can also have Rust display the call stack when a
-panic occurs to make it easier to track down the source of the panic.
+## Lỗi không thể phục hồi với `panic!`
 
-> ### Unwinding the Stack or Aborting in Response to a Panic
+Đôi khi có những sự cố xảy ra trong mã nguồn mà bạn không thể làm gì để xử lý tiếp. Trong những trường hợp đó, Rust cung cấp macro `panic!`. Trên thực tế, có hai cách để gây ra panic: thực hiện một thao tác khiến mã nguồn bị panic (chẳng hạn như truy cập vượt quá cuối array) hoặc gọi tường minh macro `panic!`. Trong cả hai trường hợp, chương trình của chúng ta đều sẽ rơi vào trạng thái panic. Mặc định, các panic này sẽ in ra một thông báo lỗi, unwind và dọn dẹp stack, rồi thoát chương trình. Thông qua một biến môi trường, bạn cũng có thể yêu cầu Rust hiển thị call stack khi panic xảy ra để việc truy tìm nguồn gốc của panic trở nên dễ dàng hơn.
+
+<a id="unwinding-the-stack-or-aborting-in-response-to-a-panic"></a>
+
+> ### Unwind stack hay abort khi xảy ra panic
 >
-> By default, when a panic occurs, the program starts _unwinding_, which means
-> Rust walks back up the stack and cleans up the data from each function it
-> encounters. However, walking back and cleaning up is a lot of work. Rust
-> therefore allows you to choose the alternative of immediately _aborting_,
-> which ends the program without cleaning up.
+> Mặc định, khi panic xảy ra, chương trình bắt đầu quá trình _unwinding_ (thu dọn ngược), nghĩa là Rust lần ngược lên trên stack và dọn dẹp dữ liệu của từng hàm mà nó đi qua. Tuy nhiên, việc lần ngược và dọn dẹp này tốn khá nhiều công sức. Do đó, Rust cho phép bạn chọn phương án thay thế là _aborting_ (dừng ngay lập tức), tức kết thúc chương trình mà không thực hiện dọn dẹp.
 >
-> Memory that the program was using will then need to be cleaned up by the
-> operating system. If in your project you need to make the resultant binary as
-> small as possible, you can switch from unwinding to aborting upon a panic by
-> adding `panic = 'abort'` to the appropriate `[profile]` sections in your
-> _Cargo.toml_ file. For example, if you want to abort on panic in release mode,
-> add this:
+> Khi đó, phần bộ nhớ mà chương trình đang sử dụng sẽ cần được hệ điều hành thu hồi lại. Nếu trong dự án của bạn, bạn cần thu nhỏ kích thước file binary đầu ra hết mức có thể, bạn có thể chuyển từ unwinding sang aborting khi panic bằng cách thêm `panic = 'abort'` vào các mục `[profile]` phù hợp trong file _Cargo.toml_. Ví dụ, nếu bạn muốn abort khi panic ở chế độ release, hãy thêm đoạn sau:
 >
 > ```toml
 > [profile.release]
 > panic = 'abort'
 > ```
 
-Let’s try calling `panic!` in a simple program:
+Hãy thử gọi `panic!` trong một chương trình đơn giản:
 
 <Listing file-name="src/main.rs">
 
@@ -39,35 +27,23 @@ Let’s try calling `panic!` in a simple program:
 
 </Listing>
 
-When you run the program, you’ll see something like this:
+Khi chạy chương trình này, bạn sẽ thấy kết quả tương tự như sau:
 
 ```console
 {{#include ../listings/ch09-error-handling/no-listing-01-panic/output.txt}}
 ```
 
-The call to `panic!` causes the error message contained in the last two lines.
-The first line shows our panic message and the place in our source code where
-the panic occurred: _src/main.rs:2:5_ indicates that it’s the second line,
-fifth character of our _src/main.rs_ file.
+Lời gọi `panic!` tạo ra thông báo lỗi nằm ở hai dòng cuối cùng. Dòng đầu tiên hiển thị thông báo panic của chúng ta cùng vị trí trong mã nguồn nơi panic xảy ra: _src/main.rs:2:5_ cho biết đó là dòng thứ hai, ký tự thứ năm trong file _src/main.rs_.
 
-In this case, the line indicated is part of our code, and if we go to that
-line, we see the `panic!` macro call. In other cases, the `panic!` call might
-be in code that our code calls, and the filename and line number reported by
-the error message will be someone else’s code where the `panic!` macro is
-called, not the line of our code that eventually led to the `panic!` call.
+Trong trường hợp này, dòng được chỉ ra thuộc về mã nguồn của chúng ta, và nếu tìm đến dòng đó, ta sẽ thấy lời gọi macro `panic!`. Trong những trường hợp khác, lời gọi `panic!` có thể nằm trong đoạn mã mà mã nguồn của chúng ta gọi tới, khi đó tên file và số dòng mà thông báo lỗi báo cáo sẽ là mã nguồn của người khác nơi macro `panic!` được gọi, chứ không phải dòng mã của chúng ta vốn gián tiếp dẫn đến lời gọi `panic!`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-a-panic-backtrace"></a>
 
-We can use the backtrace of the functions the `panic!` call came from to figure
-out the part of our code that is causing the problem. To understand how to use
-a `panic!` backtrace, let’s look at another example and see what it’s like when
-a `panic!` call comes from a library because of a bug in our code instead of
-from our code calling the macro directly. Listing 9-1 has some code that
-attempts to access an index in a vector beyond the range of valid indexes.
+Chúng ta có thể dùng backtrace của các hàm dẫn đến lời gọi `panic!` để tìm ra phần mã nguồn đang gây lỗi. Để hiểu cách sử dụng backtrace của `panic!`, hãy xem một ví dụ khác để thấy điều gì xảy ra khi lời gọi `panic!` xuất phát từ một thư viện do bug trong mã nguồn của ta, thay vì từ việc mã nguồn gọi trực tiếp macro này. Listing 9-1 có đoạn mã cố truy cập một chỉ số trong vector nằm ngoài phạm vi chỉ số hợp lệ.
 
-<Listing number="9-1" file-name="src/main.rs" caption="Attempting to access an element beyond the end of a vector, which will cause a call to `panic!`">
+<Listing number="9-1" file-name="src/main.rs" caption="Cố truy cập một phần tử vượt quá cuối của vector, dẫn đến lời gọi `panic!`">
 
 ```rust,should_panic,panics
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-01/src/main.rs}}
@@ -75,42 +51,19 @@ attempts to access an index in a vector beyond the range of valid indexes.
 
 </Listing>
 
-Here, we’re attempting to access the 100th element of our vector (which is at
-index 99 because indexing starts at zero), but the vector has only three
-elements. In this situation, Rust will panic. Using `[]` is supposed to return
-an element, but if you pass an invalid index, there’s no element that Rust
-could return here that would be correct.
+Ở đây, chúng ta đang cố truy cập phần tử thứ 100 của vector (ở chỉ số 99 vì việc đánh chỉ số bắt đầu từ 0), nhưng vector chỉ có ba phần tử. Trong tình huống này, Rust sẽ panic. Phép toán `[]` được thiết kế để trả về một phần tử, nhưng nếu bạn truyền vào một chỉ số không hợp lệ, chẳng có phần tử nào mà Rust có thể trả về một cách đúng đắn cả.
 
-In C, attempting to read beyond the end of a data structure is undefined
-behavior. You might get whatever is at the location in memory that would
-correspond to that element in the data structure, even though the memory
-doesn’t belong to that structure. This is called a _buffer overread_ and can
-lead to security vulnerabilities if an attacker is able to manipulate the index
-in such a way as to read data they shouldn’t be allowed to that is stored after
-the data structure.
+Trong ngôn ngữ C, việc cố đọc vượt quá cuối một cấu trúc dữ liệu là hành vi không xác định (*undefined behavior*). Bạn có thể nhận được bất cứ dữ liệu nào nằm tại vị trí bộ nhớ tương ứng với phần tử đó, ngay cả khi vùng nhớ ấy không thuộc về cấu trúc dữ liệu đó. Hiện tượng này gọi là _buffer overread_ (đọc tràn bộ đệm) và có thể dẫn đến các lỗ hổng bảo mật nếu kẻ tấn công có thể thao túng chỉ số để đọc những dữ liệu mà họ không được phép truy cập nằm ngay phía sau cấu trúc dữ liệu.
 
-To protect your program from this sort of vulnerability, if you try to read an
-element at an index that doesn’t exist, Rust will stop execution and refuse to
-continue. Let’s try it and see:
+Để bảo vệ chương trình của bạn khỏi loại lỗ hổng này, nếu bạn cố đọc một phần tử ở chỉ số không tồn tại, Rust sẽ dừng thực thi và từ chối chạy tiếp. Hãy chạy thử và xem kết quả:
 
 ```console
 {{#include ../listings/ch09-error-handling/listing-09-01/output.txt}}
 ```
 
-This error points at line 4 of our _main.rs_ where we attempt to access index
-99 of the vector in `v`.
+Thông báo lỗi này trỏ đến dòng 4 trong file _main.rs_, nơi chúng ta cố truy cập chỉ số 99 của vector trong `v`.
 
-The `note:` line tells us that we can set the `RUST_BACKTRACE` environment
-variable to get a backtrace of exactly what happened to cause the error. A
-_backtrace_ is a list of all the functions that have been called to get to this
-point. Backtraces in Rust work as they do in other languages: The key to
-reading the backtrace is to start from the top and read until you see files you
-wrote. That’s the spot where the problem originated. The lines above that spot
-are code that your code has called; the lines below are code that called your
-code. These before-and-after lines might include core Rust code, standard
-library code, or crates that you’re using. Let’s try to get a backtrace by
-setting the `RUST_BACKTRACE` environment variable to any value except `0`.
-Listing 9-2 shows output similar to what you’ll see.
+Dòng `note:` cho chúng ta biết có thể thiết lập biến môi trường `RUST_BACKTRACE` để nhận được backtrace ghi lại chính xác những gì đã diễn ra dẫn tới lỗi này. _Backtrace_ là danh sách toàn bộ các hàm đã được gọi để đi đến điểm hiện tại. Backtrace trong Rust hoạt động tương tự như ở các ngôn ngữ khác: bí quyết để đọc backtrace là bắt đầu từ trên xuống dưới và đọc cho đến khi bạn thấy những file do chính mình viết. Đó chính là nơi vấn đề bắt nguồn. Các dòng phía trên điểm đó là mã nguồn mà mã của bạn đã gọi; các dòng phía dưới là mã nguồn đã gọi tới mã của bạn. Những dòng trước và sau đó có thể bao gồm mã lõi của Rust, mã thư viện chuẩn, hoặc các crate mà bạn đang sử dụng. Hãy thử lấy backtrace bằng cách đặt biến môi trường `RUST_BACKTRACE` thành bất kỳ giá trị nào khác `0`. Listing 9-2 minh hoạ kết quả tương tự như những gì bạn sẽ thấy.
 
 <!-- manual-regeneration
 cd listings/ch09-error-handling/listing-09-01
@@ -119,7 +72,7 @@ copy the backtrace output below
 check the backtrace number mentioned in the text below the listing
 -->
 
-<Listing number="9-2" caption="The backtrace generated by a call to `panic!` displayed when the environment variable `RUST_BACKTRACE` is set">
+<Listing number="9-2" caption="Backtrace được sinh ra bởi lời gọi `panic!` và hiển thị khi biến môi trường `RUST_BACKTRACE` được thiết lập">
 
 ```console
 $ RUST_BACKTRACE=1 cargo run
@@ -147,24 +100,10 @@ note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose bac
 
 </Listing>
 
-That’s a lot of output! The exact output you see might be different depending
-on your operating system and Rust version. In order to get backtraces with this
-information, debug symbols must be enabled. Debug symbols are enabled by
-default when using `cargo build` or `cargo run` without the `--release` flag,
-as we have here.
+Thật nhiều thông tin! Kết quả chính xác mà bạn nhìn thấy có thể khác đôi chút tuỳ thuộc vào hệ điều hành và phiên bản Rust của bạn. Để có được backtrace chứa đầy đủ thông tin như thế này, các debug symbol phải được bật. Debug symbol được bật mặc định khi sử dụng `cargo build` hoặc `cargo run` mà không kèm cờ `--release`, như trường hợp chúng ta vừa chạy ở đây.
 
-In the output in Listing 9-2, line 6 of the backtrace points to the line in our
-project that’s causing the problem: line 4 of _src/main.rs_. If we don’t want
-our program to panic, we should start our investigation at the location pointed
-to by the first line mentioning a file we wrote. In Listing 9-1, where we
-deliberately wrote code that would panic, the way to fix the panic is to not
-request an element beyond the range of the vector indexes. When your code
-panics in the future, you’ll need to figure out what action the code is taking
-with what values to cause the panic and what the code should do instead.
+Trong kết quả ở Listing 9-2, dòng số 6 của backtrace trỏ đến dòng mã trong dự án của chúng ta đang gây ra sự cố: dòng 4 của file _src/main.rs_. Nếu không muốn chương trình bị panic, chúng ta nên bắt đầu điều tra từ vị trí được chỉ ra ở dòng đầu tiên nhắc tới một file do chính ta viết. Trong Listing 9-1, nơi chúng ta cố tình viết đoạn mã gây panic, cách sửa panic là không yêu cầu truy cập một phần tử vượt quá phạm vi chỉ số của vector. Sau này khi mã của bạn bị panic, bạn sẽ cần tìm hiểu xem đoạn mã đang thực hiện thao tác gì với những giá trị nào để gây ra panic, và đáng lẽ nó nên làm gì thay vào đó.
 
-We’ll come back to `panic!` and when we should and should not use `panic!` to
-handle error conditions in the [“To `panic!` or Not to
-`panic!`”][to-panic-or-not-to-panic]<!-- ignore --> section later in this
-chapter. Next, we’ll look at how to recover from an error using `Result`.
+Chúng ta sẽ quay lại với `panic!` và thời điểm nên hay không nên dùng `panic!` để xử lý các tình huống lỗi trong mục [“Nên `panic!` hay không nên `panic!`”][to-panic-or-not-to-panic]<!-- ignore --> ở phần sau của chương này. Tiếp theo, hãy tìm hiểu cách phục hồi từ lỗi bằng `Result`.
 
 [to-panic-or-not-to-panic]: ch09-03-to-panic-or-not-to-panic.html#to-panic-or-not-to-panic

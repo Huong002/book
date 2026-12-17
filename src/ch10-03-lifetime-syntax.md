@@ -1,37 +1,38 @@
-## Validating References with Lifetimes
+<a id="validating-references-with-lifetimes"></a>
 
-Lifetimes are another kind of generic that we’ve already been using. Rather
-than ensuring that a type has the behavior we want, lifetimes ensure that
-references are valid as long as we need them to be.
+## Kiểm chứng Reference với Lifetime
 
-One detail we didn’t discuss in the [“References and
-Borrowing”][references-and-borrowing]<!-- ignore --> section in Chapter 4 is
-that every reference in Rust has a lifetime, which is the scope for which
-that reference is valid. Most of the time, lifetimes are implicit and inferred,
-just like most of the time, types are inferred. We are only required to
-annotate types when multiple types are possible. In a similar way, we must
-annotate lifetimes when the lifetimes of references could be related in a few
-different ways. Rust requires us to annotate the relationships using generic
-lifetime parameters to ensure that the actual references used at runtime will
-definitely be valid.
+Lifetime là một dạng generic khác mà chúng ta thực chất đã sử dụng từ trước đến
+nay. Thay vì đảm bảo một kiểu có hành vi ta mong muốn, lifetime đảm bảo rằng các
+reference luôn hợp lệ lâu chừng nào ta còn cần đến chúng.
 
-Annotating lifetimes is not even a concept most other programming languages
-have, so this is going to feel unfamiliar. Although we won’t cover lifetimes in
-their entirety in this chapter, we’ll discuss common ways you might encounter
-lifetime syntax so that you can get comfortable with the concept.
+Một chi tiết chúng ta chưa bàn đến trong mục [“Reference và
+Borrowing”][references-and-borrowing]<!-- ignore --> ở Chương 4 là mọi
+reference trong Rust đều có một lifetime, tức là scope mà trong đó reference đó
+hợp lệ. Phần lớn thời gian, lifetime được ẩn và tự động suy luận, giống như phần
+lớn thời gian kiểu dữ liệu được tự động suy luận. Ta chỉ bắt buộc phải chú thích
+kiểu khi có nhiều kiểu khả dĩ. Tương tự, ta phải chú thích lifetime khi lifetime
+của các reference có thể liên hệ với nhau theo một vài cách khác nhau. Rust yêu
+cầu ta chú thích các mối quan hệ đó bằng tham số lifetime generic để đảm bảo
+rằng các reference thực tế được dùng lúc runtime chắc chắn sẽ hợp lệ.
+
+Việc chú thích lifetime thậm chí còn không phải là khái niệm tồn tại ở hầu hết
+các ngôn ngữ lập trình khác, nên điều này sẽ hơi lạ lẫm. Dù không bao phủ toàn
+bộ về lifetime trong chương này, chúng ta sẽ thảo luận những cách phổ biến bạn
+có thể gặp cú pháp lifetime để bạn làm quen với khái niệm này.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="preventing-dangling-references-with-lifetimes"></a>
 
-### Dangling References
+### Dangling Reference
 
-The main aim of lifetimes is to prevent dangling references, which, if they
-were allowed to exist, would cause a program to reference data other than the
-data it’s intended to reference. Consider the program in Listing 10-16, which
-has an outer scope and an inner scope.
+Mục đích chính của lifetime là ngăn chặn _dangling reference_ (*tham chiếu
+treo*), thứ mà nếu được phép tồn tại sẽ khiến chương trình tham chiếu tới dữ liệu
+khác với dữ liệu mà nó dự định tham chiếu. Hãy xét chương trình ở Listing 10-16,
+trong đó có một scope bên ngoài và một scope bên trong.
 
-<Listing number="10-16" caption="An attempt to use a reference whose value has gone out of scope">
+<Listing number="10-16" caption="Nỗ lực sử dụng một reference mà giá trị của nó đã ra khỏi scope">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-16/src/main.rs}}
@@ -39,39 +40,40 @@ has an outer scope and an inner scope.
 
 </Listing>
 
-> Note: The examples in Listings 10-16, 10-17, and 10-23 declare variables
-> without giving them an initial value, so the variable name exists in the outer
-> scope. At first glance, this might appear to be in conflict with Rust having
-> no null values. However, if we try to use a variable before giving it a value,
-> we’ll get a compile-time error, which shows that indeed Rust does not allow
-> null values.
+> Note: Các ví dụ ở Listing 10-16, 10-17 và 10-23 khai báo biến mà không gán giá
+> trị khởi tạo, vì vậy tên biến tồn tại ở scope bên ngoài. Thoạt nhìn, điều này
+> có vẻ mâu thuẫn với việc Rust không có giá trị null. Tuy nhiên, nếu cố dùng
+> biến trước khi gán giá trị cho nó, ta sẽ nhận được lỗi lúc biên dịch, chứng tỏ
+> rằng Rust quả thực không cho phép giá trị null.
 
-The outer scope declares a variable named `r` with no initial value, and the
-inner scope declares a variable named `x` with the initial value of `5`. Inside
-the inner scope, we attempt to set the value of `r` as a reference to `x`.
-Then, the inner scope ends, and we attempt to print the value in `r`. This code
-won’t compile, because the value that `r` is referring to has gone out of scope
-before we try to use it. Here is the error message:
+Scope bên ngoài khai báo một biến tên `r` chưa có giá trị khởi tạo, còn scope
+bên trong khai báo một biến tên `x` với giá trị khởi tạo là `5`. Bên trong
+scope trong, ta cố gán giá trị cho `r` là một reference tới `x`. Sau đó, scope
+bên trong kết thúc, và ta cố in giá trị trong `r`. Đoạn code này sẽ không biên
+dịch được, vì giá trị mà `r` đang tham chiếu tới đã ra khỏi scope trước khi ta
+kịp dùng nó. Đây là thông báo lỗi:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-16/output.txt}}
 ```
 
-The error message says that the variable `x` “does not live long enough.” The
-reason is that `x` will be out of scope when the inner scope ends on line 7.
-But `r` is still valid for the outer scope; because its scope is larger, we say
-that it “lives longer.” If Rust allowed this code to work, `r` would be
-referencing memory that was deallocated when `x` went out of scope, and
-anything we tried to do with `r` wouldn’t work correctly. So, how does Rust
-determine that this code is invalid? It uses a borrow checker.
+Thông báo lỗi nói rằng biến `x` “does not live long enough” (*không tồn tại đủ
+lâu*). Lý do là `x` sẽ ra khỏi scope khi scope bên trong kết thúc ở dòng 7. Nhưng
+`r` vẫn hợp lệ cho tới hết scope bên ngoài; vì scope của nó lớn hơn, ta nói rằng
+nó “tồn tại lâu hơn” (*lives longer*). Nếu Rust cho phép đoạn code này chạy, `r`
+sẽ tham chiếu tới vùng nhớ đã bị giải phóng khi `x` ra khỏi scope, và mọi thứ
+chúng ta cố làm với `r` đều sẽ không hoạt động đúng. Vậy làm thế nào Rust xác
+định được đoạn code này không hợp lệ? Nó sử dụng borrow checker.
 
-### The Borrow Checker
+<a id="the-borrow-checker"></a>
 
-The Rust compiler has a _borrow checker_ that compares scopes to determine
-whether all borrows are valid. Listing 10-17 shows the same code as Listing
-10-16 but with annotations showing the lifetimes of the variables.
+### Borrow Checker
 
-<Listing number="10-17" caption="Annotations of the lifetimes of `r` and `x`, named `'a` and `'b`, respectively">
+Compiler của Rust có một _borrow checker_ chuyên so sánh các scope để xác định
+xem tất cả các lượt mượn có hợp lệ hay không. Listing 10-17 minh hoạ cùng đoạn
+code như Listing 10-16 nhưng kèm theo chú thích thể hiện lifetime của các biến.
+
+<Listing number="10-17" caption="Chú thích lifetime của `r` và `x`, lần lượt được đặt tên là `'a` và `'b`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-17/src/main.rs}}
@@ -79,17 +81,17 @@ whether all borrows are valid. Listing 10-17 shows the same code as Listing
 
 </Listing>
 
-Here, we’ve annotated the lifetime of `r` with `'a` and the lifetime of `x`
-with `'b`. As you can see, the inner `'b` block is much smaller than the outer
-`'a` lifetime block. At compile time, Rust compares the size of the two
-lifetimes and sees that `r` has a lifetime of `'a` but that it refers to memory
-with a lifetime of `'b`. The program is rejected because `'b` is shorter than
-`'a`: The subject of the reference doesn’t live as long as the reference.
+Ở đây, ta đã chú thích lifetime của `r` là `'a` và lifetime của `x` là `'b`. Như
+bạn thấy, khối `'b` bên trong nhỏ hơn nhiều so với khối lifetime `'a` bên ngoài.
+Tại thời điểm biên dịch, Rust so sánh độ lớn của hai lifetime này và thấy rằng
+`r` có lifetime là `'a` nhưng lại tham chiếu tới vùng nhớ có lifetime là `'b`.
+Chương trình bị từ chối vì `'b` ngắn hơn `'a`: đối tượng được tham chiếu không
+tồn tại lâu bằng chính reference đó.
 
-Listing 10-18 fixes the code so that it doesn’t have a dangling reference and
-it compiles without any errors.
+Listing 10-18 sửa lại đoạn code sao cho không còn dangling reference và biên dịch
+mà không gặp lỗi nào.
 
-<Listing number="10-18" caption="A valid reference because the data has a longer lifetime than the reference">
+<Listing number="10-18" caption="Một reference hợp lệ vì dữ liệu có lifetime dài hơn chính reference đó">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-18/src/main.rs}}
@@ -97,22 +99,24 @@ it compiles without any errors.
 
 </Listing>
 
-Here, `x` has the lifetime `'b`, which in this case is larger than `'a`. This
-means `r` can reference `x` because Rust knows that the reference in `r` will
-always be valid while `x` is valid.
+Ở đây, `x` có lifetime `'b`, và trong trường hợp này nó lớn hơn `'a`. Điều này
+có nghĩa `r` có thể tham chiếu tới `x` vì Rust biết rằng reference trong `r` sẽ
+luôn hợp lệ trong khi `x` còn hợp lệ.
 
-Now that you know where the lifetimes of references are and how Rust analyzes
-lifetimes to ensure that references will always be valid, let’s explore generic
-lifetimes in function parameters and return values.
+Giờ khi bạn đã biết lifetime của reference nằm ở đâu và cách Rust phân tích
+lifetime để đảm bảo các reference luôn hợp lệ, hãy khám phá lifetime generic
+trong tham số và giá trị trả về của hàm.
 
-### Generic Lifetimes in Functions
+<a id="generic-lifetimes-in-functions"></a>
 
-We’ll write a function that returns the longer of two string slices. This
-function will take two string slices and return a single string slice. After
-we’ve implemented the `longest` function, the code in Listing 10-19 should
-print `The longest string is abcd`.
+### Lifetime Generic trong hàm
 
-<Listing number="10-19" file-name="src/main.rs" caption="A `main` function that calls the `longest` function to find the longer of two string slices">
+Chúng ta sẽ viết một hàm trả về string slice dài hơn trong hai string slice.
+Hàm này nhận vào hai string slice và trả về một string slice. Sau khi ta triển
+khai hàm `longest`, đoạn code ở Listing 10-19 sẽ in ra `The longest string is
+abcd`.
+
+<Listing number="10-19" file-name="src/main.rs" caption="Hàm `main` gọi hàm `longest` để tìm string slice dài hơn trong hai string slice">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-19/src/main.rs}}
@@ -120,17 +124,16 @@ print `The longest string is abcd`.
 
 </Listing>
 
-Note that we want the function to take string slices, which are references,
-rather than strings, because we don’t want the `longest` function to take
-ownership of its parameters. Refer to [“String Slices as
-Parameters”][string-slices-as-parameters]<!-- ignore --> in Chapter 4 for more
-discussion about why the parameters we use in Listing 10-19 are the ones we
-want.
+Lưu ý rằng ta muốn hàm nhận vào các string slice — vốn là reference — thay vì
+chuỗi, vì ta không muốn hàm `longest` lấy ownership của các tham số. Hãy xem lại
+mục [“String Slice làm tham số”][string-slices-as-parameters]<!-- ignore --> ở
+Chương 4 để đọc thêm thảo luận về lý do các tham số ta dùng trong Listing 10-19
+lại là thứ ta mong muốn.
 
-If we try to implement the `longest` function as shown in Listing 10-20, it
-won’t compile.
+Nếu thử triển khai hàm `longest` như trong Listing 10-20, code sẽ không biên
+dịch được.
 
-<Listing number="10-20" file-name="src/main.rs" caption="An implementation of the `longest` function that returns the longer of two string slices but does not yet compile">
+<Listing number="10-20" file-name="src/main.rs" caption="Một cách triển khai hàm `longest` trả về string slice dài hơn nhưng chưa biên dịch được">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-20/src/main.rs:here}}
@@ -138,46 +141,46 @@ won’t compile.
 
 </Listing>
 
-Instead, we get the following error that talks about lifetimes:
+Thay vào đó, ta nhận được lỗi sau nói về lifetime:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-20/output.txt}}
 ```
 
-The help text reveals that the return type needs a generic lifetime parameter
-on it because Rust can’t tell whether the reference being returned refers to
-`x` or `y`. Actually, we don’t know either, because the `if` block in the body
-of this function returns a reference to `x` and the `else` block returns a
-reference to `y`!
+Phần gợi ý cho thấy kiểu trả về cần có một tham số lifetime generic trên đó vì
+Rust không thể biết liệu reference được trả về là trỏ tới `x` hay `y`. Thực ra,
+chính chúng ta cũng không biết, vì khối `if` trong thân hàm này trả về reference
+tới `x` còn khối `else` lại trả về reference tới `y`!
 
-When we’re defining this function, we don’t know the concrete values that will
-be passed into this function, so we don’t know whether the `if` case or the
-`else` case will execute. We also don’t know the concrete lifetimes of the
-references that will be passed in, so we can’t look at the scopes as we did in
-Listings 10-17 and 10-18 to determine whether the reference we return will
-always be valid. The borrow checker can’t determine this either, because it
-doesn’t know how the lifetimes of `x` and `y` relate to the lifetime of the
-return value. To fix this error, we’ll add generic lifetime parameters that
-define the relationship between the references so that the borrow checker can
-perform its analysis.
+Khi đang định nghĩa hàm này, ta không biết các giá trị cụ thể sẽ được truyền vào
+hàm, nên cũng không biết nhánh `if` hay nhánh `else` sẽ thực thi. Ta cũng không
+biết các lifetime cụ thể của những reference sẽ được truyền vào, nên không thể
+nhìn vào các scope như đã làm ở Listing 10-17 và 10-18 để xác định xem reference
+trả về có luôn hợp lệ hay không. Borrow checker cũng không thể xác định được
+điều này, vì nó không biết lifetime của `x` và `y` liên hệ với lifetime của giá
+trị trả về như thế nào. Để sửa lỗi này, ta sẽ thêm các tham số lifetime generic
+nhằm định nghĩa mối quan hệ giữa các reference để borrow checker có thể thực hiện
+phân tích.
 
-### Lifetime Annotation Syntax
+<a id="lifetime-annotation-syntax"></a>
 
-Lifetime annotations don’t change how long any of the references live. Rather,
-they describe the relationships of the lifetimes of multiple references to each
-other without affecting the lifetimes. Just as functions can accept any type
-when the signature specifies a generic type parameter, functions can accept
-references with any lifetime by specifying a generic lifetime parameter.
+### Cú pháp chú thích Lifetime
 
-Lifetime annotations have a slightly unusual syntax: The names of lifetime
-parameters must start with an apostrophe (`'`) and are usually all lowercase
-and very short, like generic types. Most people use the name `'a` for the first
-lifetime annotation. We place lifetime parameter annotations after the `&` of a
-reference, using a space to separate the annotation from the reference’s type.
+Chú thích lifetime không làm thay đổi thời gian tồn tại của bất kỳ reference
+nào. Thay vào đó, chúng mô tả mối quan hệ giữa lifetime của nhiều reference với
+nhau mà không làm ảnh hưởng đến các lifetime ấy. Cũng giống như hàm có thể chấp
+nhận mọi kiểu khi chữ ký chỉ định một tham số kiểu generic, hàm có thể chấp
+nhận reference với mọi lifetime bằng cách chỉ định một tham số lifetime generic.
 
-Here are some examples—a reference to an `i32` without a lifetime parameter, a
-reference to an `i32` that has a lifetime parameter named `'a`, and a mutable
-reference to an `i32` that also has the lifetime `'a`:
+Chú thích lifetime có cú pháp hơi khác thường: tên của tham số lifetime phải bắt
+đầu bằng dấu nháy đơn (`'`) và thường viết thường toàn bộ cũng như rất ngắn,
+giống kiểu generic. Hầu hết mọi người dùng tên `'a` cho chú thích lifetime đầu
+tiên. Ta đặt chú thích tham số lifetime ngay sau dấu `&` của reference, dùng một
+dấu cách để tách phần chú thích khỏi kiểu của reference.
+
+Dưới đây là một vài ví dụ — một reference tới `i32` không có tham số lifetime,
+một reference tới `i32` có tham số lifetime tên `'a`, và một mutable reference
+tới `i32` cũng có lifetime `'a`:
 
 ```rust,ignore
 &i32        // a reference
@@ -185,28 +188,27 @@ reference to an `i32` that also has the lifetime `'a`:
 &'a mut i32 // a mutable reference with an explicit lifetime
 ```
 
-One lifetime annotation by itself doesn’t have much meaning, because the
-annotations are meant to tell Rust how generic lifetime parameters of multiple
-references relate to each other. Let’s examine how the lifetime annotations
-relate to each other in the context of the `longest` function.
+Một chú thích lifetime đứng một mình không mang nhiều ý nghĩa, vì các chú thích
+này dùng để cho Rust biết tham số lifetime generic của nhiều reference liên hệ
+với nhau ra sao. Hãy xem xét các chú thích lifetime liên hệ với nhau như thế nào
+trong ngữ cảnh của hàm `longest`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-function-signatures"></a>
 
-### In Function Signatures
+### Trong chữ ký hàm
 
-To use lifetime annotations in function signatures, we need to declare the
-generic lifetime parameters inside angle brackets between the function name and
-the parameter list, just as we did with generic type parameters.
+Để dùng chú thích lifetime trong chữ ký hàm, chúng ta cần khai báo các tham số
+lifetime generic bên trong cặp dấu ngoặc nhọn nằm giữa tên hàm và danh sách tham
+số, hệt như cách ta đã làm với tham số kiểu generic.
 
-We want the signature to express the following constraint: The returned
-reference will be valid as long as both of the parameters are valid. This is
-the relationship between lifetimes of the parameters and the return value.
-We’ll name the lifetime `'a` and then add it to each reference, as shown in
-Listing 10-21.
+Chúng ta muốn chữ ký diễn đạt ràng buộc sau: reference trả về sẽ hợp lệ lâu
+bằng cả hai tham số cùng hợp lệ. Đây chính là mối quan hệ giữa lifetime của các
+tham số và giá trị trả về. Ta sẽ đặt tên lifetime là `'a` rồi thêm nó vào mỗi
+reference, như minh hoạ ở Listing 10-21.
 
-<Listing number="10-21" file-name="src/main.rs" caption="The `longest` function definition specifying that all the references in the signature must have the same lifetime `'a`">
+<Listing number="10-21" file-name="src/main.rs" caption="Định nghĩa hàm `longest` chỉ rõ tất cả các reference trong chữ ký phải có cùng lifetime `'a`">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-21/src/main.rs:here}}
@@ -214,49 +216,46 @@ Listing 10-21.
 
 </Listing>
 
-This code should compile and produce the result we want when we use it with the
-`main` function in Listing 10-19.
+Đoạn code này sẽ biên dịch được và cho ra kết quả mong muốn khi ta dùng nó cùng
+hàm `main` ở Listing 10-19.
 
-The function signature now tells Rust that for some lifetime `'a`, the function
-takes two parameters, both of which are string slices that live at least as
-long as lifetime `'a`. The function signature also tells Rust that the string
-slice returned from the function will live at least as long as lifetime `'a`.
-In practice, it means that the lifetime of the reference returned by the
-`longest` function is the same as the smaller of the lifetimes of the values
-referred to by the function arguments. These relationships are what we want
-Rust to use when analyzing this code.
+Chữ ký hàm giờ đây báo cho Rust biết rằng với một lifetime `'a` nào đó, hàm
+nhận hai tham số, cả hai đều là string slice tồn tại ít nhất bằng lifetime `'a`.
+Chữ ký hàm cũng cho Rust biết rằng string slice được trả về từ hàm sẽ tồn tại ít
+nhất bằng lifetime `'a`. Trên thực tế, điều này có nghĩa là lifetime của
+reference do hàm `longest` trả về bằng với lifetime nhỏ hơn trong số lifetime
+của các giá trị mà đối số hàm tham chiếu tới. Những mối quan hệ này chính là
+thứ ta muốn Rust sử dụng khi phân tích đoạn code này.
 
-Remember, when we specify the lifetime parameters in this function signature,
-we’re not changing the lifetimes of any values passed in or returned. Rather,
-we’re specifying that the borrow checker should reject any values that don’t
-adhere to these constraints. Note that the `longest` function doesn’t need to
-know exactly how long `x` and `y` will live, only that some scope can be
-substituted for `'a` that will satisfy this signature.
+Hãy nhớ rằng, khi chỉ định các tham số lifetime trong chữ ký hàm này, ta không
+làm thay đổi lifetime của bất kỳ giá trị nào được truyền vào hay trả về. Thay
+vào đó, ta đang chỉ định rằng borrow checker phải từ chối mọi giá trị không
+tuân thủ các ràng buộc này. Lưu ý rằng hàm `longest` không cần biết chính xác
+`x` và `y` sẽ tồn tại bao lâu, chỉ cần tồn tại một scope nào đó có thể thay thế
+cho `'a` và thoả mãn chữ ký này.
 
-When annotating lifetimes in functions, the annotations go in the function
-signature, not in the function body. The lifetime annotations become part of
-the contract of the function, much like the types in the signature. Having
-function signatures contain the lifetime contract means the analysis the Rust
-compiler does can be simpler. If there’s a problem with the way a function is
-annotated or the way it is called, the compiler errors can point to the part of
-our code and the constraints more precisely. If, instead, the Rust compiler
-made more inferences about what we intended the relationships of the lifetimes
-to be, the compiler might only be able to point to a use of our code many steps
-away from the cause of the problem.
+Khi chú thích lifetime trong hàm, các chú thích nằm ở chữ ký hàm chứ không nằm
+trong thân hàm. Các chú thích lifetime trở thành một phần của giao kèo hàm,
+giống như các kiểu trong chữ ký vậy. Việc đặt giao kèo lifetime trong chữ ký
+hàm giúp phép phân tích của compiler Rust trở nên đơn giản hơn. Nếu có vấn đề
+với cách một hàm được chú thích hoặc cách nó được gọi, thông báo lỗi của
+compiler có thể chỉ ra chính xác hơn phần code và các ràng buộc liên quan. Ngược
+lại, nếu compiler Rust tự suy luận nhiều hơn về mối quan hệ lifetime mà ta dự
+định, compiler có thể chỉ chỉ ra được chỗ sử dụng code cách nguyên nhân gốc rễ
+rất nhiều bước.
 
-When we pass concrete references to `longest`, the concrete lifetime that is
-substituted for `'a` is the part of the scope of `x` that overlaps with the
-scope of `y`. In other words, the generic lifetime `'a` will get the concrete
-lifetime that is equal to the smaller of the lifetimes of `x` and `y`. Because
-we’ve annotated the returned reference with the same lifetime parameter `'a`,
-the returned reference will also be valid for the length of the smaller of the
-lifetimes of `x` and `y`.
+Khi ta truyền các reference cụ thể vào `longest`, lifetime cụ thể được thay thế
+cho `'a` là phần giao nhau giữa scope của `x` và scope của `y`. Nói cách khác,
+lifetime generic `'a` sẽ nhận lifetime cụ thể bằng với lifetime nhỏ hơn trong
+hai lifetime của `x` và `y`. Vì ta đã chú thích reference trả về với cùng tham
+số lifetime `'a`, reference trả về cũng sẽ hợp lệ trong khoảng thời gian bằng
+lifetime nhỏ hơn của `x` và `y`.
 
-Let’s look at how the lifetime annotations restrict the `longest` function by
-passing in references that have different concrete lifetimes. Listing 10-22 is
-a straightforward example.
+Hãy xem các chú thích lifetime ràng buộc hàm `longest` như thế nào khi truyền
+vào những reference có lifetime cụ thể khác nhau. Listing 10-22 là một ví dụ
+trực quan.
 
-<Listing number="10-22" file-name="src/main.rs" caption="Using the `longest` function with references to `String` values that have different concrete lifetimes">
+<Listing number="10-22" file-name="src/main.rs" caption="Sử dụng hàm `longest` với các reference tới những giá trị `String` có lifetime cụ thể khác nhau">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-22/src/main.rs:here}}
@@ -264,21 +263,19 @@ a straightforward example.
 
 </Listing>
 
-In this example, `string1` is valid until the end of the outer scope, `string2`
-is valid until the end of the inner scope, and `result` references something
-that is valid until the end of the inner scope. Run this code and you’ll see
-that the borrow checker approves; it will compile and print `The longest string
-is long string is long`.
+Trong ví dụ này, `string1` hợp lệ cho đến hết scope bên ngoài, `string2` hợp lệ
+cho đến hết scope bên trong, và `result` tham chiếu tới thứ hợp lệ cho đến hết
+scope bên trong. Chạy đoạn code này và bạn sẽ thấy borrow checker chấp thuận; nó
+sẽ biên dịch và in ra `The longest string is long string is long`.
 
-Next, let’s try an example that shows that the lifetime of the reference in
-`result` must be the smaller lifetime of the two arguments. We’ll move the
-declaration of the `result` variable outside the inner scope but leave the
-assignment of the value to the `result` variable inside the scope with
-`string2`. Then, we’ll move the `println!` that uses `result` to outside the
-inner scope, after the inner scope has ended. The code in Listing 10-23 will
-not compile.
+Tiếp theo, hãy thử một ví dụ cho thấy lifetime của reference trong `result` bắt
+buộc phải là lifetime nhỏ hơn của hai đối số. Ta sẽ dời phần khai báo biến
+`result` ra ngoài scope bên trong nhưng giữ nguyên việc gán giá trị cho biến
+`result` ở bên trong scope cùng với `string2`. Sau đó, ta chuyển `println!` có
+dùng `result` ra ngoài scope bên trong, sau khi scope bên trong đã kết thúc.
+Đoạn code ở Listing 10-23 sẽ không biên dịch được.
 
-<Listing number="10-23" file-name="src/main.rs" caption="Attempting to use `result` after `string2` has gone out of scope">
+<Listing number="10-23" file-name="src/main.rs" caption="Cố sử dụng `result` sau khi `string2` đã ra khỏi scope">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-23/src/main.rs:here}}
@@ -286,42 +283,41 @@ not compile.
 
 </Listing>
 
-When we try to compile this code, we get this error:
+Khi thử biên dịch đoạn code này, ta nhận được lỗi sau:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-23/output.txt}}
 ```
 
-The error shows that for `result` to be valid for the `println!` statement,
-`string2` would need to be valid until the end of the outer scope. Rust knows
-this because we annotated the lifetimes of the function parameters and return
-values using the same lifetime parameter `'a`.
+Lỗi này cho thấy để `result` hợp lệ cho câu lệnh `println!`, `string2` cần phải
+hợp lệ cho đến hết scope bên ngoài. Rust biết điều này vì ta đã chú thích
+lifetime của các tham số hàm và giá trị trả về bằng cùng một tham số lifetime
+`'a`.
 
-As humans, we can look at this code and see that `string1` is longer than
-`string2`, and therefore, `result` will contain a reference to `string1`.
-Because `string1` has not gone out of scope yet, a reference to `string1` will
-still be valid for the `println!` statement. However, the compiler can’t see
-that the reference is valid in this case. We’ve told Rust that the lifetime of
-the reference returned by the `longest` function is the same as the smaller of
-the lifetimes of the references passed in. Therefore, the borrow checker
-disallows the code in Listing 10-23 as possibly having an invalid reference.
+Với tư cách con người, ta có thể nhìn vào đoạn code này và thấy rằng `string1`
+dài hơn `string2`, và do đó `result` sẽ chứa một reference tới `string1`. Vì
+`string1` chưa ra khỏi scope, một reference tới `string1` vẫn sẽ hợp lệ tại câu
+lệnh `println!`. Tuy nhiên, compiler không thể nhìn thấy rằng reference này hợp
+lệ trong trường hợp đó. Ta đã nói với Rust rằng lifetime của reference do hàm
+`longest` trả về bằng với lifetime nhỏ hơn trong số các reference truyền vào. Vì
+vậy, borrow checker từ chối đoạn code ở Listing 10-23 vì có khả năng tạo ra một
+reference không hợp lệ.
 
-Try designing more experiments that vary the values and lifetimes of the
-references passed in to the `longest` function and how the returned reference
-is used. Make hypotheses about whether or not your experiments will pass the
-borrow checker before you compile; then, check to see if you’re right!
+Hãy thử tự thiết kế thêm nhiều thử nghiệm thay đổi giá trị và lifetime của các
+reference truyền vào hàm `longest` cũng như cách sử dụng reference trả về. Đặt
+giả thuyết xem các thử nghiệm của bạn có qua được borrow checker trước khi biên
+dịch hay không; sau đó kiểm tra xem bạn đoán đúng không!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="thinking-in-terms-of-lifetimes"></a>
 
-### Relationships
+### Mối quan hệ giữa các Lifetime
 
-The way in which you need to specify lifetime parameters depends on what your
-function is doing. For example, if we changed the implementation of the
-`longest` function to always return the first parameter rather than the longest
-string slice, we wouldn’t need to specify a lifetime on the `y` parameter. The
-following code will compile:
+Cách bạn cần chỉ định tham số lifetime phụ thuộc vào việc hàm của bạn đang làm
+gì. Ví dụ, nếu ta thay đổi phần triển khai của hàm `longest` để luôn trả về tham
+số đầu tiên thay vì string slice dài hơn, ta sẽ không cần chỉ định lifetime trên
+tham số `y`. Đoạn code sau đây sẽ biên dịch được:
 
 <Listing file-name="src/main.rs">
 
@@ -331,17 +327,16 @@ following code will compile:
 
 </Listing>
 
-We’ve specified a lifetime parameter `'a` for the parameter `x` and the return
-type, but not for the parameter `y`, because the lifetime of `y` does not have
-any relationship with the lifetime of `x` or the return value.
+Ta đã chỉ định tham số lifetime `'a` cho tham số `x` và kiểu trả về, nhưng
+không chỉ định cho tham số `y`, vì lifetime của `y` chẳng có mối quan hệ nào
+với lifetime của `x` hay giá trị trả về.
 
-When returning a reference from a function, the lifetime parameter for the
-return type needs to match the lifetime parameter for one of the parameters. If
-the reference returned does _not_ refer to one of the parameters, it must refer
-to a value created within this function. However, this would be a dangling
-reference because the value will go out of scope at the end of the function.
-Consider this attempted implementation of the `longest` function that won’t
-compile:
+Khi trả về một reference từ một hàm, tham số lifetime của kiểu trả về cần khớp
+với tham số lifetime của một trong các tham số đầu vào. Nếu reference được trả
+về _không_ trỏ tới bất kỳ tham số nào, nó hẳn phải trỏ tới một giá trị được tạo
+ra bên trong chính hàm đó. Tuy nhiên, đây sẽ là một dangling reference vì giá
+trị ấy sẽ ra khỏi scope khi hàm kết thúc. Hãy xét thử nghiệm triển khai hàm
+`longest` dưới đây vốn sẽ không biên dịch được:
 
 <Listing file-name="src/main.rs">
 
@@ -351,40 +346,38 @@ compile:
 
 </Listing>
 
-Here, even though we’ve specified a lifetime parameter `'a` for the return
-type, this implementation will fail to compile because the return value
-lifetime is not related to the lifetime of the parameters at all. Here is the
-error message we get:
+Ở đây, dù đã chỉ định tham số lifetime `'a` cho kiểu trả về, bản triển khai này
+vẫn thất bại khi biên dịch vì lifetime của giá trị trả về hoàn toàn không liên
+quan gì tới lifetime của các tham số. Đây là thông báo lỗi ta nhận được:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-09-unrelated-lifetime/output.txt}}
 ```
 
-The problem is that `result` goes out of scope and gets cleaned up at the end
-of the `longest` function. We’re also trying to return a reference to `result`
-from the function. There is no way we can specify lifetime parameters that
-would change the dangling reference, and Rust won’t let us create a dangling
-reference. In this case, the best fix would be to return an owned data type
-rather than a reference so that the calling function is then responsible for
-cleaning up the value.
+Vấn đề là `result` ra khỏi scope và bị dọn dẹp khi hàm `longest` kết thúc. Ta
+lại cố trả về một reference tới `result` từ hàm đó. Không có cách nào chỉ định
+tham số lifetime để thay đổi được bản chất dangling reference này, và Rust sẽ
+không cho phép ta tạo ra dangling reference. Trong trường hợp này, cách sửa tốt
+nhất là trả về một kiểu dữ liệu có ownership thay vì một reference để hàm gọi tự
+chịu trách nhiệm dọn dẹp giá trị đó.
 
-Ultimately, lifetime syntax is about connecting the lifetimes of various
-parameters and return values of functions. Once they’re connected, Rust has
-enough information to allow memory-safe operations and disallow operations that
-would create dangling pointers or otherwise violate memory safety.
+Rốt cuộc, cú pháp lifetime là để kết nối lifetime của các tham số khác nhau và
+giá trị trả về của hàm. Một khi chúng đã được kết nối, Rust có đủ thông tin để
+cho phép các thao tác an toàn bộ nhớ và ngăn chặn các thao tác có thể tạo ra
+dangling pointer hoặc vi phạm an toàn bộ nhớ theo cách khác.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-struct-definitions"></a>
 
-### In Struct Definitions
+### Trong định nghĩa Struct
 
-So far, the structs we’ve defined all hold owned types. We can define structs
-to hold references, but in that case, we would need to add a lifetime
-annotation on every reference in the struct’s definition. Listing 10-24 has a
-struct named `ImportantExcerpt` that holds a string slice.
+Cho đến giờ, các struct mà ta đã định nghĩa đều chỉ chứa các kiểu có ownership.
+Ta có thể định nghĩa struct chứa các reference, nhưng trong trường hợp đó, ta
+cần thêm chú thích lifetime lên mọi reference trong định nghĩa struct. Listing
+10-24 có một struct tên `ImportantExcerpt` chứa một string slice.
 
-<Listing number="10-24" file-name="src/main.rs" caption="A struct that holds a reference, requiring a lifetime annotation">
+<Listing number="10-24" file-name="src/main.rs" caption="Một struct chứa một reference, đòi hỏi phải có chú thích lifetime">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-24/src/main.rs}}
@@ -392,28 +385,29 @@ struct named `ImportantExcerpt` that holds a string slice.
 
 </Listing>
 
-This struct has the single field `part` that holds a string slice, which is a
-reference. As with generic data types, we declare the name of the generic
-lifetime parameter inside angle brackets after the name of the struct so that
-we can use the lifetime parameter in the body of the struct definition. This
-annotation means an instance of `ImportantExcerpt` can’t outlive the reference
-it holds in its `part` field.
+Struct này có một trường duy nhất là `part` chứa một string slice — tức là một
+reference. Giống như với kiểu dữ liệu generic, ta khai báo tên tham số lifetime
+generic bên trong cặp dấu ngoặc nhọn sau tên struct để có thể dùng tham số
+lifetime đó trong thân định nghĩa struct. Chú thích này có nghĩa là một thể
+hiện của `ImportantExcerpt` không thể tồn tại lâu hơn reference mà nó nắm giữ
+trong trường `part`.
 
-The `main` function here creates an instance of the `ImportantExcerpt` struct
-that holds a reference to the first sentence of the `String` owned by the
-variable `novel`. The data in `novel` exists before the `ImportantExcerpt`
-instance is created. In addition, `novel` doesn’t go out of scope until after
-the `ImportantExcerpt` goes out of scope, so the reference in the
-`ImportantExcerpt` instance is valid.
+Hàm `main` ở đây tạo một thể hiện của struct `ImportantExcerpt` giữ một
+reference tới câu đầu tiên của `String` thuộc sở hữu của biến `novel`. Dữ liệu
+trong `novel` tồn tại từ trước khi thể hiện `ImportantExcerpt` được tạo. Ngoài
+ra, `novel` không ra khỏi scope cho đến tận sau khi `ImportantExcerpt` đã ra
+khỏi scope, nên reference bên trong thể hiện `ImportantExcerpt` là hợp lệ.
 
-### Lifetime Elision
+<a id="lifetime-elision"></a>
 
-You’ve learned that every reference has a lifetime and that you need to specify
-lifetime parameters for functions or structs that use references. However, we
-had a function in Listing 4-9, shown again in Listing 10-25, that compiled
-without lifetime annotations.
+### Lược bỏ Lifetime (Lifetime Elision)
 
-<Listing number="10-25" file-name="src/lib.rs" caption="A function we defined in Listing 4-9 that compiled without lifetime annotations, even though the parameter and return type are references">
+Bạn đã học rằng mọi reference đều có một lifetime và bạn cần chỉ định các tham
+số lifetime cho hàm hoặc struct có dùng reference. Tuy nhiên, chúng ta từng có
+một hàm ở Listing 4-9, được hiển thị lại trong Listing 10-25, đã biên dịch mà
+không cần chú thích lifetime nào.
+
+<Listing number="10-25" file-name="src/lib.rs" caption="Một hàm ta đã định nghĩa ở Listing 4-9 biên dịch được mà không cần chú thích lifetime, dù tham số và kiểu trả về đều là reference">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-25/src/main.rs:here}}
@@ -421,220 +415,223 @@ without lifetime annotations.
 
 </Listing>
 
-The reason this function compiles without lifetime annotations is historical:
-In early versions (pre-1.0) of Rust, this code wouldn’t have compiled, because
-every reference needed an explicit lifetime. At that time, the function
-signature would have been written like this:
+Lý do hàm này biên dịch được mà không cần chú thích lifetime mang tính lịch sử:
+ở các phiên bản sớm (trước 1.0) của Rust, đoạn code này sẽ không biên dịch được,
+vì mọi reference đều cần một lifetime tường minh. Khi đó, chữ ký hàm hẳn phải
+viết như thế này:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &'a str {
 ```
 
-After writing a lot of Rust code, the Rust team found that Rust programmers
-were entering the same lifetime annotations over and over in particular
-situations. These situations were predictable and followed a few deterministic
-patterns. The developers programmed these patterns into the compiler’s code so
-that the borrow checker could infer the lifetimes in these situations and
-wouldn’t need explicit annotations.
+Sau khi viết rất nhiều code Rust, đội ngũ Rust nhận thấy các lập trình viên Rust
+cứ phải nhập đi nhập lại cùng những chú thích lifetime giống hệt nhau trong một
+số tình huống nhất định. Những tình huống này có thể dự đoán trước và tuân theo
+vài khuôn mẫu tất định. Các nhà phát triển đã lập trình sẵn những khuôn mẫu này
+vào code của compiler để borrow checker có thể suy luận các lifetime trong những
+tình huống đó mà không cần chú thích tường minh.
 
-This piece of Rust history is relevant because it’s possible that more
-deterministic patterns will emerge and be added to the compiler. In the future,
-even fewer lifetime annotations might be required.
+Mảnh lịch sử này của Rust đáng chú ý vì hoàn toàn có thể trong tương lai sẽ xuất
+hiện thêm những khuôn mẫu tất định khác và được đưa vào compiler. Sau này, có
+lẽ ta sẽ cần viết ít chú thích lifetime hơn nữa.
 
-The patterns programmed into Rust’s analysis of references are called the
-_lifetime elision rules_. These aren’t rules for programmers to follow; they’re
-a set of particular cases that the compiler will consider, and if your code
-fits these cases, you don’t need to write the lifetimes explicitly.
+Những khuôn mẫu được lập trình sẵn vào bộ phân tích reference của Rust được gọi
+là các _quy tắc lược bỏ lifetime_ (_lifetime elision rules_). Đây không phải là
+quy tắc bắt lập trình viên phải tuân theo; chúng là tập hợp các trường hợp cụ
+thể mà compiler sẽ xem xét, và nếu code của bạn khớp với các trường hợp đó, bạn
+không cần viết lifetime một cách tường minh.
 
-The elision rules don’t provide full inference. If there is still ambiguity
-about what lifetimes the references have after Rust applies the rules, the
-compiler won’t guess what the lifetime of the remaining references should be.
-Instead of guessing, the compiler will give you an error that you can resolve
-by adding the lifetime annotations.
+Các quy tắc lược bỏ không cung cấp khả năng suy luận toàn phần. Nếu vẫn còn sự
+mơ hồ về lifetime của các reference sau khi Rust đã áp dụng các quy tắc,
+compiler sẽ không đoán mò lifetime của các reference còn lại. Thay vì đoán,
+compiler sẽ báo lỗi để bạn tự giải quyết bằng cách thêm chú thích lifetime.
 
-Lifetimes on function or method parameters are called _input lifetimes_, and
-lifetimes on return values are called _output lifetimes_.
+Lifetime trên các tham số của hàm hoặc method được gọi là _input lifetime_, còn
+lifetime trên các giá trị trả về được gọi là _output lifetime_.
 
-The compiler uses three rules to figure out the lifetimes of the references
-when there aren’t explicit annotations. The first rule applies to input
-lifetimes, and the second and third rules apply to output lifetimes. If the
-compiler gets to the end of the three rules and there are still references for
-which it can’t figure out lifetimes, the compiler will stop with an error.
-These rules apply to `fn` definitions as well as `impl` blocks.
+Compiler sử dụng ba quy tắc để tìm ra lifetime của các reference khi không có
+chú thích tường minh. Quy tắc thứ nhất áp dụng cho input lifetime, còn quy tắc
+thứ hai và thứ ba áp dụng cho output lifetime. Nếu compiler đi hết cả ba quy
+tắc mà vẫn còn những reference chưa xác định được lifetime, compiler sẽ dừng lại
+và báo lỗi. Những quy tắc này áp dụng cho cả định nghĩa `fn` lẫn các khối `impl`.
 
-The first rule is that the compiler assigns a lifetime parameter to each
-parameter that’s a reference. In other words, a function with one parameter
-gets one lifetime parameter: `fn foo<'a>(x: &'a i32)`; a function with two
-parameters gets two separate lifetime parameters: `fn foo<'a, 'b>(x: &'a i32,
-y: &'b i32)`; and so on.
+Quy tắc thứ nhất là compiler gán một tham số lifetime cho mỗi tham số là
+reference. Nói cách khác, một hàm có một tham số nhận một tham số lifetime:
+`fn foo<'a>(x: &'a i32)`; một hàm có hai tham số nhận hai tham số lifetime riêng
+biệt: `fn foo<'a, 'b>(x: &'a i32, y: &'b i32)`; và cứ thế.
 
-The second rule is that, if there is exactly one input lifetime parameter, that
-lifetime is assigned to all output lifetime parameters: `fn foo<'a>(x: &'a i32)
--> &'a i32`.
+Quy tắc thứ hai là nếu chỉ có đúng một tham số input lifetime, lifetime đó được
+gán cho toàn bộ các tham số output lifetime: `fn foo<'a>(x: &'a i32) -> &'a i32`.
 
-The third rule is that, if there are multiple input lifetime parameters, but
-one of them is `&self` or `&mut self` because this is a method, the lifetime of
-`self` is assigned to all output lifetime parameters. This third rule makes
-methods much nicer to read and write because fewer symbols are necessary.
+Quy tắc thứ ba là nếu có nhiều tham số input lifetime, nhưng một trong số chúng
+là `&self` hoặc `&mut self` vì đây là một method, thì lifetime của `self` được
+gán cho toàn bộ các tham số output lifetime. Quy tắc thứ ba này giúp các method
+dễ đọc và dễ viết hơn nhiều vì cần ít ký hiệu hơn.
 
-Let’s pretend we’re the compiler. We’ll apply these rules to figure out the
-lifetimes of the references in the signature of the `first_word` function in
-Listing 10-25. The signature starts without any lifetimes associated with the
-references:
+Hãy thử đóng vai compiler. Chúng ta sẽ áp dụng các quy tắc này để tìm ra
+lifetime của các reference trong chữ ký của hàm `first_word` ở Listing 10-25.
+Chữ ký ban đầu chưa có lifetime nào gắn với các reference:
 
 ```rust,ignore
 fn first_word(s: &str) -> &str {
 ```
 
-Then, the compiler applies the first rule, which specifies that each parameter
-gets its own lifetime. We’ll call it `'a` as usual, so now the signature is
-this:
+Sau đó, compiler áp dụng quy tắc thứ nhất, quy định rằng mỗi tham số nhận một
+lifetime riêng. Như thường lệ ta gọi nó là `'a`, nên chữ ký giờ trở thành:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &str {
 ```
 
-The second rule applies because there is exactly one input lifetime. The second
-rule specifies that the lifetime of the one input parameter gets assigned to
-the output lifetime, so the signature is now this:
+Quy tắc thứ hai được áp dụng vì có đúng một input lifetime. Quy tắc thứ hai quy
+định rằng lifetime của tham số đầu vào duy nhất đó được gán cho output
+lifetime, nên chữ ký bây giờ là:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &'a str {
 ```
 
-Now all the references in this function signature have lifetimes, and the
-compiler can continue its analysis without needing the programmer to annotate
-the lifetimes in this function signature.
+Giờ thì tất cả các reference trong chữ ký hàm này đều đã có lifetime, và
+compiler có thể tiếp tục phân tích mà không cần lập trình viên phải chú thích
+lifetime trong chữ ký hàm này.
 
-Let’s look at another example, this time using the `longest` function that had
-no lifetime parameters when we started working with it in Listing 10-20:
+Hãy xem một ví dụ khác, lần này dùng hàm `longest` vốn chưa có tham số lifetime
+nào khi ta mới bắt đầu làm việc với nó ở Listing 10-20:
 
 ```rust,ignore
 fn longest(x: &str, y: &str) -> &str {
 ```
 
-Let’s apply the first rule: Each parameter gets its own lifetime. This time we
-have two parameters instead of one, so we have two lifetimes:
+Hãy áp dụng quy tắc thứ nhất: mỗi tham số nhận một lifetime riêng. Lần này ta có
+hai tham số thay vì một, nên ta có hai lifetime:
 
 ```rust,ignore
 fn longest<'a, 'b>(x: &'a str, y: &'b str) -> &str {
 ```
 
-You can see that the second rule doesn’t apply, because there is more than one
-input lifetime. The third rule doesn’t apply either, because `longest` is a
-function rather than a method, so none of the parameters are `self`. After
-working through all three rules, we still haven’t figured out what the return
-type’s lifetime is. This is why we got an error trying to compile the code in
-Listing 10-20: The compiler worked through the lifetime elision rules but still
-couldn’t figure out all the lifetimes of the references in the signature.
+Bạn có thể thấy quy tắc thứ hai không áp dụng được, vì có nhiều hơn một input
+lifetime. Quy tắc thứ ba cũng không áp dụng được, vì `longest` là một hàm chứ
+không phải method, nên không có tham số nào là `self`. Sau khi chạy qua cả ba
+quy tắc, ta vẫn chưa xác định được lifetime của kiểu trả về là gì. Đây là lý do
+chúng ta gặp lỗi khi cố biên dịch đoạn code ở Listing 10-20: compiler đã chạy
+qua các quy tắc lược bỏ lifetime nhưng vẫn không thể xác định hết lifetime của
+tất cả các reference trong chữ ký.
 
-Because the third rule really only applies in method signatures, we’ll look at
-lifetimes in that context next to see why the third rule means we don’t have to
-annotate lifetimes in method signatures very often.
+Vì quy tắc thứ ba thực chất chỉ áp dụng trong chữ ký method, tiếp theo chúng ta
+sẽ xem xét lifetime trong ngữ cảnh đó để hiểu vì sao quy tắc thứ ba giúp ta rất
+ít khi phải chú thích lifetime trong chữ ký method.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-method-definitions"></a>
 
-### In Method Definitions
+### Trong định nghĩa Method
 
-When we implement methods on a struct with lifetimes, we use the same syntax as
-that of generic type parameters, as shown in Listing 10-11. Where we declare
-and use the lifetime parameters depends on whether they’re related to the
-struct fields or the method parameters and return values.
+Khi triển khai các method trên một struct có lifetime, chúng ta dùng cùng cú
+pháp như với tham số kiểu generic, như đã thấy ở Listing 10-11. Nơi ta khai báo
+và sử dụng các tham số lifetime phụ thuộc vào việc chúng liên quan tới các
+trường của struct hay tới tham số và giá trị trả về của method.
 
-Lifetime names for struct fields always need to be declared after the `impl`
-keyword and then used after the struct’s name because those lifetimes are part
-of the struct’s type.
+Tên lifetime cho các trường của struct luôn phải được khai báo sau từ khoá
+`impl` và sau đó được dùng tiếp sau tên struct, bởi vì những lifetime đó là một
+phần thuộc về kiểu của struct.
 
-In method signatures inside the `impl` block, references might be tied to the
-lifetime of references in the struct’s fields, or they might be independent. In
-addition, the lifetime elision rules often make it so that lifetime annotations
-aren’t necessary in method signatures. Let’s look at some examples using the
-struct named `ImportantExcerpt` that we defined in Listing 10-24.
+Trong chữ ký method bên trong khối `impl`, các reference có thể gắn với lifetime
+của các reference trong trường của struct, hoặc có thể độc lập. Ngoài ra, các
+quy tắc lược bỏ lifetime thường giúp ta không cần chú thích lifetime trong chữ
+ký method. Hãy xem vài ví dụ sử dụng struct tên `ImportantExcerpt` mà ta đã định
+nghĩa ở Listing 10-24.
 
-First, we’ll use a method named `level` whose only parameter is a reference to
-`self` and whose return value is an `i32`, which is not a reference to anything:
+Đầu tiên, ta sẽ dùng một method tên `level` có tham số duy nhất là một
+reference tới `self` và giá trị trả về là một `i32`, vốn không phải reference
+tới bất cứ thứ gì:
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-10-lifetimes-on-methods/src/main.rs:1st}}
 ```
 
-The lifetime parameter declaration after `impl` and its use after the type name
-are required, but because of the first elision rule, we’re not required to
-annotate the lifetime of the reference to `self`.
+Phần khai báo tham số lifetime sau `impl` và việc sử dụng nó sau tên kiểu là bắt
+buộc, nhưng nhờ quy tắc lược bỏ thứ nhất, ta không cần phải chú thích lifetime
+cho reference tới `self`.
 
-Here is an example where the third lifetime elision rule applies:
+Đây là một ví dụ nơi quy tắc lược bỏ lifetime thứ ba được áp dụng:
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-10-lifetimes-on-methods/src/main.rs:3rd}}
 ```
 
-There are two input lifetimes, so Rust applies the first lifetime elision rule
-and gives both `&self` and `announcement` their own lifetimes. Then, because
-one of the parameters is `&self`, the return type gets the lifetime of `&self`,
-and all lifetimes have been accounted for.
+Có hai input lifetime, nên Rust áp dụng quy tắc lược bỏ lifetime thứ nhất và cấp
+cho cả `&self` lẫn `announcement` các lifetime riêng của chúng. Sau đó, vì một
+trong các tham số là `&self`, kiểu trả về nhận lifetime của `&self`, và mọi
+lifetime đều đã được xác định đầy đủ.
 
-### The Static Lifetime
+<a id="the-static-lifetime"></a>
 
-One special lifetime we need to discuss is `'static`, which denotes that the
-affected reference _can_ live for the entire duration of the program. All
-string literals have the `'static` lifetime, which we can annotate as follows:
+### Static Lifetime
+
+Một lifetime đặc biệt chúng ta cần bàn tới là `'static`, biểu thị rằng
+reference chịu tác động _có thể_ tồn tại trong toàn bộ thời gian chạy của chương
+trình. Tất cả các string literal đều có lifetime `'static`, mà ta có thể chú
+thích như sau:
 
 ```rust
 let s: &'static str = "I have a static lifetime.";
 ```
 
-The text of this string is stored directly in the program’s binary, which is
-always available. Therefore, the lifetime of all string literals is `'static`.
+Văn bản của chuỗi này được lưu trực tiếp trong file nhị phân của chương trình,
+vốn luôn sẵn sàng. Do đó, lifetime của mọi string literal là `'static`.
 
-You might see suggestions in error messages to use the `'static` lifetime. But
-before specifying `'static` as the lifetime for a reference, think about
-whether or not the reference you have actually lives the entire lifetime of
-your program, and whether you want it to. Most of the time, an error message
-suggesting the `'static` lifetime results from attempting to create a dangling
-reference or a mismatch of the available lifetimes. In such cases, the solution
-is to fix those problems, not to specify the `'static` lifetime.
+Bạn có thể bắt gặp gợi ý trong các thông báo lỗi khuyên dùng lifetime `'static`.
+Nhưng trước khi chỉ định `'static` làm lifetime cho một reference, hãy nghĩ kỹ
+xem reference bạn đang có có thực sự tồn tại suốt toàn bộ thời gian chạy của
+chương trình hay không, và bạn có muốn điều đó không. Phần lớn thời gian, thông
+báo lỗi gợi ý lifetime `'static` xuất phát từ việc bạn đang cố tạo một dangling
+reference hoặc có sự không khớp giữa các lifetime hiện có. Trong những trường
+hợp như vậy, giải pháp là sửa các vấn đề đó chứ không phải chỉ định lifetime
+`'static`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="generic-type-parameters-trait-bounds-and-lifetimes-together"></a>
 
-## Generic Type Parameters, Trait Bounds, and Lifetimes
+## Tham số kiểu Generic, Trait Bound và Lifetime
 
-Let’s briefly look at the syntax of specifying generic type parameters, trait
-bounds, and lifetimes all in one function!
+Hãy xem nhanh cú pháp chỉ định đồng thời tham số kiểu generic, trait bound và
+lifetime ngay trong cùng một hàm!
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-11-generics-traits-and-lifetimes/src/main.rs:here}}
 ```
 
-This is the `longest` function from Listing 10-21 that returns the longer of
-two string slices. But now it has an extra parameter named `ann` of the generic
-type `T`, which can be filled in by any type that implements the `Display`
-trait as specified by the `where` clause. This extra parameter will be printed
-using `{}`, which is why the `Display` trait bound is necessary. Because
-lifetimes are a type of generic, the declarations of the lifetime parameter
-`'a` and the generic type parameter `T` go in the same list inside the angle
-brackets after the function name.
+Đây là hàm `longest` từ Listing 10-21 trả về string slice dài hơn trong hai
+string slice. Nhưng giờ nó có thêm một tham số tên `ann` thuộc kiểu generic `T`,
+có thể được điền vào bởi bất kỳ kiểu nào triển khai trait `Display` như đã chỉ
+định trong mệnh đề `where`. Tham số thêm vào này sẽ được in ra bằng `{}`, đó là
+lý do trait bound `Display` là cần thiết. Vì lifetime là một dạng generic, phần
+khai báo tham số lifetime `'a` và tham số kiểu generic `T` nằm chung trong cùng
+danh sách bên trong cặp dấu ngoặc nhọn sau tên hàm.
 
-## Summary
+<a id="summary"></a>
 
-We covered a lot in this chapter! Now that you know about generic type
-parameters, traits and trait bounds, and generic lifetime parameters, you’re
-ready to write code without repetition that works in many different situations.
-Generic type parameters let you apply the code to different types. Traits and
-trait bounds ensure that even though the types are generic, they’ll have the
-behavior the code needs. You learned how to use lifetime annotations to ensure
-that this flexible code won’t have any dangling references. And all of this
-analysis happens at compile time, which doesn’t affect runtime performance!
+## Tổng kết
 
-Believe it or not, there is much more to learn on the topics we discussed in
-this chapter: Chapter 18 discusses trait objects, which are another way to use
-traits. There are also more complex scenarios involving lifetime annotations
-that you will only need in very advanced scenarios; for those, you should read
-the [Rust Reference][reference]. But next, you’ll learn how to write tests in
-Rust so that you can make sure your code is working the way it should.
+Chúng ta đã đi qua rất nhiều nội dung trong chương này! Giờ khi bạn đã biết về
+tham số kiểu generic, trait và trait bound, cũng như tham số lifetime generic,
+bạn đã sẵn sàng viết code không bị lặp lại và hoạt động trong nhiều tình huống
+khác nhau. Tham số kiểu generic cho phép bạn áp dụng đoạn code cho các kiểu khác
+nhau. Trait và trait bound đảm bảo rằng dù các kiểu có tính generic, chúng vẫn
+sở hữu hành vi mà code cần. Bạn đã học cách dùng chú thích lifetime để đảm bảo
+đoạn code linh hoạt này không chứa bất kỳ dangling reference nào. Và toàn bộ
+phép phân tích này đều diễn ra tại thời điểm biên dịch, không làm ảnh hưởng đến
+hiệu năng lúc runtime!
+
+Dù bạn có tin hay không, vẫn còn rất nhiều điều để học về các chủ đề chúng ta đã
+thảo luận trong chương này: Chương 18 bàn về trait object, một cách khác để sử
+dụng trait. Ngoài ra còn có những kịch bản phức tạp hơn liên quan đến chú thích
+lifetime mà bạn sẽ chỉ cần tới trong các tình huống rất nâng cao; đối với những
+trường hợp đó, bạn nên đọc tài liệu [Rust Reference][reference]. Nhưng tiếp theo,
+bạn sẽ học cách viết test trong Rust để chắc chắn rằng code của bạn đang hoạt
+động đúng như mong muốn.
 
 [references-and-borrowing]: ch04-02-references-and-borrowing.html#references-and-borrowing
 [string-slices-as-parameters]: ch04-03-slices.html#string-slices-as-parameters

@@ -8,11 +8,11 @@
       "wave": 0,
       "line_count": 30,
       "source_sha256": "dee71368181be7082a1b1d658c2811c72cb14b579801f959e8397f0967035257",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave0-pilot-implementer",
+      "validated_at": "2026-12-17T12:23:00Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -20,11 +20,11 @@
       "wave": 0,
       "line_count": 51,
       "source_sha256": "7e4f1d244bc9d1df7330b6aff2819ec30d27d578f2fcec748b4dca9bee53d282",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave0-pilot-implementer",
+      "validated_at": "2026-12-17T12:23:00Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -32,11 +32,11 @@
       "wave": 0,
       "line_count": 201,
       "source_sha256": "2eba711175d633b5c6bf2585bcb6382fef4eec2b39f18689a1a2b9134dd9d273",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave0-pilot-implementer",
+      "validated_at": "2026-12-17T12:23:00Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -44,11 +44,11 @@
       "wave": 0,
       "line_count": 8,
       "source_sha256": "152b24e7ca44a75c8b092d0c4eabce84ee82224978bf666ef627799e97f922db",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave0-pilot-implementer",
+      "validated_at": "2026-12-17T12:23:00Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -56,11 +56,11 @@
       "wave": 0,
       "line_count": 185,
       "source_sha256": "5796f74894f69e71d937ef93be972815294c6047c65038981d4d155e89d890c4",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave0-pilot-implementer",
+      "validated_at": "2026-12-17T12:23:00Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -68,11 +68,11 @@
       "wave": 0,
       "line_count": 214,
       "source_sha256": "645189892417cf5431fafb29c4e9b413db2c8cb07fb99e993efaf3c3e9d7a143",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave0-pilot-implementer",
+      "validated_at": "2026-12-17T12:23:00Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -80,11 +80,11 @@
       "wave": 0,
       "line_count": 261,
       "source_sha256": "61369f359b84b646fc3773eb569a26bc18ba6edb4cf2be06a84472c7054c0e39",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave0-pilot-implementer",
+      "validated_at": "2026-12-17T12:23:00Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -92,11 +92,11 @@
       "wave": 1,
       "line_count": 952,
       "source_sha256": "bf8769bd079c4b6ae75183f6e22a6b33ed82fdac17cdec52377edae56ab291f0",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -104,11 +104,11 @@
       "wave": 1,
       "line_count": 23,
       "source_sha256": "577cfc9c38aef8a921625806872f74d15d26e6457e3f7249665ea7afef29e014",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -116,11 +116,11 @@
       "wave": 1,
       "line_count": 192,
       "source_sha256": "f8e3bd09891f35846d61ec183508fcd4e88ef3450da1107cb6749eeddc815f60",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -128,11 +128,11 @@
       "wave": 1,
       "line_count": 386,
       "source_sha256": "edd88c0a5be94e0b804d01121bab8d70f6732d75bfc988052d855e8b44920a90",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -140,11 +140,11 @@
       "wave": 1,
       "line_count": 253,
       "source_sha256": "e7e7b8a143345a7deaf64163ea8a728526fe6d6af6e42f3a5191cd682ae0f268",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -152,11 +152,11 @@
       "wave": 1,
       "line_count": 45,
       "source_sha256": "82b0aac1db631041ec36dc64c6eb115c2a34e0deb062464ee0ed86203b044372",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -164,11 +164,11 @@
       "wave": 1,
       "line_count": 397,
       "source_sha256": "dcf589530b27653579874f189bf572600a3061712964f525a06844642a2defb6",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -176,11 +176,11 @@
       "wave": 1,
       "line_count": 7,
       "source_sha256": "c928725db99b50317a78423e90e790868e7efa4ffb87c62062b71ad6f3b5e59f",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -188,11 +188,11 @@
       "wave": 1,
       "line_count": 522,
       "source_sha256": "873724c6862ad0cc447becf0e818eb39a324c5d4bfa26ef721286aae1941c0ba",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -200,11 +200,11 @@
       "wave": 1,
       "line_count": 263,
       "source_sha256": "7d983eec6235630df6e85c7a5b4cfbdfc7c380c780f60774df65ba2fa1d05ca4",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -212,11 +212,11 @@
       "wave": 1,
       "line_count": 334,
       "source_sha256": "fb0ac90f3652f4096624bc008f2a5ade603ed1d7af078281cec7a88da66e82bb",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave1-implementer",
+      "validated_at": "2026-12-17T12:26:19Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -224,11 +224,11 @@
       "wave": 2,
       "line_count": 14,
       "source_sha256": "f868f22d0149966b0d0b7191ce20318bf12981275cb0e393dbcd52caaab8b173",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -236,11 +236,11 @@
       "wave": 2,
       "line_count": 313,
       "source_sha256": "344424e680093f9fd0291e895cd1002c5645a769d3b928de541d78148b93caa7",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -248,11 +248,11 @@
       "wave": 2,
       "line_count": 252,
       "source_sha256": "bebb0dfbd5dd94bfcd19f9d2f6216fcac10a9b168eef6a07a1d753ae85512557",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -260,11 +260,11 @@
       "wave": 2,
       "line_count": 260,
       "source_sha256": "7c99bde44d1cb2735239a441e1898be4cfd4b21ef6862978640491903624d06a",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -272,11 +272,11 @@
       "wave": 2,
       "line_count": 11,
       "source_sha256": "efa473933293ae1d6cdca81c2efd61e9d2a602d43f4b8978b7bd145ec8e6c2c1",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -284,11 +284,11 @@
       "wave": 2,
       "line_count": 330,
       "source_sha256": "d0958df229fd25f89f140896449ce69bbd6f40db8398a99e4a53635dba0438f2",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -296,11 +296,11 @@
       "wave": 2,
       "line_count": 265,
       "source_sha256": "db9a32dfa0c24d89d74362e0bbdb9e5793a6e61fe3aa487b67897b1cb3f90899",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -308,11 +308,11 @@
       "wave": 2,
       "line_count": 147,
       "source_sha256": "f6fcaea8b33c8a39aedc4209b7b8bb57a389ab8c64ff051a1793f0c0e025e1da",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -320,11 +320,11 @@
       "wave": 2,
       "line_count": 52,
       "source_sha256": "d5dcbe4f7799c942a95051d313df3b70383a1835cff1fb71510c027c4581a242",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -332,11 +332,11 @@
       "wave": 2,
       "line_count": 72,
       "source_sha256": "7141297fcc8bd0d0cb4e850b9f853574ddbb15b48a8b56c615539979c8a9e27e",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -344,11 +344,11 @@
       "wave": 2,
       "line_count": 180,
       "source_sha256": "9a47196bd42516d57eaa32a2813db3f89d404ef3a02f78fb465329acc9c95571",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -356,11 +356,11 @@
       "wave": 2,
       "line_count": 293,
       "source_sha256": "ed9bb2ccb89214a0a47050c4870105a36916c35e634ea68486e5cc669804286b",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -368,11 +368,11 @@
       "wave": 2,
       "line_count": 316,
       "source_sha256": "0eb94c4c75fd6fc0cf8f4f13170b277888f72da4d1603a3f6094859e1de95a8f",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -380,11 +380,11 @@
       "wave": 2,
       "line_count": 129,
       "source_sha256": "f71fdf4512195e4c048c6b9c89e5575fea219332099660464e1b2a279f9d5782",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave2-implementer",
+      "validated_at": "2026-12-17T12:30:55Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -392,11 +392,11 @@
       "wave": 3,
       "line_count": 25,
       "source_sha256": "0226216f7782e55712c8c583b06280c38483c093b9b4ef501b1c95f09eb2514a",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -404,11 +404,11 @@
       "wave": 3,
       "line_count": 260,
       "source_sha256": "8ded9a736f59d44aa6dc9c9121b503db8ef1d3e2eae8db5be83c04180e3d618f",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -416,11 +416,11 @@
       "wave": 3,
       "line_count": 447,
       "source_sha256": "c69284d04088681b53c2fd05bc87219f122414aa639d9ea68f8e2d35c7b4b2c4",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -428,11 +428,11 @@
       "wave": 3,
       "line_count": 252,
       "source_sha256": "2588825afb8c1fa18a4ab8b4b5ba6c49976fbda23e25d304ab916576c41b63d8",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -440,11 +440,11 @@
       "wave": 3,
       "line_count": 24,
       "source_sha256": "8c5d97ecf63d50fcb053197176dc31544d19add7df3c60e61791b95659890733",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -452,11 +452,11 @@
       "wave": 3,
       "line_count": 170,
       "source_sha256": "edce46b44eee961106ca49be8b1ce306e400c767304e9005b8763c141a444d1d",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -464,11 +464,11 @@
       "wave": 3,
       "line_count": 546,
       "source_sha256": "dab3e88d324cdde74cf96356c58a423747a5735ac6848d8d4592dc7c13637c62",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -476,11 +476,11 @@
       "wave": 3,
       "line_count": 236,
       "source_sha256": "a3f14104d56462a27c3d2b3a0cdb19eb7aaa4176ad1d80b82b0d6d667304d54e",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -488,11 +488,11 @@
       "wave": 3,
       "line_count": 115,
       "source_sha256": "d020e896ebc0b986fcddcbab0511462ebb9e4ca4b6ebdb456b2993041f2614af",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -500,11 +500,11 @@
       "wave": 3,
       "line_count": 323,
       "source_sha256": "c88e9d9404ce16c820b4f4f84af73f40b4eb4978020dc3a1cead90ba0ac2569a",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -512,11 +512,11 @@
       "wave": 3,
       "line_count": 404,
       "source_sha256": "705ae11758c687175e47104a302a9b5f694d04d683bffc28dcc61ffe9a0dc80e",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -524,11 +524,11 @@
       "wave": 3,
       "line_count": 641,
       "source_sha256": "8660fe043e6ca70645f6734f357dc61224ecd4e3454ebde7b696f89d6a0d6e91",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave3-implementer",
+      "validated_at": "2026-12-17T12:34:26Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -536,11 +536,11 @@
       "wave": 4,
       "line_count": 34,
       "source_sha256": "c65a2080c43a9f3d83a351779e059c6203b2c48285835c9fd277f7465fbd5192",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -548,11 +548,11 @@
       "wave": 4,
       "line_count": 557,
       "source_sha256": "03cec10df505d25d37717447f906d392506c18f4af1ba7ef9cc32f05cfc15359",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -560,11 +560,11 @@
       "wave": 4,
       "line_count": 188,
       "source_sha256": "4c2cbb5c746e0c91c91d40b178025135bf126175c957110f0fa4368613388960",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -572,11 +572,11 @@
       "wave": 4,
       "line_count": 266,
       "source_sha256": "b6131ddfce33ee37534fde3116a1bc7dd191747a645e2a0272faf7c18a9f8942",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -584,11 +584,11 @@
       "wave": 4,
       "line_count": 48,
       "source_sha256": "0558d29b101abf718e8944d8ac3687282579dbdc1e3626c3eb2c18f9badf1495",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -596,11 +596,11 @@
       "wave": 4,
       "line_count": 133,
       "source_sha256": "79feeecffe1076f3555c8459e5bec4db9b257a0d7f471bb55fd7a2cfa3414dfc",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -608,11 +608,11 @@
       "wave": 4,
       "line_count": 56,
       "source_sha256": "43a390d84480ff0f5ae94b422cc07a131b97784d6a0b9943f8401a235090b39c",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -620,11 +620,11 @@
       "wave": 4,
       "line_count": 513,
       "source_sha256": "51b686ec16b974ffef5494fbaaaf84342322f080cfe28764df78f682f13c6a9f",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -632,11 +632,11 @@
       "wave": 4,
       "line_count": 218,
       "source_sha256": "82cdffa0023c7c3a3a8a8f5658cf305e09f123c1e5b08713d1a19ebda80a3582",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -644,11 +644,11 @@
       "wave": 4,
       "line_count": 204,
       "source_sha256": "83185725d64339fa71448b45152abf9cc2c5efb33db6aacda25de9d5b7b456b5",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -656,11 +656,11 @@
       "wave": 4,
       "line_count": 112,
       "source_sha256": "f61a0dce702794c35688c89b09a7b5db6b91769a3d65ce1b53d45d84b2202ffb",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -668,11 +668,11 @@
       "wave": 4,
       "line_count": 24,
       "source_sha256": "13f319cc2e816545bbad17d38aa661748680f83ae67c2775fce05ee43ef541be",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -680,11 +680,11 @@
       "wave": 4,
       "line_count": 426,
       "source_sha256": "a20cbb0b6af2a985486d9ec88f5be83dac27fd45893983bfe600a08c5faf7b6e",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -692,11 +692,11 @@
       "wave": 4,
       "line_count": 229,
       "source_sha256": "0c547a5ab78fc6692bb36c2cc183d2dd1ac140a979537acb49f59c6c509ac01e",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -704,11 +704,11 @@
       "wave": 4,
       "line_count": 193,
       "source_sha256": "0ba736d1914be507b6ab06bdd64ede35dc4d5ce57836b09c87dd84c177681cc9",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -716,11 +716,11 @@
       "wave": 4,
       "line_count": 57,
       "source_sha256": "200b43a32e2bef5de723b6211bb0e6b6ca01461093ccb5c277bad1954bad0de0",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave4-implementer",
+      "validated_at": "2026-12-17T12:37:49Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -728,11 +728,11 @@
       "wave": 5,
       "line_count": 14,
       "source_sha256": "b65b3d97000dff979a58e111dcdab150284674c21b73d16a7d0745578be243fd",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -740,11 +740,11 @@
       "wave": 5,
       "line_count": 75,
       "source_sha256": "89c703f79284a38445f136feede175a251d0161b1c0efb3d49aa84344af04bf0",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -752,11 +752,11 @@
       "wave": 5,
       "line_count": 481,
       "source_sha256": "dc30b41f9c5d8c5ae3ff2e13d193a7466709483e90ca8d4939b663e39c450a79",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -764,11 +764,11 @@
       "wave": 5,
       "line_count": 391,
       "source_sha256": "309df855d8cc7aeb6481ec604b2043992db9de371f4b0fb34fd52412cce72fcd",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -776,11 +776,11 @@
       "wave": 5,
       "line_count": 48,
       "source_sha256": "5e9d6e61baa315b97a51080bd2dd96acd69690c280e6cb9bc13b4e6b6af82b15",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -788,11 +788,11 @@
       "wave": 5,
       "line_count": 17,
       "source_sha256": "1a18d238852672a56de0b521226c4a6ef21946f0a3d6bec7f0ffb11794a4232e",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -800,11 +800,11 @@
       "wave": 5,
       "line_count": 46,
       "source_sha256": "adf324198a3eb791ba5828cee69a201f3f2e6f8493280bfb5c897e8b50fca0f1",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -812,11 +812,11 @@
       "wave": 5,
       "line_count": 263,
       "source_sha256": "67822be0c96dcae16057dadf4cb17d685586a8165f42134871c3e0590b5adf09",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -824,11 +824,11 @@
       "wave": 5,
       "line_count": 312,
       "source_sha256": "36001d087e5aeabe658ce2689fe7c286c774fc74045841d62f6cf01108d0980e",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -836,11 +836,11 @@
       "wave": 5,
       "line_count": 146,
       "source_sha256": "b7be9004339b812131797124d5afc0658b35197e21de39d39ba7af814ad7488c",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -848,11 +848,11 @@
       "wave": 5,
       "line_count": 176,
       "source_sha256": "3ef419d9f6d39ad665238bd0ead40f7ad65485e8762a8f8f64dd13d7152e5868",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -860,11 +860,11 @@
       "wave": 5,
       "line_count": 361,
       "source_sha256": "44b89630fd7ba91ef3916854e849623118219d900adb94ad1e13a870a3dba8ed",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -872,11 +872,11 @@
       "wave": 5,
       "line_count": 323,
       "source_sha256": "63e59efb318ea3cf88df11b3f87528bd221abfd25174f8a0388a445c41018e71",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -884,11 +884,11 @@
       "wave": 5,
       "line_count": 49,
       "source_sha256": "0101c582d4410d0136c4ef46195c3fa382438dc1a667cbe5d754605e2aa89fb2",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -896,11 +896,11 @@
       "wave": 5,
       "line_count": 284,
       "source_sha256": "84d2e46991bce433f8d50c29479e36fd0c7f62e735758c8a096ab4e1ebe58fe7",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -908,11 +908,11 @@
       "wave": 5,
       "line_count": 267,
       "source_sha256": "883ed745d87151fa820cd337420a24f59cf8391d4ce87d2ee22af3bd278e05d1",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -920,11 +920,11 @@
       "wave": 5,
       "line_count": 255,
       "source_sha256": "9aa8adf23ccf6ceaf7586b9aac35c30769bd13ebfbb8950a185d9b136104f10b",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -932,11 +932,11 @@
       "wave": 5,
       "line_count": 101,
       "source_sha256": "0f8675202aba9f931af209bb9a4cce659af4686719ba54e9c9904ac6fd8264f4",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave5-implementer",
+      "validated_at": "2026-12-17T12:41:11Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -944,11 +944,11 @@
       "wave": 6,
       "line_count": 167,
       "source_sha256": "f9cd7f4b2e03b4be88231c9dd2d6d0e10a4b770dc4f3033cf3e33a6e6a69550e",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -956,11 +956,11 @@
       "wave": 6,
       "line_count": 405,
       "source_sha256": "dff0af8b0374b505748ded80c3f7656742a8d3a219a6e276ce69478e82f06633",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -968,11 +968,11 @@
       "wave": 6,
       "line_count": 421,
       "source_sha256": "c839d2eb1a7051a3719a948f4aa972577bd6e3def82e08c6d903931dcb29cad5",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -980,11 +980,11 @@
       "wave": 6,
       "line_count": 249,
       "source_sha256": "f9ab52571b5926c51076018f6b0657f75e6b14d40afac769bf79f883ec12ec4d",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -992,11 +992,11 @@
       "wave": 6,
       "line_count": 112,
       "source_sha256": "b494f9019a1e9a79992db4c056377995227764d2822bb8cd0f86d51ce4a08655",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1004,11 +1004,11 @@
       "wave": 6,
       "line_count": 542,
       "source_sha256": "be42c58afa827ff8212031e08903faa4a1730116331d86b72d3d73b2ebe80ec8",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1016,11 +1016,11 @@
       "wave": 6,
       "line_count": 105,
       "source_sha256": "1d6018f020d01dc2f9d460765e995e587025029ef66c41a64b98dd61926b74cd",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1028,11 +1028,11 @@
       "wave": 6,
       "line_count": 17,
       "source_sha256": "422a0ab9c4e755eb30c3b057632d51cd76ee3b4983239bc215ae65e9a2d850c7",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1040,11 +1040,11 @@
       "wave": 6,
       "line_count": 149,
       "source_sha256": "09efdf84fb2fd7197a221e8bdd8df24fb7b0a25468b2c84a01a9d71e537f6526",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1052,11 +1052,11 @@
       "wave": 6,
       "line_count": 255,
       "source_sha256": "be159095c388554e8bdd41791f73f86cb4ecad440ee78f6226bbf556bff865ba",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1064,11 +1064,11 @@
       "wave": 6,
       "line_count": 546,
       "source_sha256": "2f87e2bda9a748c973642b0c7f9ded2ac0467059a708aecabe7bd11e08eb305a",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1076,11 +1076,11 @@
       "wave": 6,
       "line_count": 29,
       "source_sha256": "6fcb23c2cc53ff1a4ea10ae3ba914a75678fa6b3cfc56645b22b1893b4fabb6d",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1088,11 +1088,11 @@
       "wave": 6,
       "line_count": 266,
       "source_sha256": "6d7fcf955b94ce6424d13e912688b6ba4536fb9c2cb7c5d08b8384f44d090921",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1100,11 +1100,11 @@
       "wave": 6,
       "line_count": 93,
       "source_sha256": "815644eaa08948e0adb23fe62c64d1359cd1f6eddbb923af294f7028f5b9e5e2",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1112,11 +1112,11 @@
       "wave": 6,
       "line_count": 639,
       "source_sha256": "cc8b098538391d5e5f28e66c126209262e9aaf55d12f99056950be043d748679",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave6-implementer",
+      "validated_at": "2026-12-17T12:44:47Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1124,11 +1124,11 @@
       "wave": 7,
       "line_count": 4,
       "source_sha256": "40d28cc6e2850568c1f627748ef35fcce0afe898b3ad1b326e075a843ebb0d38",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1136,11 +1136,11 @@
       "wave": 7,
       "line_count": 140,
       "source_sha256": "9178c0420eb760c7c8fc7dd3a5c6d790c133f66968a9cac90f71c743c65ed8d6",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1148,11 +1148,11 @@
       "wave": 7,
       "line_count": 206,
       "source_sha256": "bc33afa09cd57576dacd399d348950fa5bc8a3642818c1bc05ddbc088c0c5514",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1160,11 +1160,11 @@
       "wave": 7,
       "line_count": 185,
       "source_sha256": "5ea4664c1cda3c660cf77a247296c730f0d4e3734d702c0f02726cd690474d8e",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1172,11 +1172,11 @@
       "wave": 7,
       "line_count": 169,
       "source_sha256": "528432253e5d52f4bd0b08de53b634026f85ff993200639f378af9a82295408b",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1184,11 +1184,11 @@
       "wave": 7,
       "line_count": 59,
       "source_sha256": "4f116f147d8f51119240b8aa235be830b86cf1d5f12ebca21c8ceeaa7bcfa73f",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1196,11 +1196,11 @@
       "wave": 7,
       "line_count": 32,
       "source_sha256": "abaff80fa1c28b88d5e48518f3954b72b320135787abe542d9b7f09ac51336a2",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1208,11 +1208,11 @@
       "wave": 7,
       "line_count": 206,
       "source_sha256": "87fcdd7cc2df1a8430a9044369e077ac60eda4a0902999542a984dc92a2ddc0c",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1220,11 +1220,11 @@
       "wave": 7,
       "line_count": 22,
       "source_sha256": "dc250ffa5f82d92ee01e7a6bf46ac6fb7b1f71f0ae368bbb5fe88d71b1f6e5e5",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1232,11 +1232,11 @@
       "wave": 7,
       "line_count": 572,
       "source_sha256": "5d91b909eec72d9a9438ed2f9d6db65cfa1243e607109d4f152e0be8e2295d7b",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1244,11 +1244,11 @@
       "wave": 7,
       "line_count": 482,
       "source_sha256": "f544ee583a8c59cfaad510536590be8723547c299c39b44a7bad22b7eb1acdea",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1256,11 +1256,11 @@
       "wave": 7,
       "line_count": 303,
       "source_sha256": "ac319cf753fedbff44163411b0ed93df81781bfe970666d5f68e5478134ca1af",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1268,11 +1268,11 @@
       "wave": 7,
       "line_count": 178,
       "source_sha256": "cfbbca957a9a1657c75e2d61a511643b06ffffbbb57da101ab2da6eccca97bf4",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1280,11 +1280,11 @@
       "wave": 7,
       "line_count": 530,
       "source_sha256": "403fb3429c4c11ef118a31477aae7ce73cfcc0a2776289faac1a797c7f57f173",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1292,11 +1292,11 @@
       "wave": 7,
       "line_count": 41,
       "source_sha256": "2a0e9ef98893b80390e0c428b109ad90bc200852c6bc0151144bcdf6843f2abd",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1304,11 +1304,11 @@
       "wave": 7,
       "line_count": 473,
       "source_sha256": "899122a94a52c45f4c934e1967460a36c7803fcc1b6a933b790e610a9376f04f",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1316,11 +1316,11 @@
       "wave": 7,
       "line_count": 728,
       "source_sha256": "ea94b0a16b87464290058c5c650d4e859d3d5d796af955742068a915ee97cd14",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1328,11 +1328,11 @@
       "wave": 7,
       "line_count": 238,
       "source_sha256": "e4c2abaaa676697bc84f66443a4f10ee3ebd19f305e5edcda888e5872ab7ff92",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     },
     {
@@ -1340,11 +1340,11 @@
       "wave": 7,
       "line_count": 135,
       "source_sha256": "cf36f3d2c46320747f62e050649f2a5b9d32fcaa009605742a1908ff8d02ce61",
-      "status": "pending",
-      "translator_agent": null,
-      "validated_at": null,
-      "validator_passed": false,
-      "link2print_passed": false,
+      "status": "reviewed",
+      "translator_agent": "wave7-implementer",
+      "validated_at": "2026-12-17T12:49:22Z",
+      "validator_passed": true,
+      "link2print_passed": true,
       "notes": ""
     }
   ],
@@ -1355,7 +1355,7 @@
       "referenced_in": [
         "src/ch00-00-introduction.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "no_text"
     },
     {
@@ -1364,7 +1364,7 @@
       "referenced_in": [
         "src/ch00-00-introduction.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "no_text"
     },
     {
@@ -1373,7 +1373,7 @@
       "referenced_in": [
         "src/ch00-00-introduction.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "no_text"
     },
     {
@@ -1382,7 +1382,7 @@
       "referenced_in": [
         "src/ch04-01-what-is-ownership.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1391,7 +1391,7 @@
       "referenced_in": [
         "src/ch04-01-what-is-ownership.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1400,7 +1400,7 @@
       "referenced_in": [
         "src/ch04-01-what-is-ownership.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1409,7 +1409,7 @@
       "referenced_in": [
         "src/ch04-01-what-is-ownership.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1418,7 +1418,7 @@
       "referenced_in": [
         "src/ch04-01-what-is-ownership.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1427,7 +1427,7 @@
       "referenced_in": [
         "src/ch04-02-references-and-borrowing.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1436,7 +1436,7 @@
       "referenced_in": [
         "src/ch04-03-slices.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1445,7 +1445,7 @@
       "referenced_in": [
         "src/ch14-02-publishing-to-crates-io.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1454,7 +1454,7 @@
       "referenced_in": [
         "src/ch14-02-publishing-to-crates-io.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1463,7 +1463,7 @@
       "referenced_in": [
         "src/ch14-02-publishing-to-crates-io.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1472,7 +1472,7 @@
       "referenced_in": [
         "src/ch14-02-publishing-to-crates-io.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1481,7 +1481,7 @@
       "referenced_in": [
         "src/ch15-01-box.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1490,7 +1490,7 @@
       "referenced_in": [
         "src/ch15-01-box.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1499,7 +1499,7 @@
       "referenced_in": [
         "src/ch15-04-rc.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1508,7 +1508,7 @@
       "referenced_in": [
         "src/ch15-06-reference-cycles.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1517,7 +1517,7 @@
       "referenced_in": [
         "src/ch17-00-async-await.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1526,7 +1526,7 @@
       "referenced_in": [
         "src/ch17-00-async-await.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1535,7 +1535,7 @@
       "referenced_in": [
         "src/ch17-00-async-await.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1544,7 +1544,7 @@
       "referenced_in": [
         "src/ch17-05-traits-for-async.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1553,7 +1553,7 @@
       "referenced_in": [
         "src/ch17-05-traits-for-async.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1562,7 +1562,7 @@
       "referenced_in": [
         "src/ch17-05-traits-for-async.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1571,7 +1571,7 @@
       "referenced_in": [
         "src/ch17-05-traits-for-async.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1580,7 +1580,7 @@
       "referenced_in": [
         "src/ch17-05-traits-for-async.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1589,7 +1589,7 @@
       "referenced_in": [
         "src/ch17-05-traits-for-async.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     },
     {
@@ -1598,7 +1598,7 @@
       "referenced_in": [
         "src/ch21-00-final-project-a-web-server.md"
       ],
-      "alt_text_localized": false,
+      "alt_text_localized": true,
       "image_labels_status": "asset_deferred"
     }
   ]

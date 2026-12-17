@@ -1,61 +1,67 @@
-## Implementing an Object-Oriented Design Pattern
+<a id="implementing-an-object-oriented-design-pattern"></a>
 
-The _state pattern_ is an object-oriented design pattern. The crux of the
-pattern is that we define a set of states a value can have internally. The
-states are represented by a set of _state objects_, and the value’s behavior
-changes based on its state. We’re going to work through an example of a blog
-post struct that has a field to hold its state, which will be a state object
-from the set “draft,” “review,” or “published.”
+## Triển khai một Design Pattern hướng đối tượng
 
-The state objects share functionality: In Rust, of course, we use structs and
-traits rather than objects and inheritance. Each state object is responsible
-for its own behavior and for governing when it should change into another
-state. The value that holds a state object knows nothing about the different
-behavior of the states or when to transition between states.
+_State pattern_ (*mẫu thiết kế trạng thái*) là một design pattern hướng đối
+tượng. Cốt lõi của mẫu thiết kế này là chúng ta định nghĩa một tập hợp các
+trạng thái mà một giá trị có thể mang ở bên trong. Các trạng thái này được đại
+diện bởi một tập các _đối tượng trạng thái_ (*state object*), và hành vi của
+giá trị sẽ thay đổi dựa trên trạng thái hiện tại của nó. Chúng ta sẽ cùng thực
+hành qua một ví dụ về struct bài viết blog có một trường dùng để giữ trạng thái
+của nó — là một đối tượng trạng thái thuộc tập “draft” (nháp), “review” (chờ
+duyệt), hoặc “published” (đã xuất bản).
 
-The advantage of using the state pattern is that, when the business
-requirements of the program change, we won’t need to change the code of the
-value holding the state or the code that uses the value. We’ll only need to
-update the code inside one of the state objects to change its rules or perhaps
-add more state objects.
+Các đối tượng trạng thái chia sẻ chung một số chức năng: tất nhiên trong Rust,
+ta sẽ dùng struct và trait thay vì đối tượng và tính kế thừa. Mỗi đối tượng
+trạng thái tự chịu trách nhiệm cho hành vi của chính nó và quyết định khi nào
+nên chuyển sang trạng thái khác. Giá trị nắm giữ đối tượng trạng thái không
+hề biết gì về hành vi khác nhau giữa các trạng thái hay khi nào cần chuyển đổi
+giữa các trạng thái.
 
-First, we’re going to implement the state pattern in a more traditional
-object-oriented way. Then, we’ll use an approach that’s a bit more natural in
-Rust. Let’s dig in to incrementally implement a blog post workflow using the
-state pattern.
+Ưu điểm của việc sử dụng state pattern là khi yêu cầu nghiệp vụ của chương
+trình thay đổi, ta không cần sửa code của giá trị nắm giữ trạng thái hay phần
+code sử dụng giá trị đó. Ta chỉ cần cập nhật code bên trong một trong các đối
+tượng trạng thái để thay đổi quy tắc của nó, hoặc có thể thêm các đối tượng
+trạng thái mới.
 
-The final functionality will look like this:
+Đầu tiên, chúng ta sẽ triển khai state pattern theo cách hướng đối tượng
+truyền thống hơn. Sau đó, ta sẽ dùng một cách tiếp cận tự nhiên hơn trong Rust.
+Hãy bắt tay vào triển khai từng bước quy trình xử lý bài viết blog bằng state
+pattern.
 
-1. A blog post starts as an empty draft.
-1. When the draft is done, a review of the post is requested.
-1. When the post is approved, it gets published.
-1. Only published blog posts return content to print so that unapproved posts
-   can’t accidentally be published.
+Chức năng cuối cùng sẽ hoạt động như sau:
 
-Any other changes attempted on a post should have no effect. For example, if we
-try to approve a draft blog post before we’ve requested a review, the post
-should remain an unpublished draft.
+1. Một bài viết blog bắt đầu ở trạng thái bản nháp rỗng.
+1. Khi bản nháp hoàn tất, một yêu cầu duyệt bài viết sẽ được gửi đi.
+1. Khi bài viết được phê duyệt, nó sẽ được xuất bản.
+1. Chỉ những bài viết đã xuất bản mới trả về nội dung để in ra, nhằm tránh việc
+   các bài viết chưa được duyệt vô tình bị xuất bản.
+
+Mọi thay đổi khác cố gắng thực hiện trên bài viết sẽ không có tác dụng gì. Chẳng
+hạn, nếu ta thử phê duyệt một bài viết nháp trước khi yêu cầu duyệt bài, bài
+viết vẫn phải giữ nguyên ở trạng thái bản nháp chưa xuất bản.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-traditional-object-oriented-attempt"></a>
+<a id="attempting-traditional-object-oriented-style"></a>
 
-### Attempting Traditional Object-Oriented Style
+### Thử tiếp cận theo phong cách hướng đối tượng truyền thống
 
-There are infinite ways to structure code to solve the same problem, each with
-different trade-offs. This section’s implementation is more of a traditional
-object-oriented style, which is possible to write in Rust, but doesn’t take
-advantage of some of Rust’s strengths. Later, we’ll demonstrate a different
-solution that still uses the object-oriented design pattern but is structured
-in a way that might look less familiar to programmers with object-oriented
-experience. We’ll compare the two solutions to experience the trade-offs of
-designing Rust code differently than code in other languages.
+Có vô số cách tổ chức code để giải quyết cùng một bài toán, mỗi cách đi kèm
+những đánh đổi khác nhau. Phần triển khai trong mục này mang phong cách hướng
+đối tượng truyền thống hơn — hoàn toàn viết được trong Rust, nhưng chưa tận
+dụng được một số thế mạnh của Rust. Về sau, chúng ta sẽ trình bày một giải
+pháp khác vẫn thuộc design pattern hướng đối tượng nhưng được cấu trúc theo
+cách có thể ít quen thuộc hơn với các lập trình viên có kinh nghiệm OOP. Ta sẽ
+so sánh hai giải pháp này để cảm nhận rõ sự đánh đổi khi thiết kế code Rust
+khác với các ngôn ngữ khác.
 
-Listing 18-11 shows this workflow in code form: This is an example usage of the
-API we’ll implement in a library crate named `blog`. This won’t compile yet
-because we haven’t implemented the `blog` crate.
+Listing 18-11 minh hoạ quy trình này dưới dạng code: đây là ví dụ về cách sử
+dụng API mà chúng ta sẽ triển khai trong một library crate tên là `blog`. Đoạn
+code này chưa thể biên dịch ngay vì ta chưa triển khai crate `blog`.
 
-<Listing number="18-11" file-name="src/main.rs" caption="Code that demonstrates the desired behavior we want our `blog` crate to have">
+<Listing number="18-11" file-name="src/main.rs" caption="Đoạn code minh hoạ hành vi mong muốn của crate `blog`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch18-oop/listing-18-11/src/main.rs:all}}
@@ -63,46 +69,47 @@ because we haven’t implemented the `blog` crate.
 
 </Listing>
 
-We want to allow the user to create a new draft blog post with `Post::new`. We
-want to allow text to be added to the blog post. If we try to get the post’s
-content immediately, before approval, we shouldn’t get any text because the
-post is still a draft. We’ve added `assert_eq!` in the code for demonstration
-purposes. An excellent unit test for this would be to assert that a draft blog
-post returns an empty string from the `content` method, but we’re not going to
-write tests for this example.
+Chúng ta muốn cho phép người dùng tạo một bài viết blog nháp mới bằng
+`Post::new`. Ta muốn cho phép thêm văn bản vào bài viết. Nếu thử lấy nội dung
+bài viết ngay lập tức trước khi được duyệt, ta không nên nhận được đoạn văn bản
+nào vì bài viết vẫn đang là bản nháp. Ta đã thêm `assert_eq!` vào code để minh
+hoạ. Một unit test hợp lý cho trường hợp này sẽ kiểm tra xem một bài viết nháp
+có trả về chuỗi rỗng từ method `content` hay không, nhưng ở ví dụ này ta sẽ
+không viết test.
 
-Next, we want to enable a request for a review of the post, and we want
-`content` to return an empty string while waiting for the review. When the post
-receives approval, it should get published, meaning the text of the post will
-be returned when `content` is called.
+Tiếp theo, ta muốn hỗ trợ việc gửi yêu cầu duyệt bài viết, và muốn `content`
+vẫn trả về chuỗi rỗng trong khi chờ duyệt. Khi bài viết nhận được sự phê duyệt,
+nó sẽ được xuất bản, nghĩa là đoạn văn bản của bài viết sẽ được trả về khi gọi
+`content`.
 
-Notice that the only type we’re interacting with from the crate is the `Post`
-type. This type will use the state pattern and will hold a value that will be
-one of three state objects representing the various states a post can be
-in—draft, review, or published. Changing from one state to another will be
-managed internally within the `Post` type. The states change in response to the
-methods called by our library’s users on the `Post` instance, but they don’t
-have to manage the state changes directly. Also, users can’t make a mistake
-with the states, such as publishing a post before it’s reviewed.
+Lưu ý rằng kiểu duy nhất mà chúng ta tương tác từ crate này là kiểu `Post`.
+Kiểu này sẽ dùng state pattern và nắm giữ một giá trị là một trong ba đối
+tượng trạng thái đại diện cho các trạng thái khác nhau mà một bài viết có thể
+mang — nháp, chờ duyệt hoặc đã xuất bản. Việc chuyển đổi từ trạng thái này sang
+trạng thái khác sẽ được quản lý nội bộ bên trong kiểu `Post`. Các trạng thái
+thay đổi nhằm đáp ứng những method mà người dùng thư viện gọi trên instance
+`Post`, nhưng họ không phải tự quản lý quá trình chuyển đổi trạng thái một cách
+trực tiếp. Đồng thời, người dùng cũng không thể mắc sai lầm với trạng thái, như
+việc xuất bản bài viết trước khi nó được duyệt.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="defining-post-and-creating-a-new-instance-in-the-draft-state"></a>
+<a id="defining-post-and-creating-a-new-instance"></a>
 
-#### Defining `Post` and Creating a New Instance
+#### Định nghĩa `Post` và tạo một instance mới
 
-Let’s get started on the implementation of the library! We know we need a
-public `Post` struct that holds some content, so we’ll start with the
-definition of the struct and an associated public `new` function to create an
-instance of `Post`, as shown in Listing 18-12. We’ll also make a private
-`State` trait that will define the behavior that all state objects for a `Post`
-must have.
+Hãy bắt đầu triển khai thư viện! Ta biết mình cần một struct `Post` công khai để
+lưu trữ nội dung, vì vậy ta sẽ bắt đầu với định nghĩa của struct đó cùng một
+hàm liên kết công khai `new` để tạo một instance `Post`, như minh hoạ ở Listing
+18-12. Ta cũng sẽ tạo một trait riêng tư `State` định nghĩa hành vi mà mọi đối
+tượng trạng thái của `Post` phải có.
 
-Then, `Post` will hold a trait object of `Box<dyn State>` inside an `Option<T>`
-in a private field named `state` to hold the state object. You’ll see why the
-`Option<T>` is necessary in a bit.
+Sau đó, `Post` sẽ nắm giữ một trait object `Box<dyn State>` bên trong một
+`Option<T>` ở trường riêng tư tên là `state` để lưu đối tượng trạng thái. Bạn sẽ
+thấy lý do vì sao `Option<T>` là cần thiết ngay sau đây.
 
-<Listing number="18-12" file-name="src/lib.rs" caption="Definition of a `Post` struct and a `new` function that creates a new `Post` instance, a `State` trait, and a `Draft` struct">
+<Listing number="18-12" file-name="src/lib.rs" caption="Định nghĩa struct `Post` và hàm `new` tạo một instance `Post` mới, trait `State` và struct `Draft`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-12/src/lib.rs}}
@@ -110,30 +117,31 @@ in a private field named `state` to hold the state object. You’ll see why the
 
 </Listing>
 
-The `State` trait defines the behavior shared by different post states. The
-state objects are `Draft`, `PendingReview`, and `Published`, and they will all
-implement the `State` trait. For now, the trait doesn’t have any methods, and
-we’ll start by defining just the `Draft` state because that is the state we
-want a post to start in.
+Trait `State` định nghĩa hành vi dùng chung giữa các trạng thái khác nhau của
+bài viết. Các đối tượng trạng thái gồm `Draft`, `PendingReview` và `Published`,
+và tất cả đều sẽ implement trait `State`. Hiện tại, trait này chưa có method
+nào, và ta sẽ bắt đầu bằng việc chỉ định nghĩa trạng thái `Draft` vì đó là
+trạng thái khởi đầu mong muốn của một bài viết.
 
-When we create a new `Post`, we set its `state` field to a `Some` value that
-holds a `Box`. This `Box` points to a new instance of the `Draft` struct. This
-ensures that whenever we create a new instance of `Post`, it will start out as
-a draft. Because the `state` field of `Post` is private, there is no way to
-create a `Post` in any other state! In the `Post::new` function, we set the
-`content` field to a new, empty `String`.
+Khi tạo một `Post` mới, ta gán cho trường `state` của nó một giá trị `Some`
+chứa một `Box`. `Box` này trỏ tới một instance mới của struct `Draft`. Điều này
+đảm bảo rằng mỗi khi ta tạo một instance mới của `Post`, nó luôn bắt đầu ở
+trạng thái nháp. Vì trường `state` của `Post` là private, không có cách nào tạo
+ra một `Post` ở bất kỳ trạng thái nào khác! Trong hàm `Post::new`, ta khởi tạo
+trường `content` là một `String` mới rỗng.
 
-#### Storing the Text of the Post Content
+<a id="storing-the-text-of-the-post-content"></a>
 
-We saw in Listing 18-11 that we want to be able to call a method named
-`add_text` and pass it a `&str` that is then added as the text content of the
-blog post. We implement this as a method, rather than exposing the `content`
-field as `pub`, so that later we can implement a method that will control how
-the `content` field’s data is read. The `add_text` method is pretty
-straightforward, so let’s add the implementation in Listing 18-13 to the `impl
-Post` block.
+#### Lưu trữ văn bản nội dung bài viết
 
-<Listing number="18-13" file-name="src/lib.rs" caption="Implementing the `add_text` method to add text to a post’s `content`">
+Trong Listing 18-11, ta thấy mình muốn gọi được một method tên là `add_text` và
+truyền vào một `&str` để thêm vào làm nội dung văn bản cho bài viết blog. Ta
+triển khai việc này dưới dạng một method thay vì công khai trường `content` bằng
+`pub`, để về sau ta có thể triển khai một method khác kiểm soát cách đọc dữ
+liệu của trường `content`. Method `add_text` khá đơn giản, hãy thêm phần triển
+khai ở Listing 18-13 vào khối `impl Post`.
+
+<Listing number="18-13" file-name="src/lib.rs" caption="Triển khai method `add_text` để thêm văn bản vào `content` của bài viết">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-13/src/lib.rs:here}}
@@ -141,31 +149,30 @@ Post` block.
 
 </Listing>
 
-The `add_text` method takes a mutable reference to `self` because we’re
-changing the `Post` instance that we’re calling `add_text` on. We then call
-`push_str` on the `String` in `content` and pass the `text` argument to add to
-the saved `content`. This behavior doesn’t depend on the state the post is in,
-so it’s not part of the state pattern. The `add_text` method doesn’t interact
-with the `state` field at all, but it is part of the behavior we want to
-support.
+Method `add_text` nhận một mutable reference tới `self` vì ta đang thay đổi
+instance `Post` mà mình gọi `add_text` trên đó. Sau đó, ta gọi `push_str` trên
+`String` trong `content` và truyền vào đối số `text` để nối thêm vào phần
+`content` đã lưu. Hành vi này không phụ thuộc vào trạng thái hiện tại của bài
+viết nên không thuộc về state pattern. Method `add_text` không hề tương tác với
+trường `state`, nhưng nó là một phần hành vi mà ta muốn hỗ trợ.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ensuring-the-content-of-a-draft-post-is-empty"></a>
+<a id="ensuring-that-the-content-of-a-draft-post-is-empty"></a>
 
-#### Ensuring That the Content of a Draft Post Is Empty
+#### Đảm bảo nội dung của bài viết nháp là rỗng
 
-Even after we’ve called `add_text` and added some content to our post, we still
-want the `content` method to return an empty string slice because the post is
-still in the draft state, as shown by the first `assert_eq!` in Listing 18-11.
-For now, let’s implement the `content` method with the simplest thing that will
-fulfill this requirement: always returning an empty string slice. We’ll change
-this later once we implement the ability to change a post’s state so that it
-can be published. So far, posts can only be in the draft state, so the post
-content should always be empty. Listing 18-14 shows this placeholder
-implementation.
+Ngay cả sau khi đã gọi `add_text` và thêm một số nội dung vào bài viết, ta vẫn
+muốn method `content` trả về một string slice rỗng vì bài viết vẫn đang ở trạng
+thái nháp, như thể hiện qua lệnh `assert_eq!` đầu tiên trong Listing 18-11. Hiện
+tại, hãy triển khai method `content` theo cách đơn giản nhất để đáp ứng yêu cầu
+này: luôn trả về một string slice rỗng. Ta sẽ sửa lại phần này sau khi triển
+khai xong khả năng thay đổi trạng thái của bài viết để có thể xuất bản. Cho tới
+lúc này, bài viết chỉ có thể ở trạng thái nháp, nên nội dung bài viết phải luôn
+rỗng. Listing 18-14 minh hoạ phần triển khai tạm thời này.
 
-<Listing number="18-14" file-name="src/lib.rs" caption="Adding a placeholder implementation for the `content` method on `Post` that always returns an empty string slice">
+<Listing number="18-14" file-name="src/lib.rs" caption="Thêm phần triển khai tạm thời cho method `content` trên `Post` luôn trả về một string slice rỗng">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-14/src/lib.rs:here}}
@@ -173,20 +180,21 @@ implementation.
 
 </Listing>
 
-With this added `content` method, everything in Listing 18-11 through the first
-`assert_eq!` works as intended.
+Với method `content` vừa thêm, mọi thứ trong Listing 18-11 cho tới lệnh
+`assert_eq!` đầu tiên đều hoạt động đúng như mong đợi.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="requesting-a-review-of-the-post-changes-its-state"></a>
 <a id="requesting-a-review-changes-the-posts-state"></a>
+<a id="requesting-a-review-which-changes-the-posts-state"></a>
 
-#### Requesting a Review, Which Changes the Post’s State
+#### Yêu cầu duyệt bài để thay đổi trạng thái của bài viết
 
-Next, we need to add functionality to request a review of a post, which should
-change its state from `Draft` to `PendingReview`. Listing 18-15 shows this code.
+Tiếp theo, ta cần thêm chức năng yêu cầu duyệt bài viết, giúp chuyển trạng thái
+của bài từ `Draft` sang `PendingReview`. Listing 18-15 minh hoạ đoạn code này.
 
-<Listing number="18-15" file-name="src/lib.rs" caption="Implementing `request_review` methods on `Post` and the `State` trait">
+<Listing number="18-15" file-name="src/lib.rs" caption="Triển khai các method `request_review` trên `Post` và trait `State`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-15/src/lib.rs:here}}
@@ -194,60 +202,63 @@ change its state from `Draft` to `PendingReview`. Listing 18-15 shows this code.
 
 </Listing>
 
-We give `Post` a public method named `request_review` that will take a mutable
-reference to `self`. Then, we call an internal `request_review` method on the
-current state of `Post`, and this second `request_review` method consumes the
-current state and returns a new state.
+Ta tạo cho `Post` một public method tên là `request_review` nhận vào một
+mutable reference tới `self`. Sau đó, ta gọi một method nội bộ `request_review`
+trên trạng thái hiện tại của `Post`, và method `request_review` thứ hai này sẽ
+tiêu thụ (*consume*) trạng thái hiện tại rồi trả về một trạng thái mới.
 
-We add the `request_review` method to the `State` trait; all types that
-implement the trait will now need to implement the `request_review` method.
-Note that rather than having `self`, `&self`, or `&mut self` as the first
-parameter of the method, we have `self: Box<Self>`. This syntax means the
-method is only valid when called on a `Box` holding the type. This syntax takes
-ownership of `Box<Self>`, invalidating the old state so that the state value of
-the `Post` can transform into a new state.
+Ta thêm method `request_review` vào trait `State`; mọi kiểu implement trait này
+bây giờ đều phải implement method `request_review`. Lưu ý rằng thay vì dùng
+`self`, `&self` hay `&mut self` làm tham số đầu tiên của method, ta lại dùng
+`self: Box<Self>`. Cú pháp này có nghĩa là method chỉ hợp lệ khi được gọi trên
+một `Box` đang chứa kiểu đó. Cú pháp này lấy ownership của `Box<Self>`, làm
+mất hiệu lực trạng thái cũ để giá trị trạng thái của `Post` có thể chuyển đổi
+sang trạng thái mới.
 
-To consume the old state, the `request_review` method needs to take ownership
-of the state value. This is where the `Option` in the `state` field of `Post`
-comes in: We call the `take` method to take the `Some` value out of the `state`
-field and leave a `None` in its place because Rust doesn’t let us have
-unpopulated fields in structs. This lets us move the `state` value out of
-`Post` rather than borrowing it. Then, we’ll set the post’s `state` value to
-the result of this operation.
+Để tiêu thụ trạng thái cũ, method `request_review` cần lấy ownership của giá trị
+trạng thái. Đây chính là lúc `Option` ở trường `state` của `Post` phát huy tác
+dụng: ta gọi method `take` để lấy giá trị `Some` ra khỏi trường `state` và để
+lại một `None` thế chỗ vì Rust không cho phép có trường chưa được gán giá trị
+trong struct. Nhờ đó, ta có thể di chuyển (*move*) giá trị `state` ra khỏi
+`Post` thay vì chỉ mượn nó. Sau đó, ta sẽ gán lại giá trị `state` của bài viết
+bằng kết quả của thao tác này.
 
-We need to set `state` to `None` temporarily rather than setting it directly
-with code like `self.state = self.state.request_review();` to get ownership of
-the `state` value. This ensures that `Post` can’t use the old `state` value
-after we’ve transformed it into a new state.
+Ta cần tạm thời đặt `state` thành `None` thay vì gán trực tiếp bằng đoạn code
+kiểu như `self.state = self.state.request_review();` để có thể lấy ownership của
+giá trị `state`. Điều này đảm bảo rằng `Post` không thể sử dụng lại giá trị
+`state` cũ sau khi chúng ta đã chuyển đổi nó sang trạng thái mới.
 
-The `request_review` method on `Draft` returns a new, boxed instance of a new
-`PendingReview` struct, which represents the state when a post is waiting for a
-review. The `PendingReview` struct also implements the `request_review` method
-but doesn’t do any transformations. Rather, it returns itself because when we
-request a review on a post already in the `PendingReview` state, it should stay
-in the `PendingReview` state.
+Method `request_review` trên `Draft` trả về một instance mới được bọc trong
+`Box` của một struct mới là `PendingReview`, đại diện cho trạng thái khi bài
+viết đang chờ được duyệt. Struct `PendingReview` cũng implement method
+`request_review` nhưng không thực hiện bất kỳ chuyển đổi nào. Thay vào đó, nó
+trả về chính bản thân nó, bởi vì khi ta yêu cầu duyệt một bài viết vốn đã ở
+trạng thái `PendingReview`, nó cần tiếp tục giữ nguyên trạng thái
+`PendingReview`.
 
-Now we can start seeing the advantages of the state pattern: The
-`request_review` method on `Post` is the same no matter its `state` value. Each
-state is responsible for its own rules.
+Giờ ta đã bắt đầu thấy ưu điểm của state pattern: method `request_review` trên
+`Post` luôn giống nhau bất kể giá trị `state` của nó là gì. Mỗi trạng thái tự
+chịu trách nhiệm cho quy tắc của riêng mình.
 
-We’ll leave the `content` method on `Post` as is, returning an empty string
-slice. We can now have a `Post` in the `PendingReview` state as well as in the
-`Draft` state, but we want the same behavior in the `PendingReview` state.
-Listing 18-11 now works up to the second `assert_eq!` call!
+Ta sẽ giữ nguyên method `content` trên `Post` như cũ, vẫn trả về một string
+slice rỗng. Bây giờ ta đã có thể có một `Post` ở trạng thái `PendingReview`
+cũng như ở trạng thái `Draft`, nhưng ta vẫn muốn hành vi ở trạng thái
+`PendingReview` giống như vậy. Lúc này, Listing 18-11 đã hoạt động tốt cho tới
+lệnh `assert_eq!` thứ hai!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="adding-the-approve-method-that-changes-the-behavior-of-content"></a>
 <a id="adding-approve-to-change-the-behavior-of-content"></a>
+<a id="adding-approve-to-change-contents-behavior"></a>
 
-#### Adding `approve` to Change `content`'s Behavior
+#### Thêm `approve` để thay đổi hành vi của `content`
 
-The `approve` method will be similar to the `request_review` method: It will
-set `state` to the value that the current state says it should have when that
-state is approved, as shown in Listing 18-16.
+Method `approve` sẽ tương tự như method `request_review`: nó sẽ gán `state`
+thành giá trị mà trạng thái hiện tại quy định khi trạng thái đó được phê duyệt,
+như minh hoạ ở Listing 18-16.
 
-<Listing number="18-16" file-name="src/lib.rs" caption="Implementing the `approve` method on `Post` and the `State` trait">
+<Listing number="18-16" file-name="src/lib.rs" caption="Triển khai method `approve` trên `Post` và trait `State`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-16/src/lib.rs:here}}
@@ -255,23 +266,23 @@ state is approved, as shown in Listing 18-16.
 
 </Listing>
 
-We add the `approve` method to the `State` trait and add a new struct that
-implements `State`, the `Published` state.
+Ta thêm method `approve` vào trait `State` và thêm một struct mới implement
+`State`, đó là trạng thái `Published`.
 
-Similar to the way `request_review` on `PendingReview` works, if we call the
-`approve` method on a `Draft`, it will have no effect because `approve` will
-return `self`. When we call `approve` on `PendingReview`, it returns a new,
-boxed instance of the `Published` struct. The `Published` struct implements the
-`State` trait, and for both the `request_review` method and the `approve`
-method, it returns itself because the post should stay in the `Published` state
-in those cases.
+Tương tự cách `request_review` hoạt động trên `PendingReview`, nếu ta gọi
+method `approve` trên `Draft`, nó sẽ không có tác dụng gì vì `approve` sẽ trả
+về `self`. Khi ta gọi `approve` trên `PendingReview`, nó trả về một instance
+mới được bọc trong `Box` của struct `Published`. Struct `Published` implement
+trait `State`, và với cả hai method `request_review` lẫn `approve`, nó đều trả
+về chính mình vì bài viết vẫn phải giữ nguyên ở trạng thái `Published` trong
+những trường hợp đó.
 
-Now we need to update the `content` method on `Post`. We want the value
-returned from `content` to depend on the current state of the `Post`, so we’re
-going to have the `Post` delegate to a `content` method defined on its `state`,
-as shown in Listing 18-17.
+Giờ ta cần cập nhật method `content` trên `Post`. Ta muốn giá trị trả về từ
+`content` phụ thuộc vào trạng thái hiện tại của `Post`, vì vậy ta sẽ để `Post`
+uỷ quyền cho một method `content` được định nghĩa trên `state` của nó, như
+minh hoạ ở Listing 18-17.
 
-<Listing number="18-17" file-name="src/lib.rs" caption="Updating the `content` method on `Post` to delegate to a `content` method on `State`">
+<Listing number="18-17" file-name="src/lib.rs" caption="Cập nhật method `content` trên `Post` để uỷ quyền cho method `content` trên `State`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch18-oop/listing-18-17/src/lib.rs:here}}
@@ -279,33 +290,32 @@ as shown in Listing 18-17.
 
 </Listing>
 
-Because the goal is to keep all of these rules inside the structs that
-implement `State`, we call a `content` method on the value in `state` and pass
-the post instance (that is, `self`) as an argument. Then, we return the value
-that’s returned from using the `content` method on the `state` value.
+Vì mục tiêu là giữ toàn bộ các quy tắc này bên trong những struct implement
+`State`, ta gọi method `content` trên giá trị nằm trong `state` và truyền
+instance bài viết (tức là `self`) làm đối số. Sau đó, ta trả về giá trị nhận
+được từ việc gọi method `content` trên giá trị `state`.
 
-We call the `as_ref` method on the `Option` because we want a reference to the
-value inside the `Option` rather than ownership of the value. Because `state` is
-an `Option<Box<dyn State>>`, when we call `as_ref`, an `Option<&Box<dyn
-State>>` is returned. If we didn’t call `as_ref`, we would get an error because
-we can’t move `state` out of the borrowed `&self` of the function parameter.
+Ta gọi method `as_ref` trên `Option` vì ta muốn có một reference tới giá trị
+bên trong `Option` thay vì lấy ownership của giá trị đó. Vì `state` có kiểu
+`Option<Box<dyn State>>`, khi gọi `as_ref`, một giá trị `Option<&Box<dyn
+State>>` sẽ được trả về. Nếu không gọi `as_ref`, ta sẽ gặp lỗi vì không thể di
+chuyển `state` ra khỏi tham số `&self` đang được mượn của hàm.
 
-We then call the `unwrap` method, which we know will never panic because we
-know the methods on `Post` ensure that `state` will always contain a `Some`
-value when those methods are done. This is one of the cases we talked about in
-the [“When You Have More Information Than the
-Compiler”][more-info-than-rustc]<!-- ignore --> section of Chapter 9 when we
-know that a `None` value is never possible, even though the compiler isn’t able
-to understand that.
+Sau đó ta gọi method `unwrap`, mà ta biết chắc chắn sẽ không bao giờ panic vì
+các method trên `Post` đảm bảo rằng `state` sẽ luôn chứa một giá trị `Some` sau
+khi các method đó chạy xong. Đây là một trong những trường hợp ta đã nhắc tới ở
+mục [“Khi bạn có nhiều thông tin hơn compiler”][more-info-than-rustc]<!-- ignore -->
+trong Chương 9, khi ta biết giá trị `None` không bao giờ có thể xảy ra dù
+compiler không thể tự suy luận được điều đó.
 
-At this point, when we call `content` on the `&Box<dyn State>`, deref coercion
-will take effect on the `&` and the `Box` so that the `content` method will
-ultimately be called on the type that implements the `State` trait. That means
-we need to add `content` to the `State` trait definition, and that is where
-we’ll put the logic for what content to return depending on which state we
-have, as shown in Listing 18-18.
+Tại điểm này, khi ta gọi `content` trên `&Box<dyn State>`, cơ chế deref coercion
+sẽ tự động áp dụng lên `&` và `Box` để method `content` cuối cùng được gọi
+trên kiểu implement trait `State`. Điều đó có nghĩa là ta cần thêm `content` vào
+định nghĩa của trait `State`, và đó cũng là nơi ta đặt logic quyết định xem nội
+dung nào sẽ được trả về tuỳ theo trạng thái hiện tại, như minh hoạ ở Listing
+18-18.
 
-<Listing number="18-18" file-name="src/lib.rs" caption="Adding the `content` method to the `State` trait">
+<Listing number="18-18" file-name="src/lib.rs" caption="Thêm method `content` vào trait `State`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-18/src/lib.rs:here}}
@@ -313,105 +323,114 @@ have, as shown in Listing 18-18.
 
 </Listing>
 
-We add a default implementation for the `content` method that returns an empty
-string slice. That means we don’t need to implement `content` on the `Draft`
-and `PendingReview` structs. The `Published` struct will override the `content`
-method and return the value in `post.content`. While convenient, having the
-`content` method on `State` determine the content of the `Post` is blurring
-the lines between the responsibility of `State` and the responsibility of
-`Post`.
+Ta thêm một phần triển khai mặc định cho method `content` trả về một string
+slice rỗng. Nhờ vậy, ta không cần phải implement `content` trên các struct
+`Draft` và `PendingReview`. Struct `Published` sẽ ghi đè method `content` và
+trả về giá trị trong `post.content`. Tuy tiện lợi, việc để method `content`
+trên `State` quyết định nội dung của `Post` làm mờ đi ranh giới giữa trách
+nhiệm của `State` và trách nhiệm của `Post`.
 
-Note that we need lifetime annotations on this method, as we discussed in
-Chapter 10. We’re taking a reference to a `post` as an argument and returning a
-reference to part of that `post`, so the lifetime of the returned reference is
-related to the lifetime of the `post` argument.
+Lưu ý rằng ta cần các lifetime annotation trên method này, như đã thảo luận ở
+Chương 10. Ta đang nhận vào một reference tới `post` làm đối số và trả về một
+reference tới một phần của `post` đó, nên lifetime của reference trả về có liên
+quan đến lifetime của đối số `post`.
 
-And we’re done—all of Listing 18-11 now works! We’ve implemented the state
-pattern with the rules of the blog post workflow. The logic related to the
-rules lives in the state objects rather than being scattered throughout `Post`.
+Và thế là xong — toàn bộ Listing 18-11 giờ đã chạy được! Chúng ta đã triển khai
+xong state pattern với đầy đủ các quy tắc của quy trình xử lý bài viết blog.
+Logic liên quan đến các quy tắc nằm gọn trong các đối tượng trạng thái thay vì
+bị phân tán khắp `Post`.
 
-> ### Why Not An Enum?
+<a id="why-not-an-enum"></a>
+
+> ### Tại sao không dùng Enum?
 >
-> You may have been wondering why we didn’t use an enum with the different
-> possible post states as variants. That’s certainly a possible solution; try it
-> and compare the end results to see which you prefer! One disadvantage of using
-> an enum is that every place that checks the value of the enum will need a
-> `match` expression or similar to handle every possible variant. This could get
-> more repetitive than this trait object solution.
+> Có thể bạn đang tự hỏi tại sao chúng ta không dùng một enum với các trạng thái
+> khả dĩ khác nhau của bài viết làm các variant. Đó chắc chắn là một giải pháp
+> khả thi; hãy thử viết theo cách đó và so sánh kết quả cuối cùng xem bạn thích
+> cách nào hơn! Một nhược điểm của việc dùng enum là mọi nơi kiểm tra giá trị
+> của enum đều sẽ cần một biểu thức `match` hoặc cấu trúc tương tự để xử lý mọi
+> variant có thể có. Điều này có thể trở nên lặp đi lặp lại nhiều hơn so với
+> giải pháp dùng trait object này.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="trade-offs-of-the-state-pattern"></a>
+<a id="evaluating-the-state-pattern"></a>
 
-#### Evaluating the State Pattern
+#### Đánh giá State Pattern
 
-We’ve shown that Rust is capable of implementing the object-oriented state
-pattern to encapsulate the different kinds of behavior a post should have in
-each state. The methods on `Post` know nothing about the various behaviors.
-Because of the way we organized the code, we have to look in only one place to
-know the different ways a published post can behave: the implementation of the
-`State` trait on the `Published` struct.
+Chúng ta đã thấy Rust hoàn toàn có khả năng triển khai state pattern hướng đối
+tượng để đóng gói các hành vi khác nhau mà một bài viết cần có ở từng trạng
+thái. Các method trên `Post` không hề biết gì về các hành vi khác nhau đó. Nhờ
+cách tổ chức code như vậy, ta chỉ cần nhìn vào một nơi duy nhất để biết một bài
+viết đã xuất bản sẽ hành xử ra sao: phần triển khai trait `State` trên struct
+`Published`.
 
-If we were to create an alternative implementation that didn’t use the state
-pattern, we might instead use `match` expressions in the methods on `Post` or
-even in the `main` code that checks the state of the post and changes behavior
-in those places. That would mean we would have to look in several places to
-understand all the implications of a post being in the published state.
+Nếu chúng ta tạo một giải pháp thay thế không dùng state pattern, ta có thể sẽ
+phải dùng các biểu thức `match` bên trong các method của `Post` hoặc thậm chí
+ngay trong phần code `main` để kiểm tra trạng thái bài viết và thay đổi hành vi
+tại những nơi đó. Điều này đồng nghĩa với việc ta sẽ phải xem xét nhiều nơi mới
+hiểu hết được mọi hệ quả khi một bài viết ở trạng thái đã xuất bản.
 
-With the state pattern, the `Post` methods and the places we use `Post` don’t
-need `match` expressions, and to add a new state, we would only need to add a
-new struct and implement the trait methods on that one struct in one location.
+Với state pattern, các method của `Post` và những nơi sử dụng `Post` không cần
+biểu thức `match`, và để thêm một trạng thái mới, ta chỉ cần thêm một struct
+mới rồi implement các method của trait trên duy nhất struct đó tại một chỗ.
 
-The implementation using the state pattern is easy to extend to add more
-functionality. To see the simplicity of maintaining code that uses the state
-pattern, try a few of these suggestions:
+Phần triển khai dùng state pattern rất dễ mở rộng để thêm tính năng mới. Để
+cảm nhận sự đơn giản khi bảo trì code sử dụng state pattern, hãy thử thực hiện
+vài gợi ý sau:
 
-- Add a `reject` method that changes the post’s state from `PendingReview` back
-  to `Draft`.
-- Require two calls to `approve` before the state can be changed to `Published`.
-- Allow users to add text content only when a post is in the `Draft` state.
-  Hint: have the state object responsible for what might change about the
-  content but not responsible for modifying the `Post`.
+- Thêm một method `reject` để chuyển trạng thái bài viết từ `PendingReview` quay
+  trở lại `Draft`.
+- Yêu cầu gọi `approve` hai lần trước khi trạng thái có thể chuyển sang
+  `Published`.
+- Chỉ cho phép người dùng thêm nội dung văn bản khi bài viết đang ở trạng thái
+  `Draft`. Gợi ý: để đối tượng trạng thái chịu trách nhiệm về những gì có thể
+  thay đổi đối với nội dung, nhưng không trực tiếp chịu trách nhiệm chỉnh sửa
+  `Post`.
 
-One downside of the state pattern is that, because the states implement the
-transitions between states, some of the states are coupled to each other. If we
-add another state between `PendingReview` and `Published`, such as `Scheduled`,
-we would have to change the code in `PendingReview` to transition to
-`Scheduled` instead. It would be less work if `PendingReview` didn’t need to
-change with the addition of a new state, but that would mean switching to
-another design pattern.
+Một nhược điểm của state pattern là vì các trạng thái tự triển khai việc chuyển
+đổi giữa các trạng thái với nhau, một số trạng thái bị phụ thuộc chặt vào nhau.
+Nếu ta thêm một trạng thái nữa giữa `PendingReview` và `Published`, chẳng hạn
+như `Scheduled`, ta sẽ phải sửa code trong `PendingReview` để nó chuyển sang
+`Scheduled` thay vì `Published`. Sẽ đỡ tốn công hơn nếu `PendingReview` không
+cần thay đổi khi có thêm trạng thái mới, nhưng điều đó đòi hỏi phải chuyển sang
+một design pattern khác.
 
-Another downside is that we’ve duplicated some logic. To eliminate some of the
-duplication, we might try to make default implementations for the
-`request_review` and `approve` methods on the `State` trait that return `self`.
-However, this wouldn’t work: When using `State` as a trait object, the trait
-doesn’t know what the concrete `self` will be exactly, so the return type isn’t
-known at compile time. (This is one of the dyn compatibility rules mentioned
-earlier.)
+Một nhược điểm khác là chúng ta đã bị lặp lại một phần logic. Để loại bỏ bớt sự
+lặp lại này, ta có thể thử tạo phần triển khai mặc định cho các method
+`request_review` và `approve` trên trait `State` để trả về `self`. Tuy nhiên,
+cách này sẽ không hoạt động: khi dùng `State` dưới dạng một trait object, trait
+không biết kiểu cụ thể của `self` sẽ là gì, nên kiểu trả về không thể xác định
+tại thời điểm biên dịch. (Đây là một trong những quy tắc về tính tương thích với
+`dyn` đã được nhắc tới ở trên.)
 
-Other duplication includes the similar implementations of the `request_review`
-and `approve` methods on `Post`. Both methods use `Option::take` with the
-`state` field of `Post`, and if `state` is `Some`, they delegate to the wrapped
-value’s implementation of the same method and set the new value of the `state`
-field to the result. If we had a lot of methods on `Post` that followed this
-pattern, we might consider defining a macro to eliminate the repetition (see
-the [“Macros”][macros]<!-- ignore --> section in Chapter 20).
+Sự trùng lặp khác nằm ở phần triển khai khá giống nhau của hai method
+`request_review` và `approve` trên `Post`. Cả hai method đều dùng `Option::take`
+với trường `state` của `Post`, và nếu `state` là `Some`, chúng uỷ quyền cho
+phần triển khai method cùng tên trên giá trị được bọc bên trong rồi gán giá trị
+mới cho trường `state` bằng kết quả trả về. Nếu có rất nhiều method trên `Post`
+lặp lại mẫu này, ta có thể cân nhắc định nghĩa một macro để loại bỏ sự trùng lặp
+(xem mục [“Macro”][macros]<!-- ignore --> ở Chương 20).
 
-By implementing the state pattern exactly as it’s defined for object-oriented
-languages, we’re not taking as full advantage of Rust’s strengths as we could.
-Let’s look at some changes we can make to the `blog` crate that can make
-invalid states and transitions into compile-time errors.
+Bằng việc triển khai state pattern y hệt như cách nó được định nghĩa cho các
+ngôn ngữ hướng đối tượng, chúng ta chưa tận dụng hết các thế mạnh của Rust như
+lẽ ra có thể làm. Hãy xem một số thay đổi chúng ta có thể áp dụng cho crate
+`blog` để biến các trạng thái và chuyển đổi trạng thái không hợp lệ thành lỗi
+tại thời điểm biên dịch.
 
-### Encoding States and Behavior as Types
+<a id="encoding-states-and-behavior-as-types"></a>
 
-We’ll show you how to rethink the state pattern to get a different set of
-trade-offs. Rather than encapsulating the states and transitions completely so
-that outside code has no knowledge of them, we’ll encode the states into
-different types. Consequently, Rust’s type-checking system will prevent
-attempts to use draft posts where only published posts are allowed by issuing a
-compiler error.
+### Mã hoá trạng thái và hành vi dưới dạng kiểu
 
-Let’s consider the first part of `main` in Listing 18-11:
+Chúng ta sẽ chỉ cho bạn cách tư duy lại về state pattern để có được một tập hợp
+các đánh đổi khác. Thay vì đóng gói hoàn toàn các trạng thái và bước chuyển đổi
+sao cho code bên ngoài không biết gì về chúng, ta sẽ mã hoá các trạng thái
+thành những kiểu khác nhau. Nhờ đó, hệ thống kiểm tra kiểu của Rust sẽ ngăn chặn
+mọi nỗ lực dùng bài viết nháp ở những nơi chỉ cho phép bài viết đã xuất bản bằng
+cách báo lỗi ngay từ compiler.
+
+Hãy xem xét phần đầu của hàm `main` trong Listing 18-11:
 
 <Listing file-name="src/main.rs">
 
@@ -421,17 +440,17 @@ Let’s consider the first part of `main` in Listing 18-11:
 
 </Listing>
 
-We still enable the creation of new posts in the draft state using `Post::new`
-and the ability to add text to the post’s content. But instead of having a
-`content` method on a draft post that returns an empty string, we’ll make it so
-that draft posts don’t have the `content` method at all. That way, if we try to
-get a draft post’s content, we’ll get a compiler error telling us the method
-doesn’t exist. As a result, it will be impossible for us to accidentally
-display draft post content in production because that code won’t even compile.
-Listing 18-19 shows the definition of a `Post` struct and a `DraftPost` struct,
-as well as methods on each.
+Ta vẫn cho phép tạo bài viết mới ở trạng thái nháp bằng `Post::new` và cho phép
+thêm văn bản vào nội dung bài viết. Nhưng thay vì để bài viết nháp có method
+`content` trả về một chuỗi rỗng, ta sẽ thiết kế sao cho bài viết nháp không có
+method `content` nào cả. Bằng cách đó, nếu cố gắng lấy nội dung của một bài
+viết nháp, ta sẽ gặp lỗi compiler báo rằng method đó không tồn tại. Kết quả
+là ta sẽ không thể nào vô tình hiển thị nội dung bài viết nháp trên môi trường
+thực tế được, vì đoạn code đó thậm chí còn không thể biên dịch. Listing 18-19
+trình bày định nghĩa của struct `Post` và struct `DraftPost`, cùng các method
+trên từng struct.
 
-<Listing number="18-19" file-name="src/lib.rs" caption="A `Post` with a `content` method and a `DraftPost` without a `content` method">
+<Listing number="18-19" file-name="src/lib.rs" caption="Một `Post` có method `content` và một `DraftPost` không có method `content`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-19/src/lib.rs}}
@@ -439,36 +458,35 @@ as well as methods on each.
 
 </Listing>
 
-Both the `Post` and `DraftPost` structs have a private `content` field that
-stores the blog post text. The structs no longer have the `state` field because
-we’re moving the encoding of the state to the types of the structs. The `Post`
-struct will represent a published post, and it has a `content` method that
-returns the `content`.
+Cả hai struct `Post` và `DraftPost` đều có một trường private `content` lưu trữ
+văn bản của bài viết blog. Các struct này không còn trường `state` nữa vì chúng
+ta đang chuyển việc mã hoá trạng thái sang chính kiểu của các struct. Struct
+`Post` sẽ đại diện cho một bài viết đã xuất bản, và nó có method `content` trả
+về `content`.
 
-We still have a `Post::new` function, but instead of returning an instance of
-`Post`, it returns an instance of `DraftPost`. Because `content` is private and
-there aren’t any functions that return `Post`, it’s not possible to create an
-instance of `Post` right now.
+Ta vẫn giữ hàm `Post::new`, nhưng thay vì trả về một instance `Post`, nó trả về
+một instance `DraftPost`. Vì `content` là private và hiện không có hàm nào trả
+về `Post`, nên lúc này không thể tạo ra một instance `Post` được.
 
-The `DraftPost` struct has an `add_text` method, so we can add text to
-`content` as before, but note that `DraftPost` does not have a `content` method
-defined! So now the program ensures that all posts start as draft posts, and
-draft posts don’t have their content available for display. Any attempt to get
-around these constraints will result in a compiler error.
+Struct `DraftPost` có method `add_text`, nên ta có thể thêm văn bản vào `content`
+như trước, nhưng hãy chú ý rằng `DraftPost` không hề định nghĩa method
+`content`! Vì vậy, chương trình bây giờ đảm bảo mọi bài viết đều bắt đầu dưới
+dạng bài viết nháp, và bài viết nháp không cho phép hiển thị nội dung. Mọi nỗ
+lực phá vỡ các ràng buộc này đều sẽ dẫn đến lỗi compiler.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="implementing-transitions-as-transformations-into-different-types"></a>
 
-So, how do we get a published post? We want to enforce the rule that a draft
-post has to be reviewed and approved before it can be published. A post in the
-pending review state should still not display any content. Let’s implement
-these constraints by adding another struct, `PendingReviewPost`, defining the
-`request_review` method on `DraftPost` to return a `PendingReviewPost` and
-defining an `approve` method on `PendingReviewPost` to return a `Post`, as
-shown in Listing 18-20.
+Vậy làm thế nào để ta có được một bài viết đã xuất bản? Ta muốn áp đặt quy tắc
+rằng một bài viết nháp phải được duyệt và phê duyệt trước khi có thể xuất bản.
+Một bài viết đang ở trạng thái chờ duyệt vẫn không được phép hiển thị bất kỳ nội
+dung nào. Hãy triển khai các ràng buộc này bằng cách thêm một struct khác là
+`PendingReviewPost`, định nghĩa method `request_review` trên `DraftPost` để trả
+về `PendingReviewPost`, và định nghĩa method `approve` trên `PendingReviewPost`
+để trả về `Post`, như minh hoạ ở Listing 18-20.
 
-<Listing number="18-20" file-name="src/lib.rs" caption="A `PendingReviewPost` that gets created by calling `request_review` on `DraftPost` and an `approve` method that turns a `PendingReviewPost` into a published `Post`">
+<Listing number="18-20" file-name="src/lib.rs" caption="`PendingReviewPost` được tạo ra khi gọi `request_review` trên `DraftPost` và method `approve` biến `PendingReviewPost` thành một `Post` đã xuất bản">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-20/src/lib.rs:here}}
@@ -476,27 +494,29 @@ shown in Listing 18-20.
 
 </Listing>
 
-The `request_review` and `approve` methods take ownership of `self`, thus
-consuming the `DraftPost` and `PendingReviewPost` instances and transforming
-them into a `PendingReviewPost` and a published `Post`, respectively. This way,
-we won’t have any lingering `DraftPost` instances after we’ve called
-`request_review` on them, and so forth. The `PendingReviewPost` struct doesn’t
-have a `content` method defined on it, so attempting to read its content
-results in a compiler error, as with `DraftPost`. Because the only way to get a
-published `Post` instance that does have a `content` method defined is to call
-the `approve` method on a `PendingReviewPost`, and the only way to get a
-`PendingReviewPost` is to call the `request_review` method on a `DraftPost`,
-we’ve now encoded the blog post workflow into the type system.
+Hai method `request_review` và `approve` đều lấy ownership của `self`, qua đó
+tiêu thụ các instance `DraftPost` và `PendingReviewPost` rồi biến đổi chúng
+lần lượt thành `PendingReviewPost` và `Post` đã xuất bản. Bằng cách này, ta sẽ
+không còn bất kỳ instance `DraftPost` nào sót lại sau khi đã gọi
+`request_review` trên nó, và tương tự cho các bước tiếp theo. Struct
+`PendingReviewPost` không định nghĩa method `content`, nên việc cố đọc nội dung
+của nó sẽ dẫn đến lỗi compiler, giống như với `DraftPost`. Vì cách duy nhất để
+có được một instance `Post` đã xuất bản (có định nghĩa method `content`) là gọi
+method `approve` trên một `PendingReviewPost`, và cách duy nhất để có được một
+`PendingReviewPost` là gọi method `request_review` trên một `DraftPost`, nên
+chúng ta đã mã hoá được toàn bộ quy trình xử lý bài viết blog vào trong hệ
+thống kiểu.
 
-But we also have to make some small changes to `main`. The `request_review` and
-`approve` methods return new instances rather than modifying the struct they’re
-called on, so we need to add more `let post =` shadowing assignments to save
-the returned instances. We also can’t have the assertions about the draft and
-pending review posts’ contents be empty strings, nor do we need them: We can’t
-compile code that tries to use the content of posts in those states any longer.
-The updated code in `main` is shown in Listing 18-21.
+Tuy nhiên, chúng ta cũng phải thực hiện một vài thay đổi nhỏ trong `main`. Các
+method `request_review` và `approve` trả về những instance mới thay vì chỉnh
+sửa trực tiếp struct mà chúng được gọi trên đó, nên ta cần thêm các phép gán
+shadowing `let post =` để lưu lại những instance được trả về. Ta cũng không thể
+giữ các lệnh kiểm tra rằng nội dung bài viết nháp và chờ duyệt là chuỗi rỗng,
+mà cũng không còn cần đến chúng nữa: chúng ta thậm chí không thể biên dịch đoạn
+code cố gắng dùng nội dung của các bài viết ở những trạng thái đó. Phần code
+được cập nhật trong `main` được trình bày ở Listing 18-21.
 
-<Listing number="18-21" file-name="src/main.rs" caption="Modifications to `main` to use the new implementation of the blog post workflow">
+<Listing number="18-21" file-name="src/main.rs" caption="Các chỉnh sửa trong `main` để sử dụng phần triển khai mới của quy trình xử lý bài viết blog">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch18-oop/listing-18-21/src/main.rs}}
@@ -504,43 +524,47 @@ The updated code in `main` is shown in Listing 18-21.
 
 </Listing>
 
-The changes we needed to make to `main` to reassign `post` mean that this
-implementation doesn’t quite follow the object-oriented state pattern anymore:
-The transformations between the states are no longer encapsulated entirely
-within the `Post` implementation. However, our gain is that invalid states are
-now impossible because of the type system and the type checking that happens at
-compile time! This ensures that certain bugs, such as display of the content of
-an unpublished post, will be discovered before they make it to production.
+Những thay đổi mà ta cần thực hiện trong `main` để gán lại `post` đồng nghĩa với
+việc phần triển khai này không còn tuân theo đúng state pattern hướng đối tượng
+nữa: các bước chuyển đổi giữa các trạng thái không còn được đóng gói hoàn toàn
+bên trong phần triển khai của `Post`. Tuy nhiên, lợi ích mà chúng ta thu được
+là các trạng thái không hợp lệ giờ đây trở nên bất khả thi nhờ hệ thống kiểu và
+quá trình kiểm tra kiểu diễn ra tại thời điểm biên dịch! Điều này đảm bảo rằng
+những bug nhất định, chẳng hạn như hiển thị nội dung của một bài viết chưa xuất
+bản, sẽ bị phát hiện trước khi chúng kịp lọt vào môi trường thực tế.
 
-Try the tasks suggested at the start of this section on the `blog` crate as it
-is after Listing 18-21 to see what you think about the design of this version
-of the code. Note that some of the tasks might be completed already in this
-design.
+Hãy thử làm các bài tập gợi ý ở đầu mục này trên crate `blog` theo phiên bản
+sau Listing 18-21 để xem bạn đánh giá thế nào về thiết kế của phiên bản code
+này. Lưu ý rằng một số yêu cầu trong đó có thể đã được đáp ứng sẵn trong thiết
+kế này rồi.
 
-We’ve seen that even though Rust is capable of implementing object-oriented
-design patterns, other patterns, such as encoding state into the type system,
-are also available in Rust. These patterns have different trade-offs. Although
-you might be very familiar with object-oriented patterns, rethinking the
-problem to take advantage of Rust’s features can provide benefits, such as
-preventing some bugs at compile time. Object-oriented patterns won’t always be
-the best solution in Rust due to certain features, like ownership, that
-object-oriented languages don’t have.
+Chúng ta đã thấy rằng dù Rust hoàn toàn có thể triển khai các design pattern
+hướng đối tượng, những mẫu thiết kế khác — như mã hoá trạng thái vào hệ thống
+kiểu — cũng sẵn có trong Rust. Các mẫu thiết kế này mang lại những đánh đổi
+khác nhau. Dù có thể bạn đã rất quen thuộc với các pattern hướng đối tượng, việc
+tư duy lại bài toán để tận dụng các tính năng của Rust có thể mang lại nhiều
+lợi ích, chẳng hạn như ngăn chặn một số bug ngay tại thời điểm biên dịch. Các
+pattern hướng đối tượng không phải lúc nào cũng là giải pháp tối ưu trong Rust
+bởi những tính năng đặc thù như ownership mà các ngôn ngữ hướng đối tượng khác
+không có.
 
-## Summary
+<a id="summary"></a>
 
-Regardless of whether you think Rust is an object-oriented language after
-reading this chapter, you now know that you can use trait objects to get some
-object-oriented features in Rust. Dynamic dispatch can give your code some
-flexibility in exchange for a bit of runtime performance. You can use this
-flexibility to implement object-oriented patterns that can help your code’s
-maintainability. Rust also has other features, like ownership, that
-object-oriented languages don’t have. An object-oriented pattern won’t always
-be the best way to take advantage of Rust’s strengths, but it is an available
-option.
+## Tổng kết
 
-Next, we’ll look at patterns, which are another of Rust’s features that enable
-lots of flexibility. We’ve looked at them briefly throughout the book but
-haven’t seen their full capability yet. Let’s go!
+Bất kể sau khi đọc xong chương này bạn có coi Rust là một ngôn ngữ hướng đối
+tượng hay không, giờ bạn đã biết rằng mình có thể sử dụng trait object để có
+được một số tính năng hướng đối tượng trong Rust. Dynamic dispatch có thể mang
+lại cho code của bạn sự linh hoạt, đổi lấy một chút chi phí hiệu năng tại
+runtime. Bạn có thể tận dụng sự linh hoạt này để triển khai các pattern hướng
+đối tượng giúp tăng khả năng bảo trì của code. Rust cũng sở hữu những tính năng
+khác mà các ngôn ngữ hướng đối tượng không có, như ownership. Một pattern
+hướng đối tượng không phải lúc nào cũng là cách tốt nhất để phát huy thế mạnh
+của Rust, nhưng nó luôn là một lựa chọn sẵn sàng để bạn sử dụng.
+
+Tiếp theo, chúng ta sẽ tìm hiểu về pattern — một tính năng khác của Rust mang
+lại rất nhiều sự linh hoạt. Chúng ta đã lướt qua chúng vài lần trong cuốn sách
+nhưng chưa thực sự khám phá hết sức mạnh của chúng. Nào, cùng đi tiếp thôi!
 
 [more-info-than-rustc]: ch09-03-to-panic-or-not-to-panic.html#cases-in-which-you-have-more-information-than-the-compiler
 [macros]: ch20-05-macros.html#macros

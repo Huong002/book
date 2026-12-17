@@ -1,14 +1,11 @@
-## Recoverable Errors with `Result`
+<a id="recoverable-errors-with-result"></a>
 
-Most errors aren’t serious enough to require the program to stop entirely.
-Sometimes when a function fails, it’s for a reason that you can easily interpret
-and respond to. For example, if you try to open a file and that operation fails
-because the file doesn’t exist, you might want to create the file instead of
-terminating the process.
+## Lỗi có thể phục hồi với `Result`
 
-Recall from [“Handling Potential Failure with `Result`”][handle_failure]<!--
-ignore --> in Chapter 2 that the `Result` enum is defined as having two
-variants, `Ok` and `Err`, as follows:
+Phần lớn lỗi đều không nghiêm trọng đến mức buộc chương trình phải dừng hoàn toàn. Đôi khi một hàm thất bại vì lý do mà bạn có thể dễ dàng diễn giải và phản hồi lại. Chẳng hạn, nếu bạn cố mở một file và thao tác đó thất bại vì file chưa tồn tại, có thể bạn muốn tạo file mới thay vì chấm dứt tiến trình.
+
+Hãy nhớ lại từ mục [“Xử lý lỗi tiềm ẩn với `Result`”][handle_failure]<!--
+ignore --> ở Chương 2 rằng enum `Result` được định nghĩa với hai variant là `Ok` và `Err` như sau:
 
 ```rust
 enum Result<T, E> {
@@ -17,19 +14,11 @@ enum Result<T, E> {
 }
 ```
 
-The `T` and `E` are generic type parameters: We’ll discuss generics in more
-detail in Chapter 10. What you need to know right now is that `T` represents
-the type of the value that will be returned in a success case within the `Ok`
-variant, and `E` represents the type of the error that will be returned in a
-failure case within the `Err` variant. Because `Result` has these generic type
-parameters, we can use the `Result` type and the functions defined on it in
-many different situations where the success value and error value we want to
-return may differ.
+`T` và `E` là các tham số kiểu generic: chúng ta sẽ thảo luận chi tiết hơn về generic trong Chương 10. Điều bạn cần biết ngay lúc này là `T` đại diện cho kiểu của giá trị sẽ được trả về trong trường hợp thành công bên trong variant `Ok`, còn `E` đại diện cho kiểu của lỗi sẽ được trả về trong trường hợp thất bại bên trong variant `Err`. Vì `Result` có các tham số kiểu generic này, chúng ta có thể sử dụng kiểu `Result` và các hàm được định nghĩa trên nó trong nhiều tình huống khác nhau, nơi giá trị thành công và giá trị lỗi cần trả về có thể khác nhau.
 
-Let’s call a function that returns a `Result` value because the function could
-fail. In Listing 9-3, we try to open a file.
+Hãy thử gọi một hàm trả về giá trị `Result` vì hàm đó có thể thất bại. Trong Listing 9-3, chúng ta thử mở một file.
 
-<Listing number="9-3" file-name="src/main.rs" caption="Opening a file">
+<Listing number="9-3" file-name="src/main.rs" caption="Mở một file">
 
 ```rust
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-03/src/main.rs}}
@@ -37,29 +26,13 @@ fail. In Listing 9-3, we try to open a file.
 
 </Listing>
 
-The return type of `File::open` is a `Result<T, E>`. The generic parameter `T`
-has been filled in by the implementation of `File::open` with the type of the
-success value, `std::fs::File`, which is a file handle. The type of `E` used in
-the error value is `std::io::Error`. This return type means the call to
-`File::open` might succeed and return a file handle that we can read from or
-write to. The function call also might fail: For example, the file might not
-exist, or we might not have permission to access the file. The `File::open`
-function needs to have a way to tell us whether it succeeded or failed and at
-the same time give us either the file handle or error information. This
-information is exactly what the `Result` enum conveys.
+Kiểu trả về của `File::open` là một `Result<T, E>`. Tham số generic `T` đã được phần triển khai của `File::open` điền bằng kiểu của giá trị thành công là `std::fs::File`, tức một file handle. Kiểu của `E` dùng trong giá trị lỗi là `std::io::Error`. Kiểu trả về này cho biết lời gọi `File::open` có thể thành công và trả về một file handle để ta đọc hoặc ghi. Lời gọi hàm này cũng có thể thất bại: ví dụ, file có thể không tồn tại, hoặc ta không có quyền truy cập file. Hàm `File::open` cần một cách để báo cho chúng ta biết nó đã thành công hay thất bại, đồng thời trả về hoặc là file handle hoặc là thông tin lỗi. Thông tin đó chính là những gì enum `Result` truyền tải.
 
-In the case where `File::open` succeeds, the value in the variable
-`greeting_file_result` will be an instance of `Ok` that contains a file handle.
-In the case where it fails, the value in `greeting_file_result` will be an
-instance of `Err` that contains more information about the kind of error that
-occurred.
+Trong trường hợp `File::open` thành công, giá trị trong biến `greeting_file_result` sẽ là một thực thể của `Ok` chứa file handle. Trong trường hợp thất bại, giá trị trong `greeting_file_result` sẽ là một thực thể của `Err` chứa thêm thông tin về loại lỗi đã xảy ra.
 
-We need to add to the code in Listing 9-3 to take different actions depending
-on the value `File::open` returns. Listing 9-4 shows one way to handle the
-`Result` using a basic tool, the `match` expression that we discussed in
-Chapter 6.
+Chúng ta cần bổ sung thêm vào mã nguồn ở Listing 9-3 để thực hiện các hành động khác nhau tuỳ thuộc vào giá trị mà `File::open` trả về. Listing 9-4 minh hoạ một cách xử lý `Result` bằng một công cụ cơ bản: biểu thức `match` mà chúng ta đã thảo luận ở Chương 6.
 
-<Listing number="9-4" file-name="src/main.rs" caption="Using a `match` expression to handle the `Result` variants that might be returned">
+<Listing number="9-4" file-name="src/main.rs" caption="Sử dụng biểu thức `match` để xử lý các variant của `Result` có thể được trả về">
 
 ```rust,should_panic
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-04/src/main.rs}}
@@ -67,37 +40,25 @@ Chapter 6.
 
 </Listing>
 
-Note that, like the `Option` enum, the `Result` enum and its variants have been
-brought into scope by the prelude, so we don’t need to specify `Result::`
-before the `Ok` and `Err` variants in the `match` arms.
+Lưu ý rằng giống như enum `Option`, enum `Result` và các variant của nó đã được prelude đưa sẵn vào scope, nên chúng ta không cần viết `Result::` trước các variant `Ok` và `Err` trong các nhánh `match`.
 
-When the result is `Ok`, this code will return the inner `file` value out of
-the `Ok` variant, and we then assign that file handle value to the variable
-`greeting_file`. After the `match`, we can use the file handle for reading or
-writing.
+Khi kết quả là `Ok`, đoạn mã này sẽ trả ra giá trị `file` bên trong variant `Ok`, và sau đó ta gán giá trị file handle đó cho biến `greeting_file`. Sau khối `match`, chúng ta có thể dùng file handle này để đọc hoặc ghi.
 
-The other arm of the `match` handles the case where we get an `Err` value from
-`File::open`. In this example, we’ve chosen to call the `panic!` macro. If
-there’s no file named _hello.txt_ in our current directory and we run this
-code, we’ll see the following output from the `panic!` macro:
+Nhánh còn lại của `match` xử lý trường hợp ta nhận được giá trị `Err` từ `File::open`. Trong ví dụ này, chúng ta chọn gọi macro `panic!`. Nếu không có file nào tên _hello.txt_ trong thư mục hiện tại và chúng ta chạy đoạn mã này, ta sẽ thấy thông báo lỗi sau từ macro `panic!`:
 
 ```console
 {{#include ../listings/ch09-error-handling/listing-09-04/output.txt}}
 ```
 
-As usual, this output tells us exactly what has gone wrong.
+Như thường lệ, kết quả này cho chúng ta biết chính xác sự cố gì đã xảy ra.
 
-### Matching on Different Errors
+<a id="matching-on-different-errors"></a>
 
-The code in Listing 9-4 will `panic!` no matter why `File::open` failed.
-However, we want to take different actions for different failure reasons. If
-`File::open` failed because the file doesn’t exist, we want to create the file
-and return the handle to the new file. If `File::open` failed for any other
-reason—for example, because we didn’t have permission to open the file—we still
-want the code to `panic!` in the same way it did in Listing 9-4. For this, we
-add an inner `match` expression, shown in Listing 9-5.
+### Dùng `match` cho các lỗi khác nhau
 
-<Listing number="9-5" file-name="src/main.rs" caption="Handling different kinds of errors in different ways">
+Đoạn mã trong Listing 9-4 sẽ `panic!` bất kể lý do `File::open` thất bại là gì. Tuy nhiên, chúng ta muốn thực hiện các hành động khác nhau ứng với những nguyên nhân thất bại khác nhau. Nếu `File::open` thất bại vì file không tồn tại, ta muốn tạo file đó và trả về handle tới file mới. Nếu `File::open` thất bại vì bất kỳ lý do nào khác — chẳng hạn vì ta không có quyền mở file — ta vẫn muốn chương trình `panic!` giống như trong Listing 9-4. Để làm điều này, chúng ta thêm một biểu thức `match` lồng bên trong, như minh hoạ ở Listing 9-5.
+
+<Listing number="9-5" file-name="src/main.rs" caption="Xử lý các loại lỗi khác nhau theo những cách khác nhau">
 
 <!-- ignore this test because otherwise it creates hello.txt which causes other
 tests to fail lol -->
@@ -108,32 +69,17 @@ tests to fail lol -->
 
 </Listing>
 
-The type of the value that `File::open` returns inside the `Err` variant is
-`io::Error`, which is a struct provided by the standard library. This struct
-has a method, `kind`, that we can call to get an `io::ErrorKind` value. The
-enum `io::ErrorKind` is provided by the standard library and has variants
-representing the different kinds of errors that might result from an `io`
-operation. The variant we want to use is `ErrorKind::NotFound`, which indicates
-the file we’re trying to open doesn’t exist yet. So, we match on
-`greeting_file_result`, but we also have an inner match on `error.kind()`.
+Kiểu của giá trị mà `File::open` trả về bên trong variant `Err` là `io::Error`, một struct do thư viện chuẩn cung cấp. Struct này có method `kind` mà chúng ta có thể gọi để lấy giá trị `io::ErrorKind`. Enum `io::ErrorKind` cũng do thư viện chuẩn cung cấp và có các variant đại diện cho nhiều loại lỗi khác nhau có thể phát sinh từ một thao tác `io`. Variant chúng ta muốn dùng là `ErrorKind::NotFound`, biểu thị rằng file ta đang cố mở chưa tồn tại. Do đó, chúng ta dùng `match` trên `greeting_file_result`, đồng thời lồng thêm một `match` bên trong trên `error.kind()`.
 
-The condition we want to check in the inner match is whether the value returned
-by `error.kind()` is the `NotFound` variant of the `ErrorKind` enum. If it is,
-we try to create the file with `File::create`. However, because `File::create`
-could also fail, we need a second arm in the inner `match` expression. When the
-file can’t be created, a different error message is printed. The second arm of
-the outer `match` stays the same, so the program panics on any error besides
-the missing file error.
+Điều kiện ta muốn kiểm tra trong `match` bên trong là liệu giá trị do `error.kind()` trả về có phải variant `NotFound` của enum `ErrorKind` hay không. Nếu đúng, ta thử tạo file bằng `File::create`. Tuy nhiên, vì `File::create` cũng có thể thất bại, ta cần một nhánh thứ hai trong biểu thức `match` bên trong. Khi không thể tạo file, một thông báo lỗi khác sẽ được in ra. Nhánh thứ hai của `match` bên ngoài vẫn giữ nguyên, nên chương trình sẽ panic với bất kỳ lỗi nào khác ngoài lỗi thiếu file.
 
-> #### Alternatives to Using `match` with `Result<T, E>`
+<a id="alternatives-to-using-match-with-resultt-e"></a>
+
+> #### Các cách thay thế cho việc dùng `match` với `Result<T, E>`
 >
-> That’s a lot of `match`! The `match` expression is very useful but also very
-> much a primitive. In Chapter 13, you’ll learn about closures, which are used
-> with many of the methods defined on `Result<T, E>`. These methods can be more
-> concise than using `match` when handling `Result<T, E>` values in your code.
+> Thật nhiều `match`! Biểu thức `match` rất hữu ích nhưng cũng mang tính nguyên thuỷ khá thấp. Ở Chương 13, bạn sẽ học về closure, thứ được dùng cùng với nhiều method định nghĩa trên `Result<T, E>`. Những method này có thể giúp mã nguồn ngắn gọn hơn so với dùng `match` khi xử lý các giá trị `Result<T, E>`.
 >
-> For example, here’s another way to write the same logic as shown in Listing
-> 9-5, this time using closures and the `unwrap_or_else` method:
+> Ví dụ, dưới đây là một cách khác để viết cùng logic như trong Listing 9-5, lần này sử dụng closure và method `unwrap_or_else`:
 >
 > <!-- CAN'T EXTRACT SEE https://github.com/rust-lang/mdBook/issues/1127 -->
 >
@@ -154,25 +100,16 @@ the missing file error.
 > }
 > ```
 >
-> Although this code has the same behavior as Listing 9-5, it doesn’t contain
-> any `match` expressions and is cleaner to read. Come back to this example
-> after you’ve read Chapter 13 and look up the `unwrap_or_else` method in the
-> standard library documentation. Many more of these methods can clean up huge,
-> nested `match` expressions when you’re dealing with errors.
+> Dù đoạn mã này có hành vi y hệt Listing 9-5, nó không chứa bất kỳ biểu thức `match` nào và dễ đọc hơn nhiều. Hãy quay lại ví dụ này sau khi bạn đọc xong Chương 13 và tra cứu method `unwrap_or_else` trong tài liệu thư viện chuẩn. Còn rất nhiều method tương tự khác có thể dọn gọn những biểu thức `match` lồng nhau đồ sộ khi bạn làm việc với lỗi.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="shortcuts-for-panic-on-error-unwrap-and-expect"></a>
+<a id="shortcuts-for-panic-on-error"></a>
 
-#### Shortcuts for Panic on Error
+#### Các lối tắt để panic khi gặp lỗi
 
-Using `match` works well enough, but it can be a bit verbose and doesn’t always
-communicate intent well. The `Result<T, E>` type has many helper methods
-defined on it to do various, more specific tasks. The `unwrap` method is a
-shortcut method implemented just like the `match` expression we wrote in
-Listing 9-4. If the `Result` value is the `Ok` variant, `unwrap` will return
-the value inside the `Ok`. If the `Result` is the `Err` variant, `unwrap` will
-call the `panic!` macro for us. Here is an example of `unwrap` in action:
+Dùng `match` hoạt động khá ổn, nhưng có thể hơi dài dòng và không phải lúc nào cũng thể hiện rõ ý định. Kiểu `Result<T, E>` có nhiều method hỗ trợ được định nghĩa trên nó để thực hiện những tác vụ cụ thể hơn. Method `unwrap` là một method rút gọn được triển khai y hệt biểu thức `match` mà chúng ta đã viết ở Listing 9-4. Nếu giá trị `Result` là variant `Ok`, `unwrap` sẽ trả về giá trị bên trong `Ok`. Nếu `Result` là variant `Err`, `unwrap` sẽ tự động gọi macro `panic!` giúp ta. Dưới đây là ví dụ về `unwrap` trong thực tế:
 
 <Listing file-name="src/main.rs">
 
@@ -182,8 +119,7 @@ call the `panic!` macro for us. Here is an example of `unwrap` in action:
 
 </Listing>
 
-If we run this code without a _hello.txt_ file, we’ll see an error message from
-the `panic!` call that the `unwrap` method makes:
+Nếu chạy đoạn mã này khi chưa có file _hello.txt_, ta sẽ thấy thông báo lỗi từ lời gọi `panic!` mà method `unwrap` thực hiện:
 
 <!-- manual-regeneration
 cd listings/ch09-error-handling/no-listing-04-unwrap
@@ -196,10 +132,7 @@ thread 'main' panicked at src/main.rs:4:49:
 called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
 ```
 
-Similarly, the `expect` method lets us also choose the `panic!` error message.
-Using `expect` instead of `unwrap` and providing good error messages can convey
-your intent and make tracking down the source of a panic easier. The syntax of
-`expect` looks like this:
+Tương tự, method `expect` còn cho phép chúng ta tự chọn thông báo lỗi cho `panic!`. Sử dụng `expect` thay cho `unwrap` và cung cấp thông báo lỗi rõ ràng có thể truyền đạt đúng ý định của bạn, đồng thời giúp việc truy tìm nguồn gốc của một panic trở nên dễ dàng hơn. Cú pháp của `expect` trông như sau:
 
 <Listing file-name="src/main.rs">
 
@@ -209,10 +142,7 @@ your intent and make tracking down the source of a panic easier. The syntax of
 
 </Listing>
 
-We use `expect` in the same way as `unwrap`: to return the file handle or call
-the `panic!` macro. The error message used by `expect` in its call to `panic!`
-will be the parameter that we pass to `expect`, rather than the default
-`panic!` message that `unwrap` uses. Here’s what it looks like:
+Chúng ta dùng `expect` theo cách giống như `unwrap`: để trả về file handle hoặc gọi macro `panic!`. Thông báo lỗi mà `expect` dùng trong lời gọi `panic!` sẽ là tham số mà ta truyền vào `expect`, thay vì thông báo `panic!` mặc định của `unwrap`. Kết quả trông như sau:
 
 <!-- manual-regeneration
 cd listings/ch09-error-handling/no-listing-05-expect
@@ -225,25 +155,17 @@ thread 'main' panicked at src/main.rs:5:10:
 hello.txt should be included in this project: Os { code: 2, kind: NotFound, message: "No such file or directory" }
 ```
 
-In production-quality code, most Rustaceans choose `expect` rather than
-`unwrap` and give more context about why the operation is expected to always
-succeed. That way, if your assumptions are ever proven wrong, you have more
-information to use in debugging.
+Trong mã nguồn chuẩn production, hầu hết các Rustacean chọn `expect` thay vì `unwrap` và cung cấp thêm ngữ cảnh giải thích tại sao thao tác đó được kỳ vọng sẽ luôn thành công. Bằng cách đó, nếu giả định của bạn có lúc bị chứng minh là sai, bạn sẽ có nhiều thông tin hơn để phục vụ việc debug.
 
-### Propagating Errors
+<a id="propagating-errors"></a>
 
-When a function’s implementation calls something that might fail, instead of
-handling the error within the function itself, you can return the error to the
-calling code so that it can decide what to do. This is known as _propagating_
-the error and gives more control to the calling code, where there might be more
-information or logic that dictates how the error should be handled than what
-you have available in the context of your code.
+### Lan truyền lỗi
 
-For example, Listing 9-6 shows a function that reads a username from a file. If
-the file doesn’t exist or can’t be read, this function will return those errors
-to the code that called the function.
+Khi phần triển khai của một hàm gọi tới thứ gì đó có thể thất bại, thay vì tự xử lý lỗi ngay bên trong hàm, bạn có thể trả lỗi đó về cho đoạn mã đã gọi hàm để nó tự quyết định phải làm gì. Kỹ thuật này được gọi là _lan truyền_ (_propagating_) lỗi và trao nhiều quyền kiểm soát hơn cho đoạn mã gọi hàm — nơi có thể có thêm thông tin hoặc logic quyết định cách xử lý lỗi phù hợp hơn những gì bạn có sẵn trong ngữ cảnh của hàm hiện tại.
 
-<Listing number="9-6" file-name="src/main.rs" caption="A function that returns errors to the calling code using `match`">
+Ví dụ, Listing 9-6 trình bày một hàm đọc tên người dùng từ một file. Nếu file không tồn tại hoặc không thể đọc, hàm này sẽ trả các lỗi đó về cho đoạn mã đã gọi nó.
+
+<Listing number="9-6" file-name="src/main.rs" caption="Một hàm trả lỗi về cho đoạn mã gọi nó bằng `match`">
 
 <!-- Deliberately not using rustdoc_include here; the `main` function in the
 file panics. We do want to include it for reader experimentation purposes, but
@@ -255,68 +177,28 @@ don't want to include it for rustdoc testing purposes. -->
 
 </Listing>
 
-This function can be written in a much shorter way, but we’re going to start by
-doing a lot of it manually in order to explore error handling; at the end,
-we’ll show the shorter way. Let’s look at the return type of the function
-first: `Result<String, io::Error>`. This means the function is returning a
-value of the type `Result<T, E>`, where the generic parameter `T` has been
-filled in with the concrete type `String` and the generic type `E` has been
-filled in with the concrete type `io::Error`.
+Hàm này có thể được viết ngắn gọn hơn nhiều, nhưng ta sẽ bắt đầu bằng việc tự viết thủ công phần lớn mọi thứ để khám phá cơ chế xử lý lỗi; ở phần cuối, chúng ta sẽ xem cách viết ngắn hơn. Trước tiên, hãy nhìn vào kiểu trả về của hàm: `Result<String, io::Error>`. Điều này có nghĩa là hàm đang trả về một giá trị thuộc kiểu `Result<T, E>`, trong đó tham số generic `T` được điền bằng kiểu cụ thể `String` và tham số generic `E` được điền bằng kiểu cụ thể `io::Error`.
 
-If this function succeeds without any problems, the code that calls this
-function will receive an `Ok` value that holds a `String`—the `username` that
-this function read from the file. If this function encounters any problems, the
-calling code will receive an `Err` value that holds an instance of `io::Error`
-that contains more information about what the problems were. We chose
-`io::Error` as the return type of this function because that happens to be the
-type of the error value returned from both of the operations we’re calling in
-this function’s body that might fail: the `File::open` function and the
-`read_to_string` method.
+Nếu hàm này thành công mà không gặp vấn đề gì, đoạn mã gọi hàm sẽ nhận được một giá trị `Ok` chứa một `String` — chính là `username` mà hàm đã đọc từ file. Nếu hàm gặp bất kỳ trục trặc nào, đoạn mã gọi hàm sẽ nhận được một giá trị `Err` chứa một thực thể `io::Error` cung cấp thêm thông tin về lỗi đã xảy ra. Chúng ta chọn `io::Error` làm kiểu lỗi trả về của hàm này vì đó tình cờ cũng là kiểu giá trị lỗi được trả về từ cả hai thao tác có thể thất bại mà ta gọi trong thân hàm: hàm `File::open` và method `read_to_string`.
 
-The body of the function starts by calling the `File::open` function. Then, we
-handle the `Result` value with a `match` similar to the `match` in Listing 9-4.
-If `File::open` succeeds, the file handle in the pattern variable `file`
-becomes the value in the mutable variable `username_file` and the function
-continues. In the `Err` case, instead of calling `panic!`, we use the `return`
-keyword to return early out of the function entirely and pass the error value
-from `File::open`, now in the pattern variable `e`, back to the calling code as
-this function’s error value.
+Thân hàm bắt đầu bằng việc gọi hàm `File::open`. Sau đó, ta xử lý giá trị `Result` bằng một khối `match` tương tự như `match` ở Listing 9-4. Nếu `File::open` thành công, file handle trong biến pattern `file` sẽ trở thành giá trị của biến mutable `username_file` và hàm tiếp tục chạy. Trong trường hợp `Err`, thay vì gọi `panic!`, chúng ta dùng từ khoá `return` để thoát sớm khỏi toàn bộ hàm và truyền giá trị lỗi từ `File::open` — lúc này nằm trong biến pattern `e` — trả lại cho đoạn mã gọi hàm làm giá trị lỗi của hàm này.
 
-So, if we have a file handle in `username_file`, the function then creates a
-new `String` in variable `username` and calls the `read_to_string` method on
-the file handle in `username_file` to read the contents of the file into
-`username`. The `read_to_string` method also returns a `Result` because it
-might fail, even though `File::open` succeeded. So, we need another `match` to
-handle that `Result`: If `read_to_string` succeeds, then our function has
-succeeded, and we return the username from the file that’s now in `username`
-wrapped in an `Ok`. If `read_to_string` fails, we return the error value in the
-same way that we returned the error value in the `match` that handled the
-return value of `File::open`. However, we don’t need to explicitly say
-`return`, because this is the last expression in the function.
+Như vậy, nếu có được file handle trong `username_file`, hàm sẽ tạo một `String` mới trong biến `username` và gọi method `read_to_string` trên file handle ở `username_file` để đọc nội dung file vào `username`. Method `read_to_string` cũng trả về một `Result` vì nó có thể thất bại, ngay cả khi `File::open` đã thành công. Vì thế, ta cần một `match` khác để xử lý `Result` đó: nếu `read_to_string` thành công thì hàm của chúng ta đã thành công, và ta trả về tên người dùng từ file hiện nằm trong `username` được bọc trong `Ok`. Nếu `read_to_string` thất bại, ta trả về giá trị lỗi theo đúng cách ta đã trả về giá trị lỗi trong `match` xử lý kết quả của `File::open`. Tuy nhiên, chúng ta không cần viết tường minh từ khoá `return`, bởi đây là biểu thức cuối cùng trong hàm.
 
-The code that calls this code will then handle getting either an `Ok` value
-that contains a username or an `Err` value that contains an `io::Error`. It’s
-up to the calling code to decide what to do with those values. If the calling
-code gets an `Err` value, it could call `panic!` and crash the program, use a
-default username, or look up the username from somewhere other than a file, for
-example. We don’t have enough information on what the calling code is actually
-trying to do, so we propagate all the success or error information upward for
-it to handle appropriately.
+Đoạn mã gọi hàm này sau đó sẽ xử lý việc nhận về hoặc một giá trị `Ok` chứa tên người dùng, hoặc một giá trị `Err` chứa `io::Error`. Quyền quyết định phải làm gì với các giá trị đó hoàn toàn thuộc về đoạn mã gọi hàm. Chẳng hạn, nếu nhận được giá trị `Err`, nó có thể gọi `panic!` và làm chương trình crash, dùng một tên người dùng mặc định, hoặc tìm tên người dùng từ một nguồn khác không phải file. Chúng ta không có đủ thông tin về việc đoạn mã gọi hàm thực sự đang muốn làm gì, nên ta lan truyền toàn bộ thông tin thành công hoặc lỗi lên trên để nó tự xử lý cho phù hợp.
 
-This pattern of propagating errors is so common in Rust that Rust provides the
-question mark operator `?` to make this easier.
+Pattern lan truyền lỗi này phổ biến trong Rust đến mức ngôn ngữ cung cấp sẵn toán tử dấu chấm hỏi `?` để việc này trở nên dễ dàng hơn.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-shortcut-for-propagating-errors-the--operator"></a>
+<a id="the--operator-shortcut"></a>
 
-#### The `?` Operator Shortcut
+#### Lối tắt với toán tử `?`
 
-Listing 9-7 shows an implementation of `read_username_from_file` that has the
-same functionality as in Listing 9-6, but this implementation uses the `?`
-operator.
+Listing 9-7 minh hoạ một cách triển khai `read_username_from_file` có chức năng y hệt Listing 9-6, nhưng sử dụng toán tử `?`.
 
-<Listing number="9-7" file-name="src/main.rs" caption="A function that returns errors to the calling code using the `?` operator">
+<Listing number="9-7" file-name="src/main.rs" caption="Một hàm trả lỗi về cho đoạn mã gọi nó bằng toán tử `?`">
 
 <!-- Deliberately not using rustdoc_include here; the `main` function in the
 file panics. We do want to include it for reader experimentation purposes, but
@@ -328,42 +210,17 @@ don't want to include it for rustdoc testing purposes. -->
 
 </Listing>
 
-The `?` placed after a `Result` value is defined to work in almost the same way
-as the `match` expressions that we defined to handle the `Result` values in
-Listing 9-6. If the value of the `Result` is an `Ok`, the value inside the `Ok`
-will get returned from this expression, and the program will continue. If the
-value is an `Err`, the `Err` will be returned from the whole function as if we
-had used the `return` keyword so that the error value gets propagated to the
-calling code.
+Toán tử `?` đặt sau một giá trị `Result` được định nghĩa để hoạt động gần giống hệt các biểu thức `match` mà ta đã viết nhằm xử lý các giá trị `Result` trong Listing 9-6. Nếu giá trị của `Result` là `Ok`, giá trị bên trong `Ok` sẽ được trả ra từ biểu thức này, và chương trình tiếp tục chạy. Nếu giá trị là `Err`, thì `Err` sẽ được trả về từ toàn bộ hàm như thể ta đã dùng từ khoá `return`, nhờ đó giá trị lỗi được lan truyền ra cho đoạn mã gọi hàm.
 
-There is a difference between what the `match` expression from Listing 9-6 does
-and what the `?` operator does: Error values that have the `?` operator called
-on them go through the `from` function, defined in the `From` trait in the
-standard library, which is used to convert values from one type into another.
-When the `?` operator calls the `from` function, the error type received is
-converted into the error type defined in the return type of the current
-function. This is useful when a function returns one error type to represent
-all the ways a function might fail, even if parts might fail for many different
-reasons.
+Có một điểm khác biệt giữa những gì biểu thức `match` ở Listing 9-6 làm và những gì toán tử `?` làm: các giá trị lỗi được áp dụng toán tử `?` sẽ đi qua hàm `from`, vốn được định nghĩa trong trait `From` thuộc thư viện chuẩn để chuyển đổi giá trị từ kiểu này sang kiểu khác. Khi toán tử `?` gọi hàm `from`, kiểu lỗi nhận được sẽ được chuyển đổi thành kiểu lỗi được khai báo trong kiểu trả về của hàm hiện tại. Điều này rất hữu ích khi một hàm trả về một kiểu lỗi duy nhất để đại diện cho mọi khả năng thất bại, ngay cả khi từng phần bên trong có thể thất bại vì nhiều nguyên nhân khác nhau.
 
-For example, we could change the `read_username_from_file` function in Listing
-9-7 to return a custom error type named `OurError` that we define. If we also
-define `impl From<io::Error> for OurError` to construct an instance of
-`OurError` from an `io::Error`, then the `?` operator calls in the body of
-`read_username_from_file` will call `from` and convert the error types without
-needing to add any more code to the function.
+Ví dụ, ta có thể sửa hàm `read_username_from_file` trong Listing 9-7 để trả về một kiểu lỗi tự định nghĩa tên là `OurError`. Nếu ta cũng định nghĩa `impl From<io::Error> for OurError` nhằm tạo một thực thể `OurError` từ `io::Error`, thì các toán tử `?` trong thân hàm `read_username_from_file` sẽ tự động gọi `from` và chuyển đổi kiểu lỗi mà ta không cần viết thêm bất kỳ dòng mã nào trong hàm.
 
-In the context of Listing 9-7, the `?` at the end of the `File::open` call will
-return the value inside an `Ok` to the variable `username_file`. If an error
-occurs, the `?` operator will return early out of the whole function and give
-any `Err` value to the calling code. The same thing applies to the `?` at the
-end of the `read_to_string` call.
+Trong ngữ cảnh của Listing 9-7, dấu `?` ở cuối lời gọi `File::open` sẽ trả về giá trị bên trong `Ok` cho biến `username_file`. Nếu lỗi xảy ra, toán tử `?` sẽ thoát sớm khỏi toàn bộ hàm và trả bất kỳ giá trị `Err` nào về cho đoạn mã gọi hàm. Cơ chế tương tự cũng áp dụng cho dấu `?` ở cuối lời gọi `read_to_string`.
 
-The `?` operator eliminates a lot of boilerplate and makes this function’s
-implementation simpler. We could even shorten this code further by chaining
-method calls immediately after the `?`, as shown in Listing 9-8.
+Toán tử `?` loại bỏ rất nhiều mã rập khuôn (*boilerplate*) và giúp phần triển khai hàm trở nên đơn giản hơn. Chúng ta thậm chí có thể rút gọn đoạn mã này hơn nữa bằng cách gọi chuỗi các method ngay sau dấu `?`, như trong Listing 9-8.
 
-<Listing number="9-8" file-name="src/main.rs" caption="Chaining method calls after the `?` operator">
+<Listing number="9-8" file-name="src/main.rs" caption="Gọi nối tiếp các method ngay sau toán tử `?`">
 
 <!-- Deliberately not using rustdoc_include here; the `main` function in the
 file panics. We do want to include it for reader experimentation purposes, but
@@ -375,18 +232,11 @@ don't want to include it for rustdoc testing purposes. -->
 
 </Listing>
 
-We’ve moved the creation of the new `String` in `username` to the beginning of
-the function; that part hasn’t changed. Instead of creating a variable
-`username_file`, we’ve chained the call to `read_to_string` directly onto the
-result of `File::open("hello.txt")?`. We still have a `?` at the end of the
-`read_to_string` call, and we still return an `Ok` value containing `username`
-when both `File::open` and `read_to_string` succeed rather than returning
-errors. The functionality is again the same as in Listing 9-6 and Listing 9-7;
-this is just a different, more ergonomic way to write it.
+Chúng ta đã dời việc tạo `String` mới trong `username` lên đầu hàm; phần đó không đổi. Thay vì tạo biến `username_file`, ta gọi nối tiếp `read_to_string` trực tiếp lên kết quả của `File::open("hello.txt")?`. Chúng ta vẫn đặt dấu `?` ở cuối lời gọi `read_to_string`, và vẫn trả về một giá trị `Ok` chứa `username` khi cả `File::open` lẫn `read_to_string` đều thành công thay vì trả về lỗi. Chức năng một lần nữa vẫn giống hệt Listing 9-6 và Listing 9-7; đây chỉ là một cách viết khác tiện dụng và gọn gàng hơn.
 
-Listing 9-9 shows a way to make this even shorter using `fs::read_to_string`.
+Listing 9-9 chỉ ra một cách làm đoạn mã này ngắn hơn nữa bằng `fs::read_to_string`.
 
-<Listing number="9-9" file-name="src/main.rs" caption="Using `fs::read_to_string` instead of opening and then reading the file">
+<Listing number="9-9" file-name="src/main.rs" caption="Dùng `fs::read_to_string` thay cho việc tự mở rồi đọc file">
 
 <!-- Deliberately not using rustdoc_include here; the `main` function in the
 file panics. We do want to include it for reader experimentation purposes, but
@@ -398,32 +248,20 @@ don't want to include it for rustdoc testing purposes. -->
 
 </Listing>
 
-Reading a file into a string is a fairly common operation, so the standard
-library provides the convenient `fs::read_to_string` function that opens the
-file, creates a new `String`, reads the contents of the file, puts the contents
-into that `String`, and returns it. Of course, using `fs::read_to_string`
-doesn’t give us the opportunity to explain all the error handling, so we did it
-the longer way first.
+Đọc toàn bộ file vào một chuỗi là thao tác khá phổ biến, nên thư viện chuẩn cung cấp sẵn hàm tiện lợi `fs::read_to_string` thực hiện trọn gói việc mở file, tạo một `String` mới, đọc nội dung file, đưa nội dung vào `String` đó rồi trả về. Dĩ nhiên, dùng `fs::read_to_string` sẽ không cho chúng ta cơ hội giải thích toàn bộ cơ chế xử lý lỗi, nên ta mới đi theo cách dài dòng hơn trước.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="where-the--operator-can-be-used"></a>
+<a id="where-to-use-the--operator"></a>
 
-#### Where to Use the `?` Operator
+#### Có thể dùng toán tử `?` ở đâu
 
-The `?` operator can only be used in functions whose return type is compatible
-with the value the `?` is used on. This is because the `?` operator is defined
-to perform an early return of a value out of the function, in the same manner
-as the `match` expression we defined in Listing 9-6. In Listing 9-6, the
-`match` was using a `Result` value, and the early return arm returned an
-`Err(e)` value. The return type of the function has to be a `Result` so that
-it’s compatible with this `return`.
+Toán tử `?` chỉ có thể được sử dụng trong những hàm có kiểu trả về tương thích với giá trị mà `?` được áp dụng lên. Lý do là toán tử `?` được định nghĩa để thực hiện trả về sớm một giá trị ra khỏi hàm, theo đúng cách mà biểu thức `match` ở Listing 9-6 đã làm. Trong Listing 9-6, `match` thao tác trên một giá trị `Result`, và nhánh thoát sớm trả về một giá trị `Err(e)`. Kiểu trả về của hàm bắt buộc phải là `Result` để tương thích với lệnh `return` đó.
 
-In Listing 9-10, let’s look at the error we’ll get if we use the `?` operator
-in a `main` function with a return type that is incompatible with the type of
-the value we use `?` on.
+Trong Listing 9-10, hãy xem lỗi biên dịch chúng ta gặp phải nếu dùng toán tử `?` bên trong một hàm `main` có kiểu trả về không tương thích với kiểu của giá trị ta gắn `?`.
 
-<Listing number="9-10" file-name="src/main.rs" caption="Attempting to use the `?` in the `main` function that returns `()` won’t compile.">
+<Listing number="9-10" file-name="src/main.rs" caption="Cố dùng `?` trong hàm `main` trả về `()` sẽ không thể biên dịch.">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-10/src/main.rs}}
@@ -431,36 +269,19 @@ the value we use `?` on.
 
 </Listing>
 
-This code opens a file, which might fail. The `?` operator follows the `Result`
-value returned by `File::open`, but this `main` function has the return type of
-`()`, not `Result`. When we compile this code, we get the following error
-message:
+Đoạn mã này mở một file, một thao tác có thể thất bại. Toán tử `?` đi theo sau giá trị `Result` do `File::open` trả về, nhưng hàm `main` này lại có kiểu trả về là `()`, chứ không phải `Result`. Khi biên dịch đoạn mã trên, chúng ta nhận được thông báo lỗi sau:
 
 ```console
 {{#include ../listings/ch09-error-handling/listing-09-10/output.txt}}
 ```
 
-This error points out that we’re only allowed to use the `?` operator in a
-function that returns `Result`, `Option`, or another type that implements
-`FromResidual`.
+Lỗi này chỉ ra rằng chúng ta chỉ được phép dùng toán tử `?` trong một hàm trả về `Result`, `Option`, hoặc một kiểu khác triển khai `FromResidual`.
 
-To fix the error, you have two choices. One choice is to change the return type
-of your function to be compatible with the value you’re using the `?` operator
-on as long as you have no restrictions preventing that. The other choice is to
-use a `match` or one of the `Result<T, E>` methods to handle the `Result<T, E>`
-in whatever way is appropriate.
+Để sửa lỗi này, bạn có hai lựa chọn. Lựa chọn thứ nhất là đổi kiểu trả về của hàm sao cho tương thích với giá trị mà bạn đang áp dụng toán tử `?`, miễn là bạn không bị ràng buộc nào ngăn cản việc đó. Lựa chọn thứ hai là dùng `match` hoặc một trong các method của `Result<T, E>` để xử lý `Result<T, E>` theo cách phù hợp.
 
-The error message also mentioned that `?` can be used with `Option<T>` values
-as well. As with using `?` on `Result`, you can only use `?` on `Option` in a
-function that returns an `Option`. The behavior of the `?` operator when called
-on an `Option<T>` is similar to its behavior when called on a `Result<T, E>`:
-If the value is `None`, the `None` will be returned early from the function at
-that point. If the value is `Some`, the value inside the `Some` is the
-resultant value of the expression, and the function continues. Listing 9-11 has
-an example of a function that finds the last character of the first line in the
-given text.
+Thông báo lỗi trên cũng nhắc đến việc `?` có thể dùng với các giá trị `Option<T>`. Tương tự như khi dùng `?` trên `Result`, bạn chỉ có thể dùng `?` trên `Option` trong một hàm trả về `Option`. Hành vi của toán tử `?` khi gọi trên `Option<T>` cũng tương tự hành vi khi gọi trên `Result<T, E>`: nếu giá trị là `None`, `None` sẽ được trả về sớm khỏi hàm ngay tại điểm đó; nếu giá trị là `Some`, giá trị bên trong `Some` chính là kết quả của biểu thức và hàm tiếp tục chạy. Listing 9-11 là một ví dụ về hàm tìm ký tự cuối cùng của dòng đầu tiên trong đoạn văn bản cho trước.
 
-<Listing number="9-11" caption="Using the `?` operator on an `Option<T>` value">
+<Listing number="9-11" caption="Sử dụng toán tử `?` trên một giá trị `Option<T>`">
 
 ```rust
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-11/src/main.rs:here}}
@@ -468,45 +289,17 @@ given text.
 
 </Listing>
 
-This function returns `Option<char>` because it’s possible that there is a
-character there, but it’s also possible that there isn’t. This code takes the
-`text` string slice argument and calls the `lines` method on it, which returns
-an iterator over the lines in the string. Because this function wants to
-examine the first line, it calls `next` on the iterator to get the first value
-from the iterator. If `text` is the empty string, this call to `next` will
-return `None`, in which case we use `?` to stop and return `None` from
-`last_char_of_first_line`. If `text` is not the empty string, `next` will
-return a `Some` value containing a string slice of the first line in `text`.
+Hàm này trả về `Option<char>` vì có thể có ký tự ở vị trí đó, nhưng cũng có thể không có. Đoạn mã nhận đối số là string slice `text` và gọi method `lines` trên đó, trả về một iterator duyệt qua các dòng trong chuỗi. Vì muốn kiểm tra dòng đầu tiên, hàm gọi `next` trên iterator để lấy phần tử đầu tiên. Nếu `text` là chuỗi rỗng, lời gọi `next` này sẽ trả về `None`, khi đó chúng ta dùng `?` để dừng lại và trả về `None` từ `last_char_of_first_line`. Nếu `text` không phải chuỗi rỗng, `next` sẽ trả về một giá trị `Some` chứa string slice của dòng đầu tiên trong `text`.
 
-The `?` extracts the string slice, and we can call `chars` on that string slice
-to get an iterator of its characters. We’re interested in the last character in
-this first line, so we call `last` to return the last item in the iterator.
-This is an `Option` because it’s possible that the first line is the empty
-string; for example, if `text` starts with a blank line but has characters on
-other lines, as in `"\nhi"`. However, if there is a last character on the first
-line, it will be returned in the `Some` variant. The `?` operator in the middle
-gives us a concise way to express this logic, allowing us to implement the
-function in one line. If we couldn’t use the `?` operator on `Option`, we’d
-have to implement this logic using more method calls or a `match` expression.
+Toán tử `?` trích xuất string slice đó, và ta có thể gọi `chars` trên string slice này để lấy iterator gồm các ký tự của nó. Chúng ta đang quan tâm đến ký tự cuối cùng của dòng đầu tiên, nên ta gọi `last` để trả về phần tử cuối cùng trong iterator. Kết quả này là một `Option` vì dòng đầu tiên vẫn có khả năng là chuỗi rỗng — ví dụ, nếu `text` bắt đầu bằng một dòng trống rồi mới có ký tự ở các dòng sau, như `"\nhi"`. Tuy nhiên, nếu dòng đầu tiên có ký tự cuối cùng, nó sẽ được trả về bên trong variant `Some`. Toán tử `?` ở giữa mang lại cách diễn đạt logic súc tích, cho phép ta triển khai hàm chỉ trên một dòng. Nếu không thể dùng toán tử `?` trên `Option`, chúng ta sẽ phải viết logic này bằng nhiều lời gọi method hơn hoặc bằng một biểu thức `match`.
 
-Note that you can use the `?` operator on a `Result` in a function that returns
-`Result`, and you can use the `?` operator on an `Option` in a function that
-returns `Option`, but you can’t mix and match. The `?` operator won’t
-automatically convert a `Result` to an `Option` or vice versa; in those cases,
-you can use methods like the `ok` method on `Result` or the `ok_or` method on
-`Option` to do the conversion explicitly.
+Lưu ý rằng bạn có thể dùng toán tử `?` trên `Result` trong một hàm trả về `Result`, và có thể dùng toán tử `?` trên `Option` trong một hàm trả về `Option`, nhưng bạn không thể trộn lẫn hai loại này với nhau. Toán tử `?` sẽ không tự động chuyển đổi `Result` thành `Option` hay ngược lại; trong những trường hợp đó, bạn có thể dùng các method như `ok` trên `Result` hoặc `ok_or` trên `Option` để thực hiện việc chuyển đổi một cách tường minh.
 
-So far, all the `main` functions we’ve used return `()`. The `main` function is
-special because it’s the entry point and exit point of an executable program,
-and there are restrictions on what its return type can be for the program to
-behave as expected.
+Cho đến giờ, mọi hàm `main` chúng ta từng dùng đều trả về `()`. Hàm `main` rất đặc biệt vì nó là điểm vào và điểm thoát của một chương trình thực thi, nên có những quy định nhất định về kiểu trả về để chương trình vận hành đúng như kỳ vọng.
 
-Luckily, `main` can also return a `Result<(), E>`. Listing 9-12 has the code
-from Listing 9-10, but we’ve changed the return type of `main` to be
-`Result<(), Box<dyn Error>>` and added a return value `Ok(())` to the end. This
-code will now compile.
+May mắn là `main` cũng có thể trả về một `Result<(), E>`. Listing 9-12 lấy lại đoạn mã từ Listing 9-10, nhưng chúng ta đã đổi kiểu trả về của `main` thành `Result<(), Box<dyn Error>>` và thêm giá trị trả về `Ok(())` ở cuối. Đoạn mã này giờ đây sẽ biên dịch được.
 
-<Listing number="9-12" file-name="src/main.rs" caption="Changing `main` to return `Result<(), E>` allows the use of the `?` operator on `Result` values.">
+<Listing number="9-12" file-name="src/main.rs" caption="Đổi `main` sang trả về `Result<(), E>` cho phép sử dụng toán tử `?` trên các giá trị `Result`.">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-12/src/main.rs}}
@@ -514,32 +307,13 @@ code will now compile.
 
 </Listing>
 
-The `Box<dyn Error>` type is a trait object, which we’ll talk about in [“Using
-Trait Objects to Abstract over Shared Behavior”][trait-objects]<!-- ignore -->
-in Chapter 18. For now, you can read `Box<dyn Error>` to mean “any kind of
-error.” Using `?` on a `Result` value in a `main` function with the error type
-`Box<dyn Error>` is allowed because it allows any `Err` value to be returned
-early. Even though the body of this `main` function will only ever return
-errors of type `std::io::Error`, by specifying `Box<dyn Error>`, this signature
-will continue to be correct even if more code that returns other errors is
-added to the body of `main`.
+Kiểu `Box<dyn Error>` là một trait object, mà chúng ta sẽ nói đến trong mục [“Sử dụng Trait Object để trừu tượng hoá hành vi dùng chung”][trait-objects]<!-- ignore --> ở Chương 18. Hiện tại, bạn có thể hiểu `Box<dyn Error>` nghĩa là “bất kỳ loại lỗi nào”. Việc dùng `?` trên giá trị `Result` trong một hàm `main` có kiểu lỗi `Box<dyn Error>` là hợp lệ vì nó cho phép bất kỳ giá trị `Err` nào được trả về sớm. Dù thân hàm `main` này chỉ trả về lỗi thuộc kiểu `std::io::Error`, nhưng nhờ khai báo `Box<dyn Error>`, chữ ký hàm sẽ tiếp tục đúng ngay cả khi ta bổ sung thêm các đoạn mã khác có thể trả về những kiểu lỗi khác vào thân `main`.
 
-When a `main` function returns a `Result<(), E>`, the executable will exit with
-a value of `0` if `main` returns `Ok(())` and will exit with a nonzero value if
-`main` returns an `Err` value. Executables written in C return integers when
-they exit: Programs that exit successfully return the integer `0`, and programs
-that error return some integer other than `0`. Rust also returns integers from
-executables to be compatible with this convention.
+Khi một hàm `main` trả về `Result<(), E>`, chương trình thực thi sẽ thoát với mã giá trị `0` nếu `main` trả về `Ok(())` và thoát với một giá trị khác 0 nếu `main` trả về giá trị `Err`. Các chương trình thực thi viết bằng C trả về số nguyên khi kết thúc: chương trình thoát thành công trả về số nguyên `0`, còn chương trình gặp lỗi trả về một số nguyên khác `0`. Rust cũng trả về số nguyên từ các chương trình thực thi để tương thích với quy ước này.
 
-The `main` function may return any types that implement [the
-`std::process::Termination` trait][termination]<!-- ignore -->, which contains
-a function `report` that returns an `ExitCode`. Consult the standard library
-documentation for more information on implementing the `Termination` trait for
-your own types.
+Hàm `main` có thể trả về bất kỳ kiểu nào triển khai [trait `std::process::Termination`][termination]<!-- ignore -->, vốn chứa một hàm `report` trả về `ExitCode`. Hãy tham khảo tài liệu thư viện chuẩn để biết thêm thông tin về cách triển khai trait `Termination` cho các kiểu dữ liệu của riêng bạn.
 
-Now that we’ve discussed the details of calling `panic!` or returning `Result`,
-let’s return to the topic of how to decide which is appropriate to use in which
-cases.
+Sau khi đã thảo luận chi tiết về việc gọi `panic!` hay trả về `Result`, hãy quay lại chủ đề làm thế nào để quyết định cách nào phù hợp trong từng tình huống cụ thể.
 
 [handle_failure]: ch02-00-guessing-game-tutorial.html#handling-potential-failure-with-result
 [trait-objects]: ch18-02-trait-objects.html#using-trait-objects-to-abstract-over-shared-behavior

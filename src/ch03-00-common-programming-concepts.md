@@ -1,23 +1,15 @@
-# Common Programming Concepts
+<a id="common-programming-concepts"></a>
 
-This chapter covers concepts that appear in almost every programming language
-and how they work in Rust. Many programming languages have much in common at
-their core. None of the concepts presented in this chapter are unique to Rust,
-but we’ll discuss them in the context of Rust and explain the conventions
-around using them.
+# Các khái niệm lập trình phổ biến
 
-Specifically, you’ll learn about variables, basic types, functions, comments,
-and control flow. These foundations will be in every Rust program, and learning
-them early will give you a strong core to start from.
+Chương này đề cập đến những khái niệm xuất hiện trong hầu hết mọi ngôn ngữ lập trình và cách chúng hoạt động trong Rust. Nhiều ngôn ngữ lập trình có rất nhiều điểm tương đồng ở phần cốt lõi. Không có khái niệm nào được trình bày trong chương này là độc nhất của riêng Rust, nhưng chúng ta sẽ thảo luận chúng trong ngữ cảnh của Rust và giải thích các quy ước khi sử dụng chúng.
 
-> #### Keywords
+Cụ thể, bạn sẽ tìm hiểu về biến, các kiểu dữ liệu cơ bản, hàm, chú thích (*comment*) và luồng điều khiển (*control flow*). Những nền tảng này xuất hiện trong mọi chương trình Rust, và việc nắm vững chúng từ sớm sẽ mang lại cho bạn một nền tảng vững chắc để bắt đầu.
+
+<a id="keywords"></a>
+
+> #### Từ khoá
 >
-> The Rust language has a set of _keywords_ that are reserved for use by the
-> language only, much as in other languages. Keep in mind that you cannot use
-> these words as names of variables or functions. Most of the keywords have
-> special meanings, and you’ll be using them to do various tasks in your Rust
-> programs; a few have no current functionality associated with them but have
-> been reserved for functionality that might be added to Rust in the future. You
-> can find the list of the keywords in [Appendix A][appendix_a]<!-- ignore -->.
+> Tương tự nhiều ngôn ngữ khác, ngôn ngữ Rust có một tập hợp các _từ khoá_ (_keyword_) được dành riêng cho ngôn ngữ sử dụng. Hãy lưu ý rằng bạn không thể dùng các từ này làm tên biến hoặc tên hàm. Phần lớn các từ khoá đều mang ý nghĩa đặc biệt và bạn sẽ dùng chúng để thực hiện nhiều tác vụ khác nhau trong chương trình Rust của mình; một vài từ khoá hiện chưa gắn với chức năng nào nhưng đã được giữ chỗ cho các tính năng có thể được bổ sung vào Rust trong tương lai. Bạn có thể xem danh sách các từ khoá tại [Phụ lục A][appendix_a]<!-- ignore -->.
 
 [appendix_a]: appendix-01-keywords.md

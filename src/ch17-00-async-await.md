@@ -1,167 +1,174 @@
-# Fundamentals of Asynchronous Programming: Async, Await, Futures, and Streams
+<a id="fundamentals-of-asynchronous-programming-async-await-futures-and-streams"></a>
 
-Many operations we ask the computer to do can take a while to finish. It would
-be nice if we could do something else while we’re waiting for those
-long-running processes to complete. Modern computers offer two techniques for
-working on more than one operation at a time: parallelism and concurrency. Our
-programs’ logic, however, is written in a mostly linear fashion. We’d like to
-be able to specify the operations a program should perform and points at which
-a function could pause and some other part of the program could run instead,
-without needing to specify up front exactly the order and manner in which each
-bit of code should run. _Asynchronous programming_ is an abstraction that lets
-us express our code in terms of potential pausing points and eventual results
-that takes care of the details of coordination for us.
+# Nền tảng Lập trình Bất đồng bộ: Async, Await, Futures và Streams
 
-This chapter builds on Chapter 16’s use of threads for parallelism and
-concurrency by introducing an alternative approach to writing code: Rust’s
-futures, streams, and the `async` and `await` syntax that let us express how
-operations could be asynchronous, and the third-party crates that implement
-asynchronous runtimes: code that manages and coordinates the execution of
-asynchronous operations.
+Nhiều tác vụ mà chúng ta yêu cầu máy tính thực hiện có thể mất một khoảng thời
+gian mới hoàn thành. Sẽ thật tuyệt nếu chúng ta có thể làm việc khác trong lúc
+chờ những tiến trình chạy lâu đó kết thúc. Máy tính hiện đại cung cấp hai kỹ
+thuật để xử lý nhiều hơn một tác vụ tại cùng một thời điểm: *tính song song*
+(*parallelism*) và *tính đồng thời* (*concurrency*). Tuy nhiên, logic chương
+trình của chúng ta phần lớn được viết theo cách tuyến tính. Chúng ta muốn có
+thể chỉ rõ những thao tác mà chương trình cần thực hiện và những điểm mà tại đó
+một hàm có thể tạm dừng để một phần khác của chương trình chạy thay thế, mà
+không cần phải quy định trước chính xác thứ tự và cách thức từng đoạn code phải
+chạy. _Lập trình bất đồng bộ_ (_asynchronous programming_) là một lớp trừu tượng
+cho phép chúng ta diễn đạt code dưới dạng các điểm có thể tạm dừng và các kết quả
+sẽ có về sau, đồng thời tự động lo liệu các chi tiết điều phối giúp chúng ta.
 
-Let’s consider an example. Say you’re exporting a video you’ve created of a
-family celebration, an operation that could take anywhere from minutes to
-hours. The video export will use as much CPU and GPU power as it can. If you
-had only one CPU core and your operating system didn’t pause that export until
-it completed—that is, if it executed the export _synchronously_—you couldn’t do
-anything else on your computer while that task was running. That would be a
-pretty frustrating experience. Fortunately, your computer’s operating system
-can, and does, invisibly interrupt the export often enough to let you get other
-work done simultaneously.
+Chương này tiếp nối chủ đề dùng thread cho parallelism và concurrency ở Chương
+16 bằng cách giới thiệu một hướng tiếp cận khác để viết code: `future`, `stream`,
+cùng cú pháp `async` và `await` của Rust giúp chúng ta diễn đạt cách các tác vụ
+có thể chạy bất đồng bộ, và các crate bên thứ ba triển khai async runtime — tức
+phần code quản lý và điều phối việc thực thi các tác vụ bất đồng bộ.
 
-Now say you’re downloading a video shared by someone else, which can also take
-a while but does not take up as much CPU time. In this case, the CPU has to
-wait for data to arrive from the network. While you can start reading the data
-once it starts to arrive, it might take some time for all of it to show up.
-Even once the data is all present, if the video is quite large, it could take
-at least a second or two to load it all. That might not sound like much, but
-it’s a very long time for a modern processor, which can perform billions of
-operations every second. Again, your operating system will invisibly interrupt
-your program to allow the CPU to perform other work while waiting for the
-network call to finish.
+Hãy xét một ví dụ. Giả sử bạn đang xuất một video mà bạn đã dựng cho buổi tiệc
+gia đình, một tác vụ có thể mất từ vài phút đến hàng giờ. Quá trình xuất video
+sẽ tận dụng tối đa sức mạnh của CPU và GPU. Nếu máy tính chỉ có một nhân CPU và
+hệ điều hành không tạm dừng quá trình xuất video đó cho tới khi nó hoàn tất — tức
+là thực thi quá trình xuất video một cách _đồng bộ_ (_synchronously_) — bạn sẽ
+không thể làm bất kỳ việc gì khác trên máy tính trong khi tác vụ đó đang chạy.
+Đó hẳn sẽ là một trải nghiệm khá khó chịu. May mắn thay, hệ điều hành trên máy
+tính của bạn có thể, và thực tế vẫn thường xuyên, âm thầm ngắt quãng quá trình
+xuất video đủ nhiều để bạn làm được những việc khác cùng lúc.
 
-The video export is an example of a _CPU-bound_ or _compute-bound_ operation.
-It’s limited by the computer’s potential data processing speed within the CPU
-or GPU, and how much of that speed it can dedicate to the operation. The video
-download is an example of an _I/O-bound_ operation, because it’s limited by the
-speed of the computer’s _input and output_; it can only go as fast as the data
-can be sent across the network.
+Bây giờ giả sử bạn đang tải xuống một video do người khác chia sẻ, việc này
+cũng có thể mất một lúc nhưng không chiếm nhiều thời gian của CPU. Trong trường
+hợp này, CPU phải chờ dữ liệu gửi tới qua mạng. Dù bạn có thể bắt đầu đọc dữ
+liệu ngay khi nó bắt đầu đến, nhưng có thể mất một lúc để toàn bộ dữ liệu xuất
+hiện. Ngay cả khi dữ liệu đã có đủ, nếu video khá lớn, việc nạp toàn bộ dữ liệu
+cũng có thể mất ít nhất một hoặc hai giây. Nghe có vẻ không lâu, nhưng đó là một
+khoảng thời gian rất dài đối với bộ xử lý hiện đại vốn có thể thực hiện hàng tỷ
+phép tính mỗi giây. Một lần nữa, hệ điều hành sẽ âm thầm ngắt quãng chương trình
+của bạn để CPU có thể thực hiện các công việc khác trong lúc chờ lời gọi mạng
+hoàn tất.
 
-In both of these examples, the operating system’s invisible interrupts provide
-a form of concurrency. That concurrency happens only at the level of the entire
-program, though: the operating system interrupts one program to let other
-programs get work done. In many cases, because we understand our programs at a
-much more granular level than the operating system does, we can spot
-opportunities for concurrency that the operating system can’t see.
+Quá trình xuất video là một ví dụ về tác vụ _CPU-bound_ (*giới hạn bởi CPU*) hay
+_compute-bound_ (*giới hạn bởi tính toán*). Nó bị giới hạn bởi tốc độ xử lý dữ
+liệu tiềm năng của máy tính bên trong CPU hoặc GPU, và mức tài nguyên tốc độ mà
+máy có thể dành cho tác vụ đó. Việc tải video là một ví dụ về tác vụ _I/O-bound_
+(*giới hạn bởi nhập/xuất*), vì nó bị giới hạn bởi tốc độ _nhập và xuất_ (_input
+and output_) của máy tính; nó chỉ có thể chạy nhanh tối đa bằng tốc độ dữ liệu
+được gửi qua mạng.
 
-For example, if we’re building a tool to manage file downloads, we should be
-able to write our program so that starting one download won’t lock up the UI,
-and users should be able to start multiple downloads at the same time. Many
-operating system APIs for interacting with the network are _blocking_, though;
-that is, they block the program’s progress until the data they’re processing is
-completely ready.
+Trong cả hai ví dụ này, các lần ngắt âm thầm của hệ điều hành mang lại một dạng
+concurrency. Tuy nhiên, concurrency đó chỉ diễn ra ở cấp độ toàn bộ chương
+trình: hệ điều hành ngắt một chương trình để nhường cho các chương trình khác
+hoàn thành công việc. Trong nhiều trường hợp, vì chúng ta hiểu chương trình của
+mình ở mức độ chi tiết hơn nhiều so với hệ điều hành, nên ta có thể nhận ra
+những cơ hội cho concurrency mà hệ điều hành không thể thấy.
 
-> Note: This is how _most_ function calls work, if you think about it. However,
-> the term _blocking_ is usually reserved for function calls that interact with
-> files, the network, or other resources on the computer, because those are the
-> cases where an individual program would benefit from the operation being
-> _non_-blocking.
+Ví dụ, nếu đang xây dựng một công cụ quản lý tải file, chúng ta nên viết chương
+trình sao cho việc bắt đầu tải một file không làm treo giao diện người dùng (UI),
+và người dùng có thể bắt đầu nhiều lượt tải cùng một lúc. Tuy nhiên, nhiều API
+của hệ điều hành dùng để tương tác với mạng lại có tính _blocking_ (*chặn luồng*);
+nghĩa là chúng chặn tiến trình của chương trình cho đến khi dữ liệu mà chúng
+đang xử lý sẵn sàng hoàn toàn.
 
-We could avoid blocking our main thread by spawning a dedicated thread to
-download each file. However, the overhead of the system resources used by those
-threads would eventually become a problem. It would be preferable if the call
-didn’t block in the first place, and instead we could define a number of tasks
-that we’d like our program to complete and allow the runtime to choose the best
-order and manner in which to run them.
+> Note: Nếu nghĩ kỹ thì _hầu hết_ các lời gọi hàm đều hoạt động theo cách này.
+> Tuy nhiên, thuật ngữ _blocking_ thường được dùng riêng cho các lời gọi hàm
+> tương tác với file, mạng, hoặc các tài nguyên khác trên máy tính, bởi đó là
+> những trường hợp mà một chương trình riêng lẻ sẽ hưởng lợi nếu thao tác đó là
+> _non_-blocking (*không chặn*).
 
-That is exactly what Rust’s _async_ (short for _asynchronous_) abstraction
-gives us. In this chapter, you’ll learn all about async as we cover the
-following topics:
+Chúng ta có thể tránh làm chặn main thread (*thread chính*) bằng cách tạo riêng
+một thread cho mỗi file cần tải xuống. Tuy nhiên, chi phí tài nguyên hệ thống mà
+những thread đó sử dụng rốt cuộc sẽ trở thành vấn đề. Sẽ tốt hơn nhiều nếu lời
+gọi đó không bị chặn ngay từ đầu, và thay vào đó ta có thể định nghĩa một tập
+các tác vụ mà chương trình cần hoàn thành rồi để runtime chọn thứ tự và cách thức
+tối ưu nhất để chạy chúng.
 
-- How to use Rust’s `async` and `await` syntax and execute asynchronous
-  functions with a runtime
-- How to use the async model to solve some of the same challenges we looked at
-  in Chapter 16
-- How multithreading and async provide complementary solutions that you can
-  combine in many cases
+Đó chính xác là những gì lớp trừu tượng _async_ (viết tắt của _asynchronous_ —
+*bất đồng bộ*) của Rust mang lại cho chúng ta. Trong chương này, bạn sẽ tìm
+hiểu toàn diện về async qua các chủ đề sau:
 
-Before we see how async works in practice, though, we need to take a short
-detour to discuss the differences between parallelism and concurrency.
+- Cách sử dụng cú pháp `async` và `await` của Rust và thực thi các hàm bất đồng
+  bộ với một runtime
+- Cách dùng mô hình async để giải quyết một số bài toán tương tự như những gì
+  chúng ta đã xem ở Chương 16
+- Cách lập trình đa luồng (*multithreading*) và async bổ trợ cho nhau để bạn có
+  thể kết hợp trong nhiều tình huống
 
-## Parallelism and Concurrency
+Tuy nhiên, trước khi xem async hoạt động trong thực tế như thế nào, chúng ta cần
+rẽ ngang một chút để bàn về sự khác biệt giữa parallelism và concurrency.
 
-We’ve treated parallelism and concurrency as mostly interchangeable so far. Now
-we need to distinguish between them more precisely, because the differences
-will show up as we start working.
+<a id="parallelism-and-concurrency"></a>
 
-Consider the different ways a team could split up work on a software project.
-You could assign a single member multiple tasks, assign each member one task,
-or use a mix of the two approaches.
+## Parallelism và Concurrency
 
-When an individual works on several different tasks before any of them is
-complete, this is _concurrency_. One way to implement concurrency is similar to
-having two different projects checked out on your computer, and when you get
-bored or stuck on one project, you switch to the other. You’re just one person,
-so you can’t make progress on both tasks at the exact same time, but you can
-multitask, making progress on one at a time by switching between them (see
-Figure 17-1).
+Cho đến giờ, chúng ta vẫn coi parallelism và concurrency gần như có thể thay
+thế cho nhau. Bây giờ ta cần phân biệt chúng chính xác hơn, vì sự khác biệt này
+sẽ bộc lộ rõ khi chúng ta bắt đầu thực hành.
 
-<figure>
+Hãy xem xét những cách khác nhau mà một nhóm có thể phân chia công việc trong
+một dự án phần mềm. Bạn có thể giao cho một thành viên nhiều tác vụ, giao cho
+mỗi thành viên một tác vụ, hoặc kết hợp cả hai cách tiếp cận.
 
-<img src="img/trpl17-01.svg" class="center" alt="A diagram with stacked boxes labeled Task A and Task B, with diamonds in them representing subtasks. Arrows point from A1 to B1, B1 to A2, A2 to B2, B2 to A3, A3 to A4, and A4 to B3. The arrows between the subtasks cross the boxes between Task A and Task B." />
-
-<figcaption>Figure 17-1: A concurrent workflow, switching between Task A and Task B</figcaption>
-
-</figure>
-
-When the team splits up a group of tasks by having each member take one task
-and work on it alone, this is _parallelism_. Each person on the team can make
-progress at the exact same time (see Figure 17-2).
+Khi một cá nhân làm việc trên nhiều tác vụ khác nhau trước khi bất kỳ tác vụ nào
+trong số đó hoàn thành, đó là _concurrency_ (*tính đồng thời*). Một cách để
+triển khai concurrency giống như việc bạn checkout sẵn hai dự án khác nhau trên
+máy tính, và khi thấy chán hoặc bị kẹt ở dự án này thì bạn chuyển sang dự án
+kia. Bạn chỉ là một người nên không thể tạo ra tiến triển trên cả hai tác vụ
+tại cùng một thời điểm chính xác, nhưng bạn có thể làm đa nhiệm, thúc đẩy từng
+việc một bằng cách chuyển đổi qua lại giữa chúng (xem Hình 17-1).
 
 <figure>
 
-<img src="img/trpl17-02.svg" class="center" alt="A diagram with stacked boxes labeled Task A and Task B, with diamonds in them representing subtasks. Arrows point from A1 to A2, A2 to A3, A3 to A4, B1 to B2, and B2 to B3. No arrows cross between the boxes for Task A and Task B." />
+<img src="img/trpl17-01.svg" class="center" alt="Sơ đồ gồm các hộp xếp chồng mang nhãn Task A và Task B, bên trong có các hình thoi đại diện cho các tác vụ con. Các mũi tên chỉ từ A1 đến B1, B1 đến A2, A2 đến B2, B2 đến A3, A3 đến A4 và A4 đến B3. Các mũi tên nối giữa các tác vụ con đi xuyên qua ranh giới giữa hộp Task A và hộp Task B." />
 
-<figcaption>Figure 17-2: A parallel workflow, where work happens on Task A and Task B independently</figcaption>
+<figcaption>Hình 17-1: Quy trình làm việc đồng thời (concurrent), chuyển đổi qua lại giữa Task A và Task B</figcaption>
 
 </figure>
 
-In both of these workflows, you might have to coordinate between different
-tasks. Maybe you thought the task assigned to one person was totally
-independent from everyone else’s work, but it actually requires another person
-on the team to finish their task first. Some of the work could be done in
-parallel, but some of it was actually _serial_: it could only happen in a
-series, one task after the other, as in Figure 17-3.
+Khi cả nhóm chia nhỏ một tập hợp tác vụ bằng cách để mỗi thành viên nhận một tác
+vụ và làm độc lập, đó là _parallelism_ (*tính song song*). Mỗi người trong nhóm
+có thể tạo ra tiến triển tại cùng một thời điểm chính xác (xem Hình 17-2).
 
 <figure>
 
-<img src="img/trpl17-03.svg" class="center" alt="A diagram with stacked boxes labeled Task A and Task B, with diamonds in them representing subtasks. In Task A, arrows point from A1 to A2, from A2 to a pair of thick vertical lines like a “pause” symbol, and from that symbol to A3. In task B, arrows point from B1 to B2, from B2 to B3, from B3 to A3, and from B3 to B4." />
+<img src="img/trpl17-02.svg" class="center" alt="Sơ đồ gồm các hộp xếp chồng mang nhãn Task A và Task B, bên trong có các hình thoi đại diện cho các tác vụ con. Các mũi tên chỉ từ A1 đến A2, A2 đến A3, A3 đến A4, B1 đến B2 và B2 đến B3. Không có mũi tên nào cắt qua giữa hai hộp Task A và Task B." />
 
-<figcaption>Figure 17-3: A partially parallel workflow, where work happens on Task A and Task B independently until Task A3 is blocked on the results of Task B3.</figcaption>
+<figcaption>Hình 17-2: Quy trình làm việc song song (parallel), nơi công việc trên Task A và Task B diễn ra độc lập</figcaption>
 
 </figure>
 
-Likewise, you might realize that one of your own tasks depends on another of
-your tasks. Now your concurrent work has also become serial.
+Trong cả hai quy trình trên, bạn có thể phải phối hợp giữa các tác vụ khác nhau.
+Có thể bạn từng nghĩ tác vụ giao cho một người hoàn toàn độc lập với công việc
+của mọi người khác, nhưng thực ra nó lại đòi hỏi một người khác trong nhóm phải
+hoàn thành tác vụ của họ trước. Một phần công việc có thể được thực hiện song
+song, nhưng một phần khác thực chất lại mang tính _tuần tự_ (_serial_): nó chỉ
+có thể diễn ra thành một chuỗi, tác vụ này nối tiếp tác vụ kia, như trong Hình
+17-3.
 
-Parallelism and concurrency can intersect with each other, too. If you learn
-that a colleague is stuck until you finish one of your tasks, you’ll probably
-focus all your efforts on that task to “unblock” your colleague. You and your
-coworker are no longer able to work in parallel, and you’re also no longer able
-to work concurrently on your own tasks.
+<figure>
 
-The same basic dynamics come into play with software and hardware. On a machine
-with a single CPU core, the CPU can perform only one operation at a time, but
-it can still work concurrently. Using tools such as threads, processes, and
-async, the computer can pause one activity and switch to others before
-eventually cycling back to that first activity again. On a machine with
-multiple CPU cores, it can also do work in parallel. One core can be performing
-one task while another core performs a completely unrelated one, and those
-operations actually happen at the same time.
+<img src="img/trpl17-03.svg" class="center" alt="Sơ đồ gồm các hộp xếp chồng mang nhãn Task A và Task B, bên trong có các hình thoi đại diện cho các tác vụ con. Trong Task A, các mũi tên chỉ từ A1 đến A2, từ A2 đến một cặp vạch dọc dày giống ký hiệu “tạm dừng”, và từ ký hiệu đó đến A3. Trong Task B, các mũi tên chỉ từ B1 đến B2, B2 đến B3, B3 đến A3 và B3 đến B4." />
 
-Running async code in Rust usually happens concurrently. Depending on the
-hardware, the operating system, and the async runtime we are using (more on
-async runtimes shortly), that concurrency may also use parallelism under the
-hood.
+<figcaption>Hình 17-3: Quy trình làm việc song song một phần, nơi công việc trên Task A và Task B diễn ra độc lập cho đến khi Task A3 bị chặn bởi kết quả của Task B3.</figcaption>
 
-Now, let’s dive into how async programming in Rust actually works.
+</figure>
+
+Tương tự, bạn có thể nhận ra một tác vụ của chính mình phụ thuộc vào một tác vụ
+khác cũng của chính bạn. Lúc đó, công việc đồng thời của bạn cũng trở thành tuần
+tự.
+
+Parallelism và concurrency cũng có thể giao thoa với nhau. Nếu bạn biết một đồng
+nghiệp đang bị kẹt cho đến khi bạn làm xong một tác vụ của mình, nhiều khả năng
+bạn sẽ dồn toàn lực vào tác vụ đó để “gỡ chặn” cho đồng nghiệp. Bạn và đồng
+nghiệp không còn làm việc song song được nữa, và bạn cũng không còn làm việc đồng
+thời trên các tác vụ của riêng mình được nữa.
+
+Những động lực cơ bản tương tự cũng áp dụng với phần mềm và phần cứng. Trên một
+máy chỉ có một nhân CPU, CPU tại một thời điểm chỉ có thể thực hiện một thao tác
+duy nhất, nhưng nó vẫn có thể làm việc đồng thời. Bằng các công cụ như thread,
+process và async, máy tính có thể tạm dừng một hoạt động và chuyển sang các hoạt
+động khác trước khi quay vòng trở lại hoạt động đầu tiên. Trên một máy có nhiều
+nhân CPU, nó còn có thể làm việc song song. Một nhân có thể đang thực hiện tác
+vụ này trong khi nhân khác thực hiện một tác vụ hoàn toàn không liên quan, và
+các thao tác đó thực sự diễn ra vào cùng một thời điểm.
+
+Việc chạy code async trong Rust thường diễn ra theo kiểu đồng thời
+(concurrently). Tuỳ thuộc vào phần cứng, hệ điều hành và async runtime mà chúng
+ta đang dùng (sẽ nói kỹ hơn về async runtime ngay sau đây), concurrency đó cũng
+có thể tận dụng parallelism bên dưới.
+
+Bây giờ, hãy đi sâu vào cách lập trình bất đồng bộ trong Rust thực sự vận hành.

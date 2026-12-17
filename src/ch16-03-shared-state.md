@@ -1,62 +1,71 @@
-## Shared-State Concurrency
+<a id="shared-state-concurrency"></a>
 
-Message passing is a fine way to handle concurrency, but it’s not the only way.
-Another method would be for multiple threads to access the same shared data.
-Consider this part of the slogan from the Go language documentation again: “Do
-not communicate by sharing memory.”
+## Lập trình đồng thời với Shared State
 
-What would communicating by sharing memory look like? In addition, why would
-message-passing enthusiasts caution not to use memory sharing?
+Truyền thông điệp (*message passing*) là một cách hay để xử lý concurrency,
+nhưng không phải là cách duy nhất. Một phương pháp khác là để nhiều thread cùng
+truy cập vào một dữ liệu dùng chung (*shared data*). Hãy nhớ lại một vế trong
+câu khẩu hiệu từ tài liệu ngôn ngữ Go vừa rồi: “Đừng giao tiếp bằng cách chia
+sẻ bộ nhớ.”
 
-In a way, channels in any programming language are similar to single ownership
-because once you transfer a value down a channel, you should no longer use that
-value. Shared-memory concurrency is like multiple ownership: Multiple threads
-can access the same memory location at the same time. As you saw in Chapter 15,
-where smart pointers made multiple ownership possible, multiple ownership can
-add complexity because these different owners need managing. Rust’s type system
-and ownership rules greatly assist in getting this management correct. For an
-example, let’s look at mutexes, one of the more common concurrency primitives
-for shared memory.
+Giao tiếp bằng cách chia sẻ bộ nhớ trông sẽ như thế nào? Ngoài ra, vì sao những
+người ủng hộ truyền thông điệp lại cảnh báo không nên dùng cách chia sẻ bộ
+nhớ?
+
+Ở một khía cạnh nào đó, channel trong bất kỳ ngôn ngữ lập trình nào cũng giống
+với single ownership (*quyền sở hữu đơn*), bởi một khi bạn đã chuyển giá trị
+qua channel thì bạn không nên dùng lại giá trị đó nữa. Shared-memory
+concurrency (*concurrency dùng bộ nhớ chia sẻ*) lại giống với multiple
+ownership (*đa sở hữu*): nhiều thread có thể truy cập cùng một vị trí bộ nhớ
+tại cùng một thời điểm. Như bạn đã thấy ở Chương 15, nơi các smart pointer giúp
+multiple ownership trở nên khả thi, multiple ownership có thể làm tăng độ phức
+tạp vì cần phải quản lý các chủ sở hữu khác nhau này. Hệ thống kiểu dữ liệu và
+các quy tắc ownership của Rust hỗ trợ rất đắc lực trong việc quản lý chính xác
+điều đó. Để làm ví dụ, hãy cùng tìm hiểu mutex, một trong những cơ chế
+concurrency nền tảng (*concurrency primitive*) phổ biến nhất cho bộ nhớ chia
+sẻ.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-mutexes-to-allow-access-to-data-from-one-thread-at-a-time"></a>
+<a id="controlling-access-with-mutexes"></a>
 
-### Controlling Access with Mutexes
+### Kiểm soát truy cập với Mutex
 
-_Mutex_ is an abbreviation for _mutual exclusion_, as in a mutex allows only
-one thread to access some data at any given time. To access the data in a
-mutex, a thread must first signal that it wants access by asking to acquire the
-mutex’s lock. The _lock_ is a data structure that is part of the mutex that
-keeps track of who currently has exclusive access to the data. Therefore, the
-mutex is described as _guarding_ the data it holds via the locking system.
+_Mutex_ là viết tắt của _mutual exclusion_ (*loại trừ lẫn nhau*), nghĩa là một
+mutex chỉ cho phép duy nhất một thread truy cập một dữ liệu nào đó tại bất kỳ
+thời điểm nào. Để truy cập dữ liệu bên trong mutex, một thread trước hết phải
+báo hiệu rằng nó muốn truy cập bằng cách yêu cầu lấy _khoá_ (_lock_) của
+mutex. _Khoá_ là một cấu trúc dữ liệu thuộc về mutex dùng để theo dõi xem ai
+đang nắm quyền truy cập độc quyền vào dữ liệu. Do đó, mutex thường được mô tả
+là đang _bảo vệ_ (_guarding_) dữ liệu mà nó nắm giữ thông qua hệ thống khoá.
 
-Mutexes have a reputation for being difficult to use because you have to
-remember two rules:
+Mutex nổi tiếng là khó dùng vì bạn phải luôn ghi nhớ hai quy tắc:
 
-1. You must attempt to acquire the lock before using the data.
-2. When you’re done with the data that the mutex guards, you must unlock the
-   data so that other threads can acquire the lock.
+1. Bạn phải tìm cách lấy được khoá trước khi sử dụng dữ liệu.
+2. Khi đã dùng xong dữ liệu mà mutex bảo vệ, bạn phải mở khoá dữ liệu để các
+   thread khác có thể lấy được khoá.
 
-For a real-world metaphor for a mutex, imagine a panel discussion at a
-conference with only one microphone. Before a panelist can speak, they have to
-ask or signal that they want to use the microphone. When they get the
-microphone, they can talk for as long as they want to and then hand the
-microphone to the next panelist who requests to speak. If a panelist forgets to
-hand the microphone off when they’re finished with it, no one else is able to
-speak. If management of the shared microphone goes wrong, the panel won’t work
-as planned!
+Để dễ hình dung bằng một ví dụ đời thực cho mutex, hãy tưởng tượng một buổi
+toạ đàm tại hội nghị chỉ có duy nhất một chiếc micro. Trước khi một diễn giả
+có thể phát biểu, họ phải giơ tay hoặc ra hiệu rằng mình muốn dùng micro. Khi
+cầm được micro, họ có thể nói bao lâu tuỳ thích rồi chuyền micro cho diễn giả
+tiếp theo yêu cầu phát biểu. Nếu một diễn giả quên chuyền micro đi sau khi nói
+xong, sẽ không ai khác có thể nói được nữa. Nếu việc quản lý chiếc micro dùng
+chung này gặp trục trặc, buổi toạ đàm sẽ không thể diễn ra như kế hoạch!
 
-Management of mutexes can be incredibly tricky to get right, which is why so
-many people are enthusiastic about channels. However, thanks to Rust’s type
-system and ownership rules, you can’t get locking and unlocking wrong.
+Quản lý mutex cực kỳ dễ sai sót, đó là lý do khiến nhiều người hào hứng với
+channel đến vậy. Tuy nhiên, nhờ vào hệ thống kiểu và các quy tắc ownership của
+Rust, bạn không thể mắc lỗi khi khoá và mở khoá.
 
-#### The API of `Mutex<T>`
+<a id="the-api-of-mutext"></a>
 
-As an example of how to use a mutex, let’s start by using a mutex in a
-single-threaded context, as shown in Listing 16-12.
+#### API của `Mutex<T>`
 
-<Listing number="16-12" file-name="src/main.rs" caption="Exploring the API of `Mutex<T>` in a single-threaded context for simplicity">
+Để minh hoạ cách sử dụng mutex, hãy bắt đầu bằng việc dùng mutex trong ngữ cảnh
+đơn luồng, như trong Listing 16-12.
+
+<Listing number="16-12" file-name="src/main.rs" caption="Tìm hiểu API của `Mutex<T>` trong ngữ cảnh đơn luồng để cho đơn giản">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-12/src/main.rs}}
@@ -64,46 +73,46 @@ single-threaded context, as shown in Listing 16-12.
 
 </Listing>
 
-As with many types, we create a `Mutex<T>` using the associated function `new`.
-To access the data inside the mutex, we use the `lock` method to acquire the
-lock. This call will block the current thread so that it can’t do any work
-until it’s our turn to have the lock.
+Cũng như nhiều kiểu khác, chúng ta tạo một `Mutex<T>` bằng associated function
+`new`. Để truy cập dữ liệu bên trong mutex, ta dùng method `lock` để lấy khoá.
+Lời gọi này sẽ chặn thread hiện tại để nó không thể làm gì khác cho đến khi
+đến lượt chúng ta nắm giữ khoá.
 
-The call to `lock` would fail if another thread holding the lock panicked. In
-that case, no one would ever be able to get the lock, so we’ve chosen to
-`unwrap` and have this thread panic if we’re in that situation.
+Lời gọi `lock` sẽ thất bại nếu một thread khác đang giữ khoá bị panic. Trong
+trường hợp đó, không ai có thể lấy được khoá nữa, nên ở đây chúng ta chọn gọi
+`unwrap` để thread hiện tại cũng panic nếu rơi vào tình huống đó.
 
-After we’ve acquired the lock, we can treat the return value, named `num` in
-this case, as a mutable reference to the data inside. The type system ensures
-that we acquire a lock before using the value in `m`. The type of `m` is
-`Mutex<i32>`, not `i32`, so we _must_ call `lock` to be able to use the `i32`
-value. We can’t forget; the type system won’t let us access the inner `i32`
-otherwise.
+Sau khi lấy được khoá, chúng ta có thể coi giá trị trả về — ở đây đặt tên là
+`num` — như một mutable reference tới dữ liệu bên trong. Hệ thống kiểu đảm bảo
+rằng ta phải lấy khoá trước khi sử dụng giá trị trong `m`. Kiểu của `m` là
+`Mutex<i32>`, chứ không phải `i32`, nên ta _bắt buộc_ phải gọi `lock` mới có
+thể sử dụng được giá trị `i32`. Ta không thể quên được; hệ thống kiểu sẽ không
+cho phép truy cập vào `i32` bên trong bằng bất kỳ cách nào khác.
 
-The call to `lock` returns a type called `MutexGuard`, wrapped in a
-`LockResult` that we handled with the call to `unwrap`. The `MutexGuard` type
-implements `Deref` to point at our inner data; the type also has a `Drop`
-implementation that releases the lock automatically when a `MutexGuard` goes
-out of scope, which happens at the end of the inner scope. As a result, we
-don’t risk forgetting to release the lock and blocking the mutex from being
-used by other threads because the lock release happens automatically.
+Lời gọi `lock` trả về một kiểu gọi là `MutexGuard`, được bọc trong một
+`LockResult` mà ta đã xử lý bằng lời gọi `unwrap`. Kiểu `MutexGuard` implement
+`Deref` để trỏ tới dữ liệu bên trong; kiểu này cũng có một cài đặt `Drop` giúp
+tự động nhả khoá khi `MutexGuard` ra khỏi scope, điều xảy ra ở cuối scope bên
+trong. Nhờ vậy, ta không có nguy cơ quên nhả khoá làm chặn các thread khác sử
+dụng mutex, vì việc giải phóng khoá diễn ra hoàn toàn tự động.
 
-After dropping the lock, we can print the mutex value and see that we were able
-to change the inner `i32` to `6`.
+Sau khi drop khoá, chúng ta có thể in ra giá trị của mutex và thấy rằng ta đã
+thay đổi được giá trị `i32` bên trong thành `6`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="sharing-a-mutext-between-multiple-threads"></a>
+<a id="shared-access-to-mutext"></a>
 
-#### Shared Access to `Mutex<T>`
+#### Chia sẻ quyền truy cập tới `Mutex<T>`
 
-Now let’s try to share a value between multiple threads using `Mutex<T>`. We’ll
-spin up 10 threads and have them each increment a counter value by 1, so the
-counter goes from 0 to 10. The example in Listing 16-13 will have a compiler
-error, and we’ll use that error to learn more about using `Mutex<T>` and how
-Rust helps us use it correctly.
+Bây giờ hãy thử chia sẻ một giá trị giữa nhiều thread bằng `Mutex<T>`. Chúng ta
+sẽ khởi tạo 10 thread và cho mỗi thread tăng giá trị của một biến đếm thêm 1,
+để biến đếm đi từ 0 lên 10. Ví dụ ở Listing 16-13 sẽ gặp lỗi compiler, và
+chúng ta sẽ dùng lỗi đó để hiểu thêm về cách sử dụng `Mutex<T>` cũng như cách
+Rust giúp chúng ta dùng nó một cách chính xác.
 
-<Listing number="16-13" file-name="src/main.rs" caption="Ten threads, each incrementing a counter guarded by a `Mutex<T>`">
+<Listing number="16-13" file-name="src/main.rs" caption="Mười thread, mỗi thread tăng một biến đếm được bảo vệ bởi `Mutex<T>`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-13/src/main.rs}}
@@ -111,38 +120,41 @@ Rust helps us use it correctly.
 
 </Listing>
 
-We create a `counter` variable to hold an `i32` inside a `Mutex<T>`, as we did
-in Listing 16-12. Next, we create 10 threads by iterating over a range of
-numbers. We use `thread::spawn` and give all the threads the same closure: one
-that moves the counter into the thread, acquires a lock on the `Mutex<T>` by
-calling the `lock` method, and then adds 1 to the value in the mutex. When a
-thread finishes running its closure, `num` will go out of scope and release the
-lock so that another thread can acquire it.
+Chúng ta tạo biến `counter` để giữ một giá trị `i32` bên trong `Mutex<T>`,
+giống như đã làm ở Listing 16-12. Tiếp theo, ta tạo 10 thread bằng cách lặp
+qua một khoảng số. Ta dùng `thread::spawn` và truyền cho tất cả các thread cùng
+một closure: closure đó move `counter` vào thread, lấy khoá trên `Mutex<T>` bằng
+cách gọi method `lock`, rồi cộng thêm 1 vào giá trị trong mutex. Khi một
+thread chạy xong closure của nó, `num` sẽ ra khỏi scope và nhả khoá để thread
+khác có thể lấy.
 
-In the main thread, we collect all the join handles. Then, as we did in Listing
-16-2, we call `join` on each handle to make sure all the threads finish. At
-that point, the main thread will acquire the lock and print the result of this
-program.
+Ở main thread, chúng ta thu thập tất cả các join handle. Sau đó, như đã làm ở
+Listing 16-2, ta gọi `join` trên từng handle để đảm bảo mọi thread đều hoàn
+tất. Đến lúc đó, main thread sẽ lấy khoá và in ra kết quả của chương trình.
 
-We hinted that this example wouldn’t compile. Now let’s find out why!
+Chúng ta đã gợi ý từ trước rằng ví dụ này sẽ không biên dịch được. Bây giờ hãy
+xem tại sao nhé!
 
 ```console
 {{#include ../listings/ch16-fearless-concurrency/listing-16-13/output.txt}}
 ```
 
-The error message states that the `counter` value was moved in the previous
-iteration of the loop. Rust is telling us that we can’t move the ownership of
-lock `counter` into multiple threads. Let’s fix the compiler error with the
-multiple-ownership method we discussed in Chapter 15.
+Thông báo lỗi cho biết giá trị `counter` đã bị move ở lần lặp trước đó của
+vòng lặp. Rust đang báo cho chúng ta rằng ta không thể move ownership của
+khoá `counter` vào nhiều thread. Hãy sửa lỗi biên dịch này bằng phương pháp
+multiple-ownership mà chúng ta đã thảo luận ở Chương 15.
 
-#### Multiple Ownership with Multiple Threads
+<a id="multiple-ownership-with-multiple-threads"></a>
 
-In Chapter 15, we gave a value to multiple owners by using the smart pointer
-`Rc<T>` to create a reference-counted value. Let’s do the same here and see
-what happens. We’ll wrap the `Mutex<T>` in `Rc<T>` in Listing 16-14 and clone
-the `Rc<T>` before moving ownership to the thread.
+#### Multiple Ownership với nhiều Thread
 
-<Listing number="16-14" file-name="src/main.rs" caption="Attempting to use `Rc<T>` to allow multiple threads to own the `Mutex<T>`">
+Ở Chương 15, chúng ta đã trao một giá trị cho nhiều chủ sở hữu bằng cách dùng
+smart pointer `Rc<T>` để tạo giá trị có đếm tham chiếu (*reference-counted*).
+Hãy làm tương tự ở đây và xem chuyện gì xảy ra. Chúng ta sẽ bọc `Mutex<T>`
+trong `Rc<T>` ở Listing 16-14 và clone `Rc<T>` trước khi chuyển ownership sang
+thread.
+
+<Listing number="16-14" file-name="src/main.rs" caption="Thử dùng `Rc<T>` để cho phép nhiều thread cùng sở hữu `Mutex<T>`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-14/src/main.rs}}
@@ -150,51 +162,56 @@ the `Rc<T>` before moving ownership to the thread.
 
 </Listing>
 
-Once again, we compile and get... different errors! The compiler is teaching us
-a lot:
+Một lần nữa, chúng ta biên dịch và nhận được... những lỗi khác! Compiler đang
+dạy cho chúng ta rất nhiều điều:
 
 ```console
 {{#include ../listings/ch16-fearless-concurrency/listing-16-14/output.txt}}
 ```
 
-Wow, that error message is very wordy! Here’s the important part to focus on:
-`` `Rc<Mutex<i32>>` cannot be sent between threads safely ``. The compiler is
-also telling us the reason why: `` the trait `Send` is not implemented for
-`Rc<Mutex<i32>>` ``. We’ll talk about `Send` in the next section: It’s one of
-the traits that ensures that the types we use with threads are meant for use in
-concurrent situations.
+Chà, thông báo lỗi đó thật dài dòng! Đây là phần quan trọng cần tập trung vào:
+`` `Rc<Mutex<i32>>` cannot be sent between threads safely `` (`Rc<Mutex<i32>>`
+không thể được gửi giữa các thread một cách an toàn). Trình biên dịch cũng cho
+chúng ta biết lý do tại sao: `` the trait `Send` is not implemented for
+`Rc<Mutex<i32>>` `` (trait `Send` chưa được implement cho `Rc<Mutex<i32>>`).
+Chúng ta sẽ nói về `Send` ở mục tiếp theo: đó là một trong những trait đảm
+bảo rằng các kiểu dữ liệu ta dùng với thread thực sự phù hợp cho các tình
+huống đồng thời.
 
-Unfortunately, `Rc<T>` is not safe to share across threads. When `Rc<T>`
-manages the reference count, it adds to the count for each call to `clone` and
-subtracts from the count when each clone is dropped. But it doesn’t use any
-concurrency primitives to make sure that changes to the count can’t be
-interrupted by another thread. This could lead to wrong counts—subtle bugs that
-could in turn lead to memory leaks or a value being dropped before we’re done
-with it. What we need is a type that is exactly like `Rc<T>`, but that makes
-changes to the reference count in a thread-safe way.
+Đáng tiếc là `Rc<T>` không an toàn để chia sẻ qua nhiều thread. Khi `Rc<T>`
+quản lý bộ đếm tham chiếu, nó cộng thêm vào bộ đếm mỗi khi gọi `clone` và trừ
+đi khi mỗi bản clone bị drop. Nhưng nó không dùng bất kỳ cơ chế concurrency nào
+để đảm bảo việc thay đổi bộ đếm không bị một thread khác chen ngang. Điều này
+có thể dẫn đến sai lệch số đếm — những bug tinh vi có thể gây rò rỉ bộ nhớ
+(*memory leak*) hoặc làm một giá trị bị drop trước khi ta dùng xong. Thứ chúng
+ta cần là một kiểu hoạt động y hệt `Rc<T>`, nhưng thực hiện việc thay đổi bộ
+đếm tham chiếu theo cách an toàn cho thread (*thread-safe*).
 
-#### Atomic Reference Counting with `Arc<T>`
+<a id="atomic-reference-counting-with-arct"></a>
 
-Fortunately, `Arc<T>` _is_ a type like `Rc<T>` that is safe to use in
-concurrent situations. The _a_ stands for _atomic_, meaning it’s an _atomically
-reference-counted_ type. Atomics are an additional kind of concurrency
-primitive that we won’t cover in detail here: See the standard library
-documentation for [`std::sync::atomic`][atomic]<!-- ignore --> for more
-details. At this point, you just need to know that atomics work like primitive
-types but are safe to share across threads.
+#### Đếm tham chiếu nguyên tử với `Arc<T>`
 
-You might then wonder why all primitive types aren’t atomic and why standard
-library types aren’t implemented to use `Arc<T>` by default. The reason is that
-thread safety comes with a performance penalty that you only want to pay when
-you really need to. If you’re just performing operations on values within a
-single thread, your code can run faster if it doesn’t have to enforce the
-guarantees atomics provide.
+May mắn là `Arc<T>` _chính là_ một kiểu giống `Rc<T>` nhưng an toàn để dùng
+trong các tình huống đồng thời. Chữ _a_ viết tắt cho _atomic_ (*nguyên tử*),
+nghĩa là đây là một kiểu _đếm tham chiếu nguyên tử_ (*atomically
+reference-counted*). Atomic là một loại cơ chế concurrency nền tảng bổ sung mà
+chúng ta sẽ không đi sâu ở đây: hãy xem tài liệu thư viện chuẩn cho
+[`std::sync::atomic`][atomic]<!-- ignore --> để biết thêm chi tiết. Tại thời
+điểm này, bạn chỉ cần biết rằng atomic hoạt động giống các kiểu nguyên thuỷ
+(*primitive type*) nhưng an toàn để chia sẻ giữa các thread.
 
-Let’s return to our example: `Arc<T>` and `Rc<T>` have the same API, so we fix
-our program by changing the `use` line, the call to `new`, and the call to
-`clone`. The code in Listing 16-15 will finally compile and run.
+Có thể bạn sẽ thắc mắc tại sao mọi kiểu nguyên thuỷ đều không phải là atomic
+và tại sao các kiểu trong thư viện chuẩn không được cài đặt để dùng `Arc<T>`
+mặc định. Lý do là tính an toàn cho thread luôn đi kèm chi phí về hiệu năng mà
+bạn chỉ muốn trả khi thực sự cần đến. Nếu bạn chỉ thực hiện các thao tác trên
+giá trị trong phạm vi một thread duy nhất, code của bạn có thể chạy nhanh hơn
+nếu không phải thực thi các đảm bảo mà atomic đòi hỏi.
 
-<Listing number="16-15" file-name="src/main.rs" caption="Using an `Arc<T>` to wrap the `Mutex<T>` to be able to share ownership across multiple threads">
+Hãy quay lại ví dụ của chúng ta: `Arc<T>` và `Rc<T>` có cùng API, nên ta sửa
+chương trình bằng cách đổi dòng `use`, lời gọi `new` và lời gọi `clone`. Đoạn
+code trong Listing 16-15 cuối cùng sẽ biên dịch và chạy được.
+
+<Listing number="16-15" file-name="src/main.rs" caption="Dùng `Arc<T>` để bọc `Mutex<T>` nhằm chia sẻ ownership qua nhiều thread">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-15/src/main.rs}}
@@ -202,7 +219,7 @@ our program by changing the `use` line, the call to `new`, and the call to
 
 </Listing>
 
-This code will print the following:
+Đoạn code này sẽ in ra kết quả sau:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -212,44 +229,46 @@ changes in the compiler -->
 Result: 10
 ```
 
-We did it! We counted from 0 to 10, which may not seem very impressive, but it
-did teach us a lot about `Mutex<T>` and thread safety. You could also use this
-program’s structure to do more complicated operations than just incrementing a
-counter. Using this strategy, you can divide a calculation into independent
-parts, split those parts across threads, and then use a `Mutex<T>` to have each
-thread update the final result with its part.
+Chúng ta đã làm được! Ta đã đếm từ 0 đến 10 — việc này nghe có vẻ không quá ấn
+tượng, nhưng nó đã dạy cho ta rất nhiều về `Mutex<T>` và an toàn thread (*thread
+safety*). Bạn cũng có thể áp dụng cấu trúc của chương trình này để làm những
+tác vụ phức tạp hơn chứ không chỉ tăng một biến đếm. Với chiến lược này, bạn
+có thể chia một phép tính thành các phần độc lập, phân bổ các phần đó qua
+nhiều thread, rồi dùng một `Mutex<T>` để mỗi thread cập nhật phần của mình vào
+kết quả cuối cùng.
 
-Note that if you are doing simple numerical operations, there are types simpler
-than `Mutex<T>` types provided by the [`std::sync::atomic` module of the
-standard library][atomic]<!-- ignore -->. These types provide safe, concurrent,
-atomic access to primitive types. We chose to use `Mutex<T>` with a primitive
-type for this example so that we could concentrate on how `Mutex<T>` works.
+Lưu ý rằng nếu bạn đang thực hiện các phép toán số học đơn giản, có những kiểu
+đơn giản hơn `Mutex<T>` được cung cấp bởi [module `std::sync::atomic` của thư
+viện chuẩn][atomic]<!-- ignore -->. Các kiểu này cung cấp khả năng truy cập
+nguyên tử an toàn, đồng thời vào các kiểu nguyên thuỷ. Chúng ta chọn dùng
+`Mutex<T>` với một kiểu nguyên thuỷ cho ví dụ này để tập trung vào cách
+`Mutex<T>` hoạt động.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="similarities-between-refcelltrct-and-mutextarct"></a>
+<a id="comparing-refcelltrct-and-mutextarct"></a>
 
-### Comparing `RefCell<T>`/`Rc<T>` and `Mutex<T>`/`Arc<T>`
+### So sánh `RefCell<T>`/`Rc<T>` và `Mutex<T>`/`Arc<T>`
 
-You might have noticed that `counter` is immutable but that we could get a
-mutable reference to the value inside it; this means `Mutex<T>` provides
-interior mutability, as the `Cell` family does. In the same way we used
-`RefCell<T>` in Chapter 15 to allow us to mutate contents inside an `Rc<T>`, we
-use `Mutex<T>` to mutate contents inside an `Arc<T>`.
+Có lẽ bạn đã nhận ra rằng `counter` là immutable nhưng ta vẫn lấy được một
+mutable reference tới giá trị bên trong nó; điều này có nghĩa là `Mutex<T>`
+cung cấp interior mutability, giống như họ kiểu `Cell`. Tương tự như cách ta
+dùng `RefCell<T>` ở Chương 15 để cho phép thay đổi nội dung bên trong một
+`Rc<T>`, ta dùng `Mutex<T>` để thay đổi nội dung bên trong một `Arc<T>`.
 
-Another detail to note is that Rust can’t protect you from all kinds of logic
-errors when you use `Mutex<T>`. Recall from Chapter 15 that using `Rc<T>` came
-with the risk of creating reference cycles, where two `Rc<T>` values refer to
-each other, causing memory leaks. Similarly, `Mutex<T>` comes with the risk of
-creating _deadlocks_. These occur when an operation needs to lock two resources
-and two threads have each acquired one of the locks, causing them to wait for
-each other forever. If you’re interested in deadlocks, try creating a Rust
-program that has a deadlock; then, research deadlock mitigation strategies for
-mutexes in any language and have a go at implementing them in Rust. The
-standard library API documentation for `Mutex<T>` and `MutexGuard` offers
-useful information.
+Một chi tiết nữa cần lưu ý là Rust không thể bảo vệ bạn khỏi mọi loại lỗi
+logic khi bạn dùng `Mutex<T>`. Hãy nhớ lại ở Chương 15 rằng việc dùng `Rc<T>` đi
+kèm rủi ro tạo ra vòng lặp tham chiếu (*reference cycle*), nơi hai giá trị
+`Rc<T>` tham chiếu lẫn nhau gây rò rỉ bộ nhớ. Tương tự, `Mutex<T>` đi kèm rủi
+ro tạo ra _deadlock_. Điều này xảy ra khi một thao tác cần khoá hai tài nguyên
+và hai thread mỗi bên đã giữ một trong hai khoá đó, khiến chúng chờ nhau mãi
+mãi. Nếu bạn quan tâm đến deadlock, hãy thử tạo một chương trình Rust bị
+deadlock; sau đó, nghiên cứu các chiến lược giảm thiểu deadlock cho mutex ở
+bất kỳ ngôn ngữ nào và thử triển khai chúng trong Rust. Tài liệu API của thư
+viện chuẩn cho `Mutex<T>` và `MutexGuard` cung cấp nhiều thông tin hữu ích.
 
-We’ll round out this chapter by talking about the `Send` and `Sync` traits and
-how we can use them with custom types.
+Chúng ta sẽ khép lại chương này bằng việc bàn về hai trait `Send` và `Sync`
+cũng như cách sử dụng chúng với các kiểu dữ liệu tuỳ chỉnh.
 
 [atomic]: ../std/sync/atomic/index.html

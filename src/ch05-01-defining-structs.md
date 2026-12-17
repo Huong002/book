@@ -1,19 +1,22 @@
-## Defining and Instantiating Structs
+<a id="defining-and-instantiating-structs"></a>
 
-Structs are similar to tuples, discussed in [“The Tuple Type”][tuples]<!--
-ignore --> section, in that both hold multiple related values. Like tuples, the
-pieces of a struct can be different types. Unlike with tuples, in a struct
-you’ll name each piece of data so it’s clear what the values mean. Adding these
-names means that structs are more flexible than tuples: You don’t have to rely
-on the order of the data to specify or access the values of an instance.
+## Định nghĩa và khởi tạo Struct
 
-To define a struct, we enter the keyword `struct` and name the entire struct. A
-struct’s name should describe the significance of the pieces of data being
-grouped together. Then, inside curly brackets, we define the names and types of
-the pieces of data, which we call _fields_. For example, Listing 5-1 shows a
-struct that stores information about a user account.
+Struct khá giống với tuple — đã được bàn ở mục [“Kiểu Tuple”][tuples]<!--
+ignore --> — ở chỗ cả hai đều lưu trữ nhiều giá trị có liên quan. Giống như
+tuple, các thành phần bên trong một struct có thể có kiểu dữ liệu khác nhau.
+Nhưng khác với tuple, trong struct bạn sẽ đặt tên cho từng phần dữ liệu để thể
+hiện rõ ý nghĩa của các giá trị. Nhờ có tên gọi này, struct linh hoạt hơn
+tuple: bạn không phải phụ thuộc vào thứ tự dữ liệu để chỉ định hoặc truy cập
+các giá trị của một instance (*thể hiện*).
 
-<Listing number="5-1" file-name="src/main.rs" caption="A `User` struct definition">
+Để định nghĩa một struct, chúng ta dùng từ khoá `struct` và đặt tên cho toàn bộ
+struct. Tên của struct nên mô tả ý nghĩa của nhóm dữ liệu được gom lại với
+nhau. Sau đó, bên trong cặp dấu ngoặc nhọn, ta định nghĩa tên và kiểu của từng
+phần dữ liệu, gọi là các _field_ (*trường*). Chẳng hạn, Listing 5-1 minh hoạ
+một struct lưu thông tin của một tài khoản người dùng.
+
+<Listing number="5-1" file-name="src/main.rs" caption="Định nghĩa struct `User`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-01/src/main.rs:here}}
@@ -21,17 +24,17 @@ struct that stores information about a user account.
 
 </Listing>
 
-To use a struct after we’ve defined it, we create an _instance_ of that struct
-by specifying concrete values for each of the fields. We create an instance by
-stating the name of the struct and then add curly brackets containing _`key:
-value`_ pairs, where the keys are the names of the fields and the values are the
-data we want to store in those fields. We don’t have to specify the fields in
-the same order in which we declared them in the struct. In other words, the
-struct definition is like a general template for the type, and instances fill
-in that template with particular data to create values of the type. For
-example, we can declare a particular user as shown in Listing 5-2.
+Để sử dụng một struct sau khi đã định nghĩa, ta tạo một _instance_ của struct
+đó bằng cách chỉ định giá trị cụ thể cho từng field. Ta tạo một instance bằng
+cách nêu tên struct rồi mở cặp dấu ngoặc nhọn chứa các cặp _`key: value`_,
+trong đó key là tên các field và value là dữ liệu muốn lưu vào các field đó.
+Chúng ta không bắt buộc phải liệt kê các field theo đúng thứ tự đã khai báo
+trong định nghĩa struct. Nói cách khác, định nghĩa struct giống như một khuôn
+mẫu chung cho kiểu dữ liệu, còn các instance sẽ điền dữ liệu cụ thể vào khuôn
+mẫu đó để tạo ra các giá trị của kiểu. Ví dụ, ta có thể khai báo một người dùng
+cụ thể như ở Listing 5-2.
 
-<Listing number="5-2" file-name="src/main.rs" caption="Creating an instance of the `User` struct">
+<Listing number="5-2" file-name="src/main.rs" caption="Tạo một instance của struct `User`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-02/src/main.rs:here}}
@@ -39,13 +42,14 @@ example, we can declare a particular user as shown in Listing 5-2.
 
 </Listing>
 
-To get a specific value from a struct, we use dot notation. For example, to
-access this user’s email address, we use `user1.email`. If the instance is
-mutable, we can change a value by using the dot notation and assigning into a
-particular field. Listing 5-3 shows how to change the value in the `email`
-field of a mutable `User` instance.
+Để lấy một giá trị cụ thể từ struct, ta sử dụng cú pháp dấu chấm (*dot
+notation*). Ví dụ, để truy cập địa chỉ email của người dùng này, ta viết
+`user1.email`. Nếu instance đó là mutable (*có thể thay đổi giá trị*), ta có
+thể thay đổi giá trị bằng cách dùng dấu chấm và gán giá trị mới cho một field
+cụ thể. Listing 5-3 cho thấy cách thay đổi giá trị ở field `email` của một
+instance `User` mutable.
 
-<Listing number="5-3" file-name="src/main.rs" caption="Changing the value in the `email` field of a `User` instance">
+<Listing number="5-3" file-name="src/main.rs" caption="Thay đổi giá trị trong field `email` của một instance `User`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-03/src/main.rs:here}}
@@ -53,16 +57,16 @@ field of a mutable `User` instance.
 
 </Listing>
 
-Note that the entire instance must be mutable; Rust doesn’t allow us to mark
-only certain fields as mutable. As with any expression, we can construct a new
-instance of the struct as the last expression in the function body to
-implicitly return that new instance.
+Lưu ý rằng toàn bộ instance phải là mutable; Rust không cho phép đánh dấu chỉ
+một vài field riêng lẻ là mutable. Cũng giống như mọi biểu thức khác, ta có thể
+tạo một instance mới của struct làm biểu thức cuối cùng trong thân hàm để ngầm
+trả về instance mới đó.
 
-Listing 5-4 shows a `build_user` function that returns a `User` instance with
-the given email and username. The `active` field gets the value `true`, and the
-`sign_in_count` gets a value of `1`.
+Listing 5-4 trình bày hàm `build_user` trả về một instance `User` với email và
+username được truyền vào. Field `active` nhận giá trị `true`, còn
+`sign_in_count` nhận giá trị `1`.
 
-<Listing number="5-4" file-name="src/main.rs" caption="A `build_user` function that takes an email and username and returns a `User` instance">
+<Listing number="5-4" file-name="src/main.rs" caption="Hàm `build_user` nhận vào email và username rồi trả về một instance `User`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-04/src/main.rs:here}}
@@ -70,23 +74,25 @@ the given email and username. The `active` field gets the value `true`, and the
 
 </Listing>
 
-It makes sense to name the function parameters with the same name as the struct
-fields, but having to repeat the `email` and `username` field names and
-variables is a bit tedious. If the struct had more fields, repeating each name
-would get even more annoying. Luckily, there’s a convenient shorthand!
+Đặt tên các tham số của hàm trùng với tên các field của struct là điều hoàn
+toàn hợp lý, nhưng việc phải lặp đi lặp lại tên field và tên biến `email` cùng
+`username` có phần dài dòng. Nếu struct có nhiều field hơn, việc lặp lại từng
+tên như vậy sẽ còn phiền hơn nữa. May mắn là Rust có một cú pháp viết tắt rất
+tiện lợi!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-the-field-init-shorthand-when-variables-and-fields-have-the-same-name"></a>
+<a id="using-the-field-init-shorthand"></a>
 
-### Using the Field Init Shorthand
+### Sử dụng cú pháp viết tắt khởi tạo field
 
-Because the parameter names and the struct field names are exactly the same in
-Listing 5-4, we can use the _field init shorthand_ syntax to rewrite
-`build_user` so that it behaves exactly the same but doesn’t have the
-repetition of `username` and `email`, as shown in Listing 5-5.
+Vì tên tham số và tên field của struct trong Listing 5-4 trùng khớp hoàn toàn,
+chúng ta có thể dùng cú pháp _viết tắt khởi tạo field_ (_field init shorthand_)
+để viết lại `build_user` sao cho hành vi giống hệt nhưng không phải lặp lại
+`username` và `email`, như ở Listing 5-5.
 
-<Listing number="5-5" file-name="src/main.rs" caption="A `build_user` function that uses field init shorthand because the `username` and `email` parameters have the same name as struct fields">
+<Listing number="5-5" file-name="src/main.rs" caption="Hàm `build_user` sử dụng cú pháp viết tắt khởi tạo field vì tham số `username` và `email` trùng tên với các field của struct">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-05/src/main.rs:here}}
@@ -94,27 +100,29 @@ repetition of `username` and `email`, as shown in Listing 5-5.
 
 </Listing>
 
-Here, we’re creating a new instance of the `User` struct, which has a field
-named `email`. We want to set the `email` field’s value to the value in the
-`email` parameter of the `build_user` function. Because the `email` field and
-the `email` parameter have the same name, we only need to write `email` rather
-than `email: email`.
+Ở đây, ta đang tạo một instance mới của struct `User`, vốn có một field tên là
+`email`. Ta muốn gán giá trị cho field `email` bằng giá trị trong tham số
+`email` của hàm `build_user`. Vì field `email` và tham số `email` có cùng tên,
+ta chỉ cần viết `email` thay vì `email: email`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-instances-from-other-instances-with-struct-update-syntax"></a>
+<a id="creating-instances-with-struct-update-syntax"></a>
 
-### Creating Instances with Struct Update Syntax
+### Tạo instance bằng cú pháp cập nhật struct
 
-It’s often useful to create a new instance of a struct that includes most of
-the values from another instance of the same type, but changes some of them.
-You can do this using struct update syntax.
+Trong thực tế, chúng ta thường muốn tạo một instance mới của struct sao cho nó
+giữ lại phần lớn giá trị từ một instance khác cùng kiểu, chỉ thay đổi một vài
+field. Bạn có thể làm điều này bằng cú pháp cập nhật struct (_struct update
+syntax_).
 
-First, in Listing 5-6 we show how to create a new `User` instance in `user2` in
-the regular way, without the update syntax. We set a new value for `email` but
-otherwise use the same values from `user1` that we created in Listing 5-2.
+Trước hết, ở Listing 5-6, chúng ta xem cách tạo một instance `User` mới trong
+`user2` theo cách thông thường mà không dùng cú pháp cập nhật. Ta đặt giá trị
+mới cho `email`, còn các giá trị khác thì lấy lại từ `user1` đã tạo ở Listing
+5-2.
 
-<Listing number="5-6" file-name="src/main.rs" caption="Creating a new `User` instance using all but one of the values from `user1`">
+<Listing number="5-6" file-name="src/main.rs" caption="Tạo một instance `User` mới sử dụng gần như toàn bộ các giá trị từ `user1`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-06/src/main.rs:here}}
@@ -122,11 +130,12 @@ otherwise use the same values from `user1` that we created in Listing 5-2.
 
 </Listing>
 
-Using struct update syntax, we can achieve the same effect with less code, as
-shown in Listing 5-7. The syntax `..` specifies that the remaining fields not
-explicitly set should have the same value as the fields in the given instance.
+Với cú pháp cập nhật struct, ta có thể đạt hiệu quả tương tự bằng ít code hơn,
+như trong Listing 5-7. Cú pháp `..` chỉ định rằng những field còn lại chưa được
+gán tường minh sẽ lấy cùng giá trị với các field tương ứng trong instance đã
+cho.
 
-<Listing number="5-7" file-name="src/main.rs" caption="Using struct update syntax to set a new `email` value for a `User` instance but to use the rest of the values from `user1`">
+<Listing number="5-7" file-name="src/main.rs" caption="Sử dụng cú pháp cập nhật struct để đặt giá trị `email` mới cho một instance `User` nhưng giữ nguyên phần giá trị còn lại từ `user1`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-07/src/main.rs:here}}
@@ -134,42 +143,42 @@ explicitly set should have the same value as the fields in the given instance.
 
 </Listing>
 
-The code in Listing 5-7 also creates an instance in `user2` that has a
-different value for `email` but has the same values for the `username`,
-`active`, and `sign_in_count` fields from `user1`. The `..user1` must come last
-to specify that any remaining fields should get their values from the
-corresponding fields in `user1`, but we can choose to specify values for as
-many fields as we want in any order, regardless of the order of the fields in
-the struct’s definition.
+Đoạn code ở Listing 5-7 cũng tạo ra một instance trong `user2` có giá trị
+`email` khác nhưng giữ nguyên giá trị các field `username`, `active` và
+`sign_in_count` từ `user1`. Phần `..user1` phải đặt ở cuối cùng để chỉ định
+rằng mọi field còn lại sẽ lấy giá trị từ các field tương ứng trong `user1`, còn
+chúng ta có thể tuỳ ý chỉ định giá trị cho bao nhiêu field cũng được theo bất kỳ
+thứ tự nào, không phụ thuộc vào thứ tự các field trong định nghĩa struct.
 
-Note that the struct update syntax uses `=` like an assignment; this is because
-it moves the data, just as we saw in the [“Variables and Data Interacting with
-Move”][move]<!-- ignore --> section. In this example, we can no longer use
-`user1` after creating `user2` because the `String` in the `username` field of
-`user1` was moved into `user2`. If we had given `user2` new `String` values for
-both `email` and `username`, and thus only used the `active` and `sign_in_count`
-values from `user1`, then `user1` would still be valid after creating `user2`.
-Both `active` and `sign_in_count` are types that implement the `Copy` trait, so
-the behavior we discussed in the [“Stack-Only Data: Copy”][copy]<!-- ignore -->
-section would apply. We can also still use `user1.email` in this example,
-because its value was not moved out of `user1`.
+Lưu ý rằng cú pháp cập nhật struct dùng dấu `=` giống như phép gán; lý do là
+nó thực hiện move dữ liệu, y như chúng ta đã thấy trong mục [“Biến và dữ liệu
+tương tác với Move”][move]<!-- ignore -->. Ở ví dụ này, ta không thể tiếp tục
+sử dụng `user1` sau khi đã tạo `user2` vì giá trị `String` trong field
+`username` của `user1` đã bị move sang `user2`. Nếu ta cấp cho `user2` các giá
+trị `String` mới cho cả `email` lẫn `username` — tức là chỉ lấy `active` và
+`sign_in_count` từ `user1` — thì `user1` vẫn còn hợp lệ sau khi tạo `user2`.
+Cả `active` và `sign_in_count` đều là những kiểu dữ liệu implement trait `Copy`,
+nên hành vi đã bàn ở mục [“Dữ liệu chỉ nằm trên Stack: Copy”][copy]<!-- ignore -->
+sẽ được áp dụng. Trong ví dụ này ta cũng vẫn dùng được `user1.email`, vì
+giá trị của nó không bị move ra khỏi `user1`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-tuple-structs-without-named-fields-to-create-different-types"></a>
+<a id="creating-different-types-with-tuple-structs"></a>
 
-### Creating Different Types with Tuple Structs
+### Tạo các kiểu khác nhau với Tuple Struct
 
-Rust also supports structs that look similar to tuples, called _tuple structs_.
-Tuple structs have the added meaning the struct name provides but don’t have
-names associated with their fields; rather, they just have the types of the
-fields. Tuple structs are useful when you want to give the whole tuple a name
-and make the tuple a different type from other tuples, and when naming each
-field as in a regular struct would be verbose or redundant.
+Rust cũng hỗ trợ loại struct có hình dáng tương tự tuple, gọi là _tuple
+struct_. Tuple struct có thêm ý nghĩa nhờ tên của struct nhưng không gắn tên
+cho các field; thay vào đó, chúng chỉ khai báo kiểu của các field. Tuple
+struct hữu ích khi bạn muốn đặt tên cho cả tuple và biến tuple đó thành một kiểu
+tách biệt với các tuple khác, đồng thời việc đặt tên cho từng field như struct
+thông thường trở nên dài dòng hoặc dư thừa.
 
-To define a tuple struct, start with the `struct` keyword and the struct name
-followed by the types in the tuple. For example, here we define and use two
-tuple structs named `Color` and `Point`:
+Để định nghĩa một tuple struct, hãy bắt đầu với từ khoá `struct` và tên struct,
+theo sau là các kiểu dữ liệu trong tuple. Ví dụ, dưới đây ta định nghĩa và sử
+dụng hai tuple struct tên là `Color` và `Point`:
 
 <Listing file-name="src/main.rs">
 
@@ -179,31 +188,30 @@ tuple structs named `Color` and `Point`:
 
 </Listing>
 
-Note that the `black` and `origin` values are different types because they’re
-instances of different tuple structs. Each struct you define is its own type,
-even though the fields within the struct might have the same types. For
-example, a function that takes a parameter of type `Color` cannot take a
-`Point` as an argument, even though both types are made up of three `i32`
-values. Otherwise, tuple struct instances are similar to tuples in that you can
-destructure them into their individual pieces, and you can use a `.` followed
-by the index to access an individual value. Unlike tuples, tuple structs
-require you to name the type of the struct when you destructure them. For
-example, we would write `let Point(x, y, z) = origin;` to destructure the
-values in the `origin` point into variables named `x`, `y`, and `z`.
+Lưu ý rằng hai giá trị `black` và `origin` có kiểu khác nhau vì chúng là
+instance của hai tuple struct khác nhau. Mỗi struct bạn định nghĩa đều là một
+kiểu riêng biệt, ngay cả khi các field bên trong struct có cùng kiểu dữ liệu.
+Chẳng hạn, một hàm nhận tham số kiểu `Color` không thể nhận `Point` làm đối
+số, dù cả hai kiểu đều cấu thành từ ba giá trị `i32`. Ngoài điểm đó ra, các
+instance của tuple struct giống tuple ở chỗ bạn có thể destructure (*phân rã*)
+chúng thành từng phần riêng lẻ và dùng dấu `.` kèm chỉ số để truy cập từng giá
+trị. Khác với tuple, tuple struct yêu cầu bạn phải ghi rõ tên kiểu struct khi
+destructure. Ví dụ, ta phải viết `let Point(x, y, z) = origin;` để destructure
+các giá trị trong điểm `origin` thành các biến `x`, `y` và `z`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="unit-like-structs-without-any-fields"></a>
+<a id="defining-unit-like-structs"></a>
 
-### Defining Unit-Like Structs
+### Định nghĩa Unit-Like Struct
 
-You can also define structs that don’t have any fields! These are called
-_unit-like structs_ because they behave similarly to `()`, the unit type that
-we mentioned in [“The Tuple Type”][tuples]<!-- ignore --> section. Unit-like
-structs can be useful when you need to implement a trait on some type but don’t
-have any data that you want to store in the type itself. We’ll discuss traits
-in Chapter 10. Here’s an example of declaring and instantiating a unit struct
-named `AlwaysEqual`:
+Bạn cũng có thể định nghĩa những struct không có bất kỳ field nào! Chúng được
+gọi là _unit-like struct_ vì chúng hành xử tương tự như `()`, tức kiểu unit mà
+ta đã nhắc tới ở mục [“Kiểu Tuple”][tuples]<!-- ignore -->. Unit-like struct rất
+hữu ích khi bạn cần implement một trait trên một kiểu nào đó nhưng không có dữ
+liệu nào muốn lưu trong chính kiểu đó. Chúng ta sẽ bàn về trait ở Chương 10.
+Dưới đây là ví dụ khai báo và khởi tạo một unit struct tên là `AlwaysEqual`:
 
 <Listing file-name="src/main.rs">
 
@@ -213,29 +221,31 @@ named `AlwaysEqual`:
 
 </Listing>
 
-To define `AlwaysEqual`, we use the `struct` keyword, the name we want, and
-then a semicolon. No need for curly brackets or parentheses! Then, we can get
-an instance of `AlwaysEqual` in the `subject` variable in a similar way: using
-the name we defined, without any curly brackets or parentheses. Imagine that
-later we’ll implement behavior for this type such that every instance of
-`AlwaysEqual` is always equal to every instance of any other type, perhaps to
-have a known result for testing purposes. We wouldn’t need any data to
-implement that behavior! You’ll see in Chapter 10 how to define traits and
-implement them on any type, including unit-like structs.
+Để định nghĩa `AlwaysEqual`, ta dùng từ khoá `struct`, tên muốn đặt, rồi kết
+thúc bằng dấu chấm phẩy. Không cần dấu ngoặc nhọn hay ngoặc tròn! Sau đó, ta có
+thể tạo một instance của `AlwaysEqual` trong biến `subject` theo cách tương
+tự: chỉ cần dùng tên đã định nghĩa, không cần ngoặc nhọn hay ngoặc tròn. Hãy
+tưởng tượng sau này chúng ta sẽ implement hành vi cho kiểu này sao cho mọi
+instance của `AlwaysEqual` luôn bằng mọi instance của bất kỳ kiểu nào khác,
+chẳng hạn để có một kết quả định sẵn phục vụ kiểm thử. Chúng ta chẳng cần lưu
+dữ liệu nào để implement hành vi đó cả! Bạn sẽ thấy ở Chương 10 cách định nghĩa
+trait và implement chúng trên bất kỳ kiểu nào, bao gồm cả unit-like struct.
 
-> ### Ownership of Struct Data
+<a id="ownership-of-struct-data"></a>
+
+> ### Ownership đối với dữ liệu của Struct
 >
-> In the `User` struct definition in Listing 5-1, we used the owned `String`
-> type rather than the `&str` string slice type. This is a deliberate choice
-> because we want each instance of this struct to own all of its data and for
-> that data to be valid for as long as the entire struct is valid.
+> Trong định nghĩa struct `User` ở Listing 5-1, chúng ta đã dùng kiểu `String`
+> có ownership thay vì kiểu string slice `&str`. Đây là lựa chọn có chủ đích vì
+> ta muốn mỗi instance của struct này sở hữu toàn bộ dữ liệu của nó, và dữ liệu
+> đó phải hợp lệ chừng nào toàn bộ struct còn hợp lệ.
 >
-> It’s also possible for structs to store references to data owned by something
-> else, but to do so requires the use of _lifetimes_, a Rust feature that we’ll
-> discuss in Chapter 10. Lifetimes ensure that the data referenced by a struct
-> is valid for as long as the struct is. Let’s say you try to store a reference
-> in a struct without specifying lifetimes, like the following in
-> *src/main.rs*; this won’t work:
+> Struct cũng có thể lưu các reference tới dữ liệu thuộc sở hữu của thứ khác,
+> nhưng để làm vậy cần sử dụng _lifetime_, một tính năng của Rust mà ta sẽ thảo
+> luận ở Chương 10. Lifetime đảm bảo rằng dữ liệu mà struct tham chiếu tới vẫn
+> hợp lệ chừng nào struct còn tồn tại. Giả sử bạn thử lưu một reference vào
+> struct mà không chỉ định lifetime, như đoạn code sau trong *src/main.rs*;
+> cách này sẽ không chạy được:
 >
 > <Listing file-name="src/main.rs">
 >
@@ -261,7 +271,7 @@ implement them on any type, including unit-like structs.
 >
 > </Listing>
 >
-> The compiler will complain that it needs lifetime specifiers:
+> Compiler sẽ báo lỗi rằng nó cần các chỉ định lifetime (*lifetime specifier*):
 >
 > ```console
 > $ cargo run
@@ -297,9 +307,9 @@ implement them on any type, including unit-like structs.
 > error: could not compile `structs` (bin "structs") due to 2 previous errors
 > ```
 >
-> In Chapter 10, we’ll discuss how to fix these errors so that you can store
-> references in structs, but for now, we’ll fix errors like these using owned
-> types like `String` instead of references like `&str`.
+> Ở Chương 10, chúng ta sẽ bàn cách sửa những lỗi này để bạn có thể lưu
+> reference bên trong struct, còn hiện tại, chúng ta sẽ tránh những lỗi như thế
+> bằng cách dùng các kiểu có ownership như `String` thay cho reference như `&str`.
 
 <!-- manual-regeneration
 for the error above
