@@ -1,0 +1,533 @@
+{
+  "version": "1.0.0",
+  "source_language": "en",
+  "target_language": "vi-VN",
+  "tone_mark_style": "kieu_moi",
+  "register": "tutorial_ban_chung_ta",
+  "terms": [
+    {
+      "en": "ownership",
+      "tier": "keep_english",
+      "vi_preferred": "ownership",
+      "first_occurrence_format": "ownership (có thể giải thích \"quyền sở hữu\" ở câu định nghĩa đầu tiên)",
+      "forbidden_calques": [
+        "quyền làm chủ"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên thuật ngữ tiếng Anh `ownership` xuyên suốt sách; có thể giải thích \"quyền sở hữu\" ở lần giới thiệu đầu tiên tại Chương 4."
+    },
+    {
+      "en": "borrowing",
+      "tier": "keep_english",
+      "vi_preferred": "borrowing",
+      "first_occurrence_format": "borrowing (mượn tham chiếu)",
+      "forbidden_calques": [
+        "sự vay mượn"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên danh từ `borrowing` khi chỉ cơ chế của Rust; động từ \"mượn\" có thể dùng tự nhiên khi diễn đạt hành động mượn reference."
+    },
+    {
+      "en": "lifetime",
+      "tier": "keep_english",
+      "vi_preferred": "lifetime",
+      "first_occurrence_format": "lifetime",
+      "forbidden_calques": [
+        "tuổi thọ"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `lifetime` khi chỉ khái niệm thời gian tồn tại của reference và cú pháp `'a`. Tránh dùng \"vòng đời\" để dịch `lifetime`; chỉ dùng \"vòng đời\" khi nói về chu kỳ sống chung của chương trình hoặc tiến trình ngoài ngữ cảnh lifetime."
+    },
+    {
+      "en": "reference",
+      "tier": "keep_english",
+      "vi_preferred": "reference",
+      "first_occurrence_format": "reference (hoặc *tham chiếu* khi đi kèm `(*reference*)`, giữ `reference` nhất quán)",
+      "forbidden_calques": [
+        "sự liên hệ"
+      ],
+      "domain": "rust_core",
+      "notes": "Ưu tiên giữ nguyên `reference` cho nhất quán trong toàn bộ sách; có thể kèm chú thích (*tham chiếu*) ở lần giới thiệu đầu."
+    },
+    {
+      "en": "mutable",
+      "tier": "gloss_first",
+      "vi_preferred": "mutable",
+      "first_occurrence_format": "mutable (*có thể thay đổi giá trị*)",
+      "forbidden_calques": [
+        "biến đổi được"
+      ],
+      "domain": "rust_core",
+      "notes": "Giải thích ý nghĩa \"có thể thay đổi giá trị\" ở lần đầu, sau đó dùng `mutable` nhất quán khi nói về biến hoặc reference có `mut`."
+    },
+    {
+      "en": "immutable",
+      "tier": "gloss_first",
+      "vi_preferred": "immutable",
+      "first_occurrence_format": "immutable (*bất biến*)",
+      "forbidden_calques": [
+        "không biến hoá"
+      ],
+      "domain": "rust_core",
+      "notes": "Giải thích (*bất biến*) ở lần đầu giới thiệu, sau đó giữ `immutable` nhất quán trong văn xuôi kỹ thuật."
+    },
+    {
+      "en": "interior mutability",
+      "tier": "gloss_first",
+      "vi_preferred": "interior mutability",
+      "first_occurrence_format": "*tính khả biến nội tại* (*interior mutability*)",
+      "forbidden_calques": [
+        "sự thay đổi bên trong"
+      ],
+      "domain": "rust_core",
+      "notes": "Chú thích *tính khả biến nội tại* (*interior mutability*) ở lần xuất hiện đầu tại Chương 15, sau đó dùng `interior mutability`."
+    },
+    {
+      "en": "slice",
+      "tier": "keep_english",
+      "vi_preferred": "slice",
+      "first_occurrence_format": "slice",
+      "forbidden_calques": [
+        "lát cắt",
+        "chỉ lát",
+        "miếng"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `slice` (bao gồm cả `string slice`) trong toàn bộ sách."
+    },
+    {
+      "en": "struct",
+      "tier": "keep_english",
+      "vi_preferred": "struct",
+      "first_occurrence_format": "struct",
+      "forbidden_calques": [],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `struct` khi chỉ từ khoá hoặc kiểu dữ liệu struct của Rust. Không dịch `struct` thành \"cấu trúc dữ liệu\"; chỉ dùng \"cấu trúc dữ liệu\" khi nói chung về data structure (ví dụ: Vec, HashMap, cây)."
+    },
+    {
+      "en": "enum",
+      "tier": "keep_english",
+      "vi_preferred": "enum",
+      "first_occurrence_format": "enum",
+      "forbidden_calques": [],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `enum` khi chỉ từ khoá hoặc kiểu dữ liệu enum của Rust. Không dịch `enum` thành \"liệt kê\"; chỉ dùng động từ \"liệt kê\" theo nghĩa thông thường là kể ra danh sách."
+    },
+    {
+      "en": "variant",
+      "tier": "keep_english",
+      "vi_preferred": "variant",
+      "first_occurrence_format": "variant",
+      "forbidden_calques": [],
+      "domain": "rust_core",
+      "notes": "Ưu tiên giữ nguyên `variant` khi chỉ các thành viên/phương án của một enum. Không dịch enum variant thành \"biến thể\"; chỉ dùng \"biến thể\" khi nói theo nghĩa văn xuôi thông thường ngoài thuật ngữ enum."
+    },
+    {
+      "en": "pattern",
+      "tier": "keep_english",
+      "vi_preferred": "pattern",
+      "first_occurrence_format": "pattern",
+      "forbidden_calques": [
+        "mẫu hình"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `pattern` khi chỉ cú pháp pattern trong `match`, `if let`, `let`, v.v."
+    },
+    {
+      "en": "pattern matching",
+      "tier": "keep_english",
+      "vi_preferred": "pattern matching",
+      "first_occurrence_format": "pattern matching (*so khớp mẫu*)",
+      "forbidden_calques": [
+        "đối chiếu mẫu"
+      ],
+      "domain": "rust_core",
+      "notes": "Chú thích (*so khớp mẫu*) ở lần giới thiệu đầu, sau đó giữ nguyên `pattern matching`."
+    },
+    {
+      "en": "refutable",
+      "tier": "gloss_first",
+      "vi_preferred": "refutable",
+      "first_occurrence_format": "refutable (*có thể không khớp / có thể bác bỏ*)",
+      "forbidden_calques": [
+        "có thể phản bác"
+      ],
+      "domain": "rust_core",
+      "notes": "Giải thích ý nghĩa (*có thể không khớp / có thể bác bỏ*) ở lần đầu tại Chương 19, sau đó giữ nguyên `refutable`."
+    },
+    {
+      "en": "irrefutable",
+      "tier": "gloss_first",
+      "vi_preferred": "irrefutable",
+      "first_occurrence_format": "irrefutable (*luôn khớp / bất khả bác bỏ*)",
+      "forbidden_calques": [
+        "không thể cãi"
+      ],
+      "domain": "rust_core",
+      "notes": "Giải thích ý nghĩa (*luôn khớp / bất khả bác bỏ*) ở lần đầu tại Chương 19, sau đó giữ nguyên `irrefutable`."
+    },
+    {
+      "en": "crate",
+      "tier": "keep_english",
+      "vi_preferred": "crate",
+      "first_occurrence_format": "crate",
+      "forbidden_calques": [
+        "thùng",
+        "sọt",
+        "gói thùng"
+      ],
+      "domain": "tooling",
+      "notes": "Giữ nguyên `crate` (bao gồm `binary crate`, `library crate`, `crate root`)."
+    },
+    {
+      "en": "package",
+      "tier": "keep_english",
+      "vi_preferred": "package",
+      "first_occurrence_format": "package",
+      "forbidden_calques": [
+        "kiện hàng"
+      ],
+      "domain": "tooling",
+      "notes": "Giữ nguyên `package` khi chỉ đơn vị đóng gói của Cargo."
+    },
+    {
+      "en": "module",
+      "tier": "keep_english",
+      "vi_preferred": "module",
+      "first_occurrence_format": "module",
+      "forbidden_calques": [
+        "mô-đun"
+      ],
+      "domain": "tooling",
+      "notes": "Giữ nguyên `module` nhất quán, không phiên âm \"mô-đun\"."
+    },
+    {
+      "en": "trait",
+      "tier": "keep_english",
+      "vi_preferred": "trait",
+      "first_occurrence_format": "trait",
+      "forbidden_calques": [
+        "đặc điểm",
+        "tính trạng",
+        "nét"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `trait` trong toàn bộ sách."
+    },
+    {
+      "en": "trait bound",
+      "tier": "keep_english",
+      "vi_preferred": "trait bound",
+      "first_occurrence_format": "trait bound",
+      "forbidden_calques": [
+        "giới hạn đặc điểm"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `trait bound` khi chỉ ràng buộc trait trên kiểu generic."
+    },
+    {
+      "en": "trait object",
+      "tier": "keep_english",
+      "vi_preferred": "trait object",
+      "first_occurrence_format": "trait object",
+      "forbidden_calques": [
+        "đối tượng đặc điểm"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `trait object` khi chỉ `dyn Trait` hoặc đối tượng trait động."
+    },
+    {
+      "en": "generic",
+      "tier": "keep_english",
+      "vi_preferred": "generic",
+      "first_occurrence_format": "generic",
+      "forbidden_calques": [],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `generic` khi chỉ generic type, generic function hoặc tham số kiểu. Tránh dịch thuật ngữ `generic` thành \"chung chung\" hay \"tổng quát hoá\"; chỉ dùng hai cụm đó khi giải thích ý niệm tổng quát trong văn xuôi."
+    },
+    {
+      "en": "closure",
+      "tier": "keep_english",
+      "vi_preferred": "closure",
+      "first_occurrence_format": "closure",
+      "forbidden_calques": [
+        "bao đóng",
+        "hàm đóng"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `closure` trong toàn bộ sách."
+    },
+    {
+      "en": "iterator",
+      "tier": "keep_english",
+      "vi_preferred": "iterator",
+      "first_occurrence_format": "iterator",
+      "forbidden_calques": [
+        "trình lặp",
+        "bộ lặp"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `iterator` trong toàn bộ sách."
+    },
+    {
+      "en": "smart pointer",
+      "tier": "keep_english",
+      "vi_preferred": "smart pointer",
+      "first_occurrence_format": "smart pointer (*con trỏ thông minh*)",
+      "forbidden_calques": [
+        "con trỏ khôn"
+      ],
+      "domain": "memory",
+      "notes": "Chú thích (*con trỏ thông minh*) ở lần đầu, sau đó giữ nguyên `smart pointer`."
+    },
+    {
+      "en": "pointer",
+      "tier": "keep_english",
+      "vi_preferred": "pointer",
+      "first_occurrence_format": "pointer (*con trỏ*)",
+      "forbidden_calques": [],
+      "domain": "memory",
+      "notes": "Chú thích (*con trỏ*) ở lần đầu, sau đó ưu tiên `pointer` khi nói về khái niệm bộ nhớ trong Rust."
+    },
+    {
+      "en": "raw pointer",
+      "tier": "keep_english",
+      "vi_preferred": "raw pointer",
+      "first_occurrence_format": "raw pointer",
+      "forbidden_calques": [],
+      "domain": "memory",
+      "notes": "Giữ nguyên `raw pointer` trong văn xuôi. Không dùng \"con trỏ thô\" thay thế `raw pointer` (chỉ có thể ghi chú thích giải nghĩa một lần ở phần giới thiệu nếu cần)."
+    },
+    {
+      "en": "reference counting",
+      "tier": "gloss_first",
+      "vi_preferred": "reference counting",
+      "first_occurrence_format": "*đếm tham chiếu* (*reference counting*)",
+      "forbidden_calques": [],
+      "domain": "memory",
+      "notes": "Giới thiệu bằng *đếm tham chiếu* (*reference counting*), sau đó có thể dùng `reference counting` hoặc cụm đã giải thích tuỳ ngữ cảnh."
+    },
+    {
+      "en": "stack",
+      "tier": "keep_english",
+      "vi_preferred": "stack",
+      "first_occurrence_format": "stack (*ngăn xếp*)",
+      "forbidden_calques": [
+        "đống xếp"
+      ],
+      "domain": "memory",
+      "notes": "Chú thích (*ngăn xếp*) ở lần đầu, sau đó giữ nguyên `stack` khi nói về vùng nhớ stack hoặc call stack."
+    },
+    {
+      "en": "heap",
+      "tier": "keep_english",
+      "vi_preferred": "heap",
+      "first_occurrence_format": "heap",
+      "forbidden_calques": [],
+      "domain": "memory",
+      "notes": "Giữ nguyên `heap` khi chỉ vùng nhớ heap. Tuyệt đối không dịch `heap` thành \"đống\" vì dễ gây nhầm lẫn với nghĩa thông thường."
+    },
+    {
+      "en": "scope",
+      "tier": "keep_english",
+      "vi_preferred": "scope",
+      "first_occurrence_format": "scope (*phạm vi*)",
+      "forbidden_calques": [
+        "tầm ngắm"
+      ],
+      "domain": "rust_core",
+      "notes": "Chú thích (*phạm vi*) ở lần đầu, sau đó giữ nguyên `scope` khi chỉ phạm vi tồn tại của biến/item."
+    },
+    {
+      "en": "shadowing",
+      "tier": "keep_english",
+      "vi_preferred": "shadowing",
+      "first_occurrence_format": "shadowing (*che biến cùng tên*)",
+      "forbidden_calques": [
+        "đổ bóng"
+      ],
+      "domain": "rust_core",
+      "notes": "Chú thích (*che biến cùng tên*) ở lần đầu tại Chương 3, sau đó giữ nguyên `shadowing`."
+    },
+    {
+      "en": "panic",
+      "tier": "keep_english",
+      "vi_preferred": "panic",
+      "first_occurrence_format": "panic",
+      "forbidden_calques": [
+        "hoảng loạn"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `panic` khi chỉ cơ chế dừng chương trình của Rust và macro `panic!`."
+    },
+    {
+      "en": "macro",
+      "tier": "keep_english",
+      "vi_preferred": "macro",
+      "first_occurrence_format": "macro",
+      "forbidden_calques": [
+        "vĩ mô"
+      ],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `macro` trong toàn bộ sách."
+    },
+    {
+      "en": "thread",
+      "tier": "keep_english",
+      "vi_preferred": "thread",
+      "first_occurrence_format": "thread (*luồng*)",
+      "forbidden_calques": [
+        "sợi chỉ"
+      ],
+      "domain": "concurrency",
+      "notes": "Chú thích (*luồng*) ở lần đầu, sau đó giữ nguyên `thread`."
+    },
+    {
+      "en": "concurrency",
+      "tier": "gloss_first",
+      "vi_preferred": "concurrency",
+      "first_occurrence_format": "*tính đồng thời* (*concurrency*)",
+      "forbidden_calques": [],
+      "domain": "concurrency",
+      "notes": "Giới thiệu bằng *tính đồng thời* (*concurrency*) để phân biệt rõ với `parallelism` (*tính song song*)."
+    },
+    {
+      "en": "parallelism",
+      "tier": "gloss_first",
+      "vi_preferred": "parallelism",
+      "first_occurrence_format": "*tính song song* (*parallelism*)",
+      "forbidden_calques": [],
+      "domain": "concurrency",
+      "notes": "Giới thiệu bằng *tính song song* (*parallelism*) để phân biệt rõ với `concurrency` (*tính đồng thời*)."
+    },
+    {
+      "en": "channel",
+      "tier": "keep_english",
+      "vi_preferred": "channel",
+      "first_occurrence_format": "channel (*kênh truyền thông điệp*)",
+      "forbidden_calques": [],
+      "domain": "concurrency",
+      "notes": "Chú thích (*kênh truyền thông điệp*) ở lần đầu tại Chương 16, sau đó giữ nguyên `channel`."
+    },
+    {
+      "en": "mutex",
+      "tier": "keep_english",
+      "vi_preferred": "mutex",
+      "first_occurrence_format": "mutex",
+      "forbidden_calques": [],
+      "domain": "concurrency",
+      "notes": "Giữ nguyên `mutex` (viết hoa `Mutex<T>` khi chỉ kiểu trong Rust)."
+    },
+    {
+      "en": "deadlock",
+      "tier": "keep_english",
+      "vi_preferred": "deadlock",
+      "first_occurrence_format": "deadlock",
+      "forbidden_calques": [
+        "khoá chết"
+      ],
+      "domain": "concurrency",
+      "notes": "Giữ nguyên `deadlock`, dùng dấu kiểu mới nếu nhắc đến từ \"khoá\" trong ngữ cảnh khác."
+    },
+    {
+      "en": "async / await",
+      "tier": "keep_english",
+      "vi_preferred": "async / await",
+      "first_occurrence_format": "async / await (*bất đồng bộ*)",
+      "forbidden_calques": [],
+      "domain": "async",
+      "notes": "Giữ nguyên `async` / `await` (và giải thích *bất đồng bộ* ở lần đầu)."
+    },
+    {
+      "en": "future",
+      "tier": "keep_english",
+      "vi_preferred": "future",
+      "first_occurrence_format": "future",
+      "forbidden_calques": [],
+      "domain": "async",
+      "notes": "Giữ nguyên `future` (hoặc `Future` khi chỉ trait) trong ngữ cảnh bất đồng bộ. Tuyệt đối không dịch thuật ngữ này thành \"tương lai\"; chỉ dùng \"trong tương lai\" theo nghĩa thời gian thông thường."
+    },
+    {
+      "en": "stream",
+      "tier": "keep_english",
+      "vi_preferred": "stream",
+      "first_occurrence_format": "stream",
+      "forbidden_calques": [
+        "dòng suối"
+      ],
+      "domain": "async",
+      "notes": "Giữ nguyên `stream` (hoặc `Stream` khi chỉ trait) trong toàn bộ sách."
+    },
+    {
+      "en": "unsafe",
+      "tier": "keep_english",
+      "vi_preferred": "unsafe",
+      "first_occurrence_format": "unsafe",
+      "forbidden_calques": [],
+      "domain": "rust_core",
+      "notes": "Giữ nguyên `unsafe` khi chỉ từ khoá, khối `unsafe`, hoặc hàm `unsafe` của Rust. Có thể dùng cụm \"không an toàn\" khi diễn giải hành vi bộ nhớ không an toàn nói chung."
+    },
+    {
+      "en": "compiler",
+      "tier": "keep_english",
+      "vi_preferred": "compiler",
+      "first_occurrence_format": "compiler (*trình biên dịch*)",
+      "forbidden_calques": [],
+      "domain": "tooling",
+      "notes": "Chú thích (*trình biên dịch*) ở lần đầu; ưu tiên `compiler` hoặc \"trình biên dịch Rust\" tuỳ ngữ cảnh tự nhiên."
+    },
+    {
+      "en": "workspace",
+      "tier": "keep_english",
+      "vi_preferred": "workspace",
+      "first_occurrence_format": "workspace",
+      "forbidden_calques": [
+        "không gian làm việc"
+      ],
+      "domain": "tooling",
+      "notes": "Giữ nguyên `workspace` khi chỉ Cargo workspace."
+    },
+    {
+      "en": "commit",
+      "tier": "keep_english",
+      "vi_preferred": "commit",
+      "first_occurrence_format": "commit",
+      "forbidden_calques": [
+        "cam kết"
+      ],
+      "domain": "tooling",
+      "notes": "Giữ nguyên `commit` trong ngữ cảnh Git."
+    },
+    {
+      "en": "merge",
+      "tier": "keep_english",
+      "vi_preferred": "merge",
+      "first_occurrence_format": "merge",
+      "forbidden_calques": [
+        "hợp nhất nhánh"
+      ],
+      "domain": "tooling",
+      "notes": "Giữ nguyên `merge` trong ngữ cảnh Git."
+    },
+    {
+      "en": "bug",
+      "tier": "keep_english",
+      "vi_preferred": "bug",
+      "first_occurrence_format": "bug",
+      "forbidden_calques": [
+        "con bọ"
+      ],
+      "domain": "cs_general",
+      "notes": "Giữ nguyên `bug` khi chỉ lỗi phần mềm."
+    },
+    {
+      "en": "expression / statement",
+      "tier": "gloss_first",
+      "vi_preferred": "expression / statement",
+      "first_occurrence_format": "*biểu thức* (*expression*) / *câu lệnh* (*statement*)",
+      "forbidden_calques": [],
+      "domain": "cs_general",
+      "notes": "Giới thiệu *biểu thức* (*expression*) và *câu lệnh* (*statement*) ở lần đầu tại Chương 3 để phân biệt rõ hai khái niệm."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rust-book-vi.local/schemas/glossary-schema.json",
+  "title": "Vietnamese Technical Translation Glossary",
+  "description": "Schema for translation/glossary.json governing EN -> VI terminology preservation and anti-calque rules.",
+  "type": "object",
+  "required": [
+    "version",
+    "source_language",
+    "target_language",
+    "tone_mark_style",
+    "register",
+    "terms"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "source_language": {
+      "type": "string",
+      "const": "en"
+    },
+    "target_language": {
+      "type": "string",
+      "const": "vi-VN"
+    },
+    "tone_mark_style": {
+      "type": "string",
+      "enum": ["kieu_moi", "kieu_cu"]
+    },
+    "register": {
+      "type": "string",
+      "enum": ["tutorial_ban_chung_ta", "impersonal"]
+    },
+    "terms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["en", "tier", "vi_preferred", "domain"],
+        "additionalProperties": false,
+        "properties": {
+          "en": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["keep_english", "gloss_first", "translate"]
+          },
+          "vi_preferred": {
+            "type": "string",
+            "minLength": 1
+          },
+          "first_occurrence_format": {
+            "type": "string"
+          },
+          "forbidden_calques": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
